@@ -135,6 +135,50 @@ chapter's start), then a step in CSP's list; CSP calls `core:jump(step)`.
 A watchdog (75 s) reports `jump_stalled` if a callback never comes back. The caller should wait until the arrival
 has settled before asking: straight after a Chapter Select arrival the core refuses with `no_field_control`.
 
+## The Chapter Select crash after some jumps (investigation 2026-11-24, open)
+
+**What crashes.** After a jump into the Chocobo Ranch area early in Chapter 2 (steps 110, 120), the next vanilla
+Chapter Select load often crashes the game (`PCallStackHash 4D716419…`, fault `ff7rebirth_+f4a3a3`, Epic 1.005). The
+fault is in the field's save-data export, which Chapter Select runs before it leaves (the function's strings:
+`SaveActionTransform`, `exportOnlySaveDataArray`, `LocationVolumeManager_ExportOnlySaveData`,
+`SaveTerritoriesSaveStateInLocationWork`; caller chain through `FEndActionLocationJump` and `ChapterSelect`). It reads
+`[entry+0x20]->+0xd0` from an object already freed. The minidumps hold no heap, so which object it is remains unknown.
+No save is damaged: the crash comes before the new chapter's autosave.
+
+**What sets it up: a long teleport into that area in Chapter 2, with or without a step jump.** Trials
+(Evidence-20261124i, `crash-trials.tsv`; each followed by a vanilla Chapter Select into Chapter 2):
+
+| Trial | Crashed |
+| --- | --- |
+| Jump to 120, no teleport (`ChangeChapter` only, Debug true or false; player stays in Kalm) | 0 of 6 |
+| Teleport only, Kalm to the 120 start point (1 km), no jump | 1 of 2 |
+| Core jump to 120 (1 km teleport), Chapter Select within ~15 s | 2 of 2 earlier runs; 0 of 2 today |
+| Same, party members teleported along | 1 of 1 |
+| Same, then a 15 m walk | 1 of 1 |
+| Same, then 120 s before Chapter Select | 1 of 1 |
+| Same, then `EntryLocation("1200-GRASA")` | 1 of 1 |
+| Teleport only, then `EntryLocation` | 1 of 1 |
+| Teleport there in 50 m hops 1.5 s apart (then jump, or not) | 2 of 2 |
+| Teleport there first, then the jump (a short hop after it) | 1 of 2 |
+| Steps 010–100 (teleports under 150 m) | 0 in every run |
+| Steps 130, 135 (also ~1 km, ranch) | 0 of 2 |
+
+Ruled out as the cause: the jump itself, the party left behind, the wait, the location bookkeeping (the game sets
+`1200-GRASA` by itself a few seconds after the teleport), the size of each move. `ChangeChapter`'s
+`nextLocationRequestCurrentLocationId` (`0001-WORLD`, `1200-GRASA`) does nothing on step rows.
+
+**Not settled:** whether arriving there without any teleport also crashes. If it does, the bug is the game's at that
+story point. Tries: walking by the harness route follower stuck at a ledge halfway (one partial walk, no crash);
+fast travel to Bill's Ranch is not offered at that point (`fast_travel_confirm_not_shown`); no post-game save in the
+library stands at the ranch, and first-playthrough saves have no Chapter Select.
+
+**Also:** the same export runs when saving (`SaveActionTransform`), so a save made after such a jump may crash too.
+Untested.
+
+**A separate start-up crash, fixed in 0.1.5+ (commit 9ea1ab8):** `IsStable` (`+3c77718`) and
+`GetCurrentLocation_End2` (`+3d2834a`) read game globals without a null check and crash the game when called during
+start-up; the adapter now asks them only once a player pawn exists.
+
 ## Known gaps and open items
 
 - **Party after a teleport:** the active members catch up when the player first moves (seen once); reserve members
