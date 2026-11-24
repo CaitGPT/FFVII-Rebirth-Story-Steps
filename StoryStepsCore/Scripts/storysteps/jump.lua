@@ -60,13 +60,26 @@ function jump.check(ctx, row, opts)
     if o.require_same_chapter and math.floor(progress / 1000) ~= step.chapter_no then
         return nil, "wrong_chapter", tostring(progress)
     end
+    local info = {}
     if o.check_level then
+        -- GetCurrentLocation_End2 is untried in the game, so its value is always reported, and a value that doesn't
+        -- look like a location ID ("0001-WORLD") falls back to the live test below instead of refusing everything.
         local here = g.location()
-        if here == nil or here == "" then return nil, "location_unknown" end
-        if here ~= step.location then return nil, "wrong_level", here end
+        info.level_value = tostring(here)
+        if type(here) == "string" and here:match("^%d%d%d%d%-%u+$") then
+            if here ~= step.location then return nil, "wrong_level", here, info end
+        else
+            info.level_check = "fallback_start_point"
+            g.log("level value not a location ID (" .. info.level_value .. "): checking the start point instead")
+        end
+        -- The step's start point must resolve in the loaded world: the game answers (-400000, -200000, 0) for a point
+        -- in a level that isn't loaded (seen 2026-11-24), which the adapter turns into nil.
+        if not g.target_point(step.target_point) then
+            return nil, "start_point_not_loaded", "location=" .. info.level_value, info
+        end
     end
-    if not g.pawn() then return nil, "no_pawn" end
-    return step
+    if not g.pawn() then return nil, "no_pawn", nil, info end
+    return step, nil, nil, info
 end
 
 -- Poll `test` every poll_ms until it returns true or timeout_ms passes; then call done(true|false).
@@ -86,8 +99,9 @@ end
 function jump.run(ctx, row, opts, on_done)
     local o = merged(opts)
     local g = ctx.game
-    local step, reason, detail = jump.check(ctx, row, o)
-    local result = {row = row, open = {}}
+    local step, reason, detail, info = jump.check(ctx, row, o)
+    local result = {row = row, open = {}, level_value = info and info.level_value,
+        level_check = info and info.level_check}
     local function finish(ok, why, extra)
         result.ok, result.reason, result.detail = ok, why, extra
         g.log(string.format("jump %s: %s%s", row, ok and "ok" or ("failed " .. tostring(why)),

@@ -132,11 +132,10 @@ test("jump: refusals change nothing", function()
         {{progress = 2030}, {}, "Chapt_0002_030", "already_at_step"},
         {{progress = 12980}, {}, "Chapt_0002_030", "wrong_chapter"},
         {{location = "2350-GOLDS"}, {}, "Chapt_0002_030", "wrong_level"},
-        {{location = nil}, {}, "Chapt_0002_030", "location_unknown"},
+        {{unloaded_points = true}, {}, "Chapt_0002_030", "start_point_not_loaded"},
     }
     for _, c in ipairs(cases) do
         local g = fake.new(c[1])
-        if c[1].location == nil and c[4] == "location_unknown" then g.state.location = nil end
         local r = run(g, ctx(g, c[2]), c[3])
         eq(r.ok, false, c[4]); eq(r.reason, c[4], c[3]); eq(#g.calls, 0, c[4] .. " calls")
     end
@@ -145,6 +144,21 @@ test("jump: dev rows and gaps can be allowed explicitly", function()
     local g = fake.new({progress = 2000, target_sort = 2140})
     local _, why = jump.check(ctx(g), "Chapt_0002_140", {allow_gaps = true, check_level = false})
     eq(why, nil, "allowed")
+end)
+test("jump: an unexpected level value is reported and falls back to the start-point test", function()
+    for _, value in ipairs({"", "/Game/Maps/0001-WORLD", "None"}) do
+        local g = fake.new({target_sort = 2030, location = value})
+        local r = run(g, ctx(g), "Chapt_0002_030")
+        eq(r.ok, true, "ok with value " .. value)
+        eq(r.level_value, value); eq(r.level_check, "fallback_start_point")
+        g = fake.new({location = value, unloaded_points = true})
+        r = run(g, ctx(g), "Chapt_0002_030")
+        eq(r.reason, "start_point_not_loaded"); eq(r.detail, "location=" .. value); eq(#g.calls, 0)
+    end
+    local g = fake.new({target_sort = 2030})
+    g.state.location = nil
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "nil location"); eq(r.level_value, "nil")
 end)
 test("jump: progress that never arrives times out without teleporting", function()
     local g = fake.new({progress_after_jump = false})

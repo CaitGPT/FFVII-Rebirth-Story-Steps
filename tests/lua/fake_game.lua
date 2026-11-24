@@ -19,7 +19,10 @@ function fake.new(over)
     function g.field_control() return s.control end
     function g.location() return s.location end
     function g.pawn() return s.pawn and {x = s.pawn.x, y = s.pawn.y, z = s.pawn.z} end
-    function g.target_point() return nil end
+    function g.target_point(name)
+        if s.unloaded_points then return nil end
+        return {x = 0, y = 0, z = 0, name = name}
+    end
     function g.snapshot()
         local copy = {}
         for k, v in pairs(s.snapshot) do

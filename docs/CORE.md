@@ -62,8 +62,11 @@ chapter's start), then a step in CSP's list; CSP calls `core:jump(step)`.
   prologue) weren't loaded when the points were read. One read per level in the game fills them in.
 - **`same_level` is coarse**: it compares `ShowFilterLocationId`, and dungeons such as the Mythril Mine may still be
   filed under `0001-WORLD`.
-- **The level check calls `GetCurrentLocation_End2`, untried.** If it returns another format, every jump is refused
-  with `wrong_level` or `location_unknown`; pass `check_level = false` until it's checked.
+- **The level check calls `GetCurrentLocation_End2`, untried.** It fails safe: the raw value is always reported
+  (`result.level_value`). When it looks like a location ID it must equal the step's level (`wrong_level`). When it
+  doesn't, the check falls back to the live test (`level_check = fallback_start_point`). Either way, the step's
+  start point must resolve in the loaded world: the game answers (-400000, -200000, 0) for an unloaded level
+  (`start_point_not_loaded`).
 - **Handshake blocking hooks** are not built (see above).
 
 ## Building and testing
