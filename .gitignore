@@ -1,0 +1,9 @@
+build/
+*.uasset
+*.uexp
+*.pak
+*.ucas
+*.utoc
+*.sav
+*.dll
+*.exe
