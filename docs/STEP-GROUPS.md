@@ -16,7 +16,7 @@ go.
 
 Chapter 13's "Level 1–5" steps and "The escape" are filed under the open world (`0001-WORLD`), so they passed the
 1.0 filter. Their actions show they are the Temple of the Ancients interior (`act3110_*`, location `3110-TEMPL`):
-- 39 of them load and unload streaming volumes (types 216, 217);
+- 42 of them load and unload streaming volumes (types 216, 217);
 - five play a cinema (`act3110_Cinema3200…3510_Play`, `act3110_EV_2200`), two of those with a streaming pause;
 - "The escape" (`Chapt_0013_600`) gives the **Fake Black Materia again**. The reward sits inside an action group
   that also sets the step's story state, so the cleaning can't remove it.
@@ -73,5 +73,5 @@ step (`main_menu`, as at `Chapt_0002_120`).
 - Town, field and vehicle-adjacent are read from the step labels, plus the vehicle actions. "Before a fight" is read
   from the labels. Both are approximate.
 - Two of the 48 Temple steps have no Temple action of their own and are marked by their label ("Level N").
-- The tables can't show what a step's world-state sets (`ObjectIDList`, from 1 to 40 per step) do on arrival; the
-  jump check covers that in the game.
+- The tables can't show what a step's world-state sets (`ObjectIDList`, from 1 to 6 per step among the 101) do on
+  arrival; the jump check covers that in the game.
