@@ -167,13 +167,17 @@ Ruled out as the cause: the jump itself, the party left behind, the wait, the lo
 `1200-GRASA` by itself a few seconds after the teleport), the size of each move. `ChangeChapter`'s
 `nextLocationRequestCurrentLocationId` (`0001-WORLD`, `1200-GRASA`) does nothing on step rows.
 
-**Not settled:** whether arriving there without any teleport also crashes. If it does, the bug is the game's at that
-story point. Tries: walking by the harness route follower stuck at a ledge halfway (one partial walk, no crash);
-fast travel to Bill's Ranch is not offered at that point (`fast_travel_confirm_not_shown`); no post-game save in the
-library stands at the ranch, and first-playthrough saves have no Chapter Select.
+**Arriving on foot does not crash: the teleport is ours to fix.** Walked from the step-100 spot to the 120 start point by
+the harness route follower (`route=true` legs around a ledge, issue CaitGPT/FFVII-Modding#802), then Chapter Select:
+0 of 4 crashed (Evidence-20261124i, `walked-trials.tsv`), against about half after teleports.
 
-**Also:** the same export runs when saving (`SaveActionTransform`), so a save made after such a jump may crash too.
-Untested.
+**Saving crashes the same way.** A test save (slot 10) after the teleported jump into 120 crashed mid-confirm (same fault,
+same failing entry; slot 10 untouched, the harness's save lock reviewed and cleared). So players would crash on saving
+too, not only on Chapter Select.
+
+**The failing entry is always the same.** In every `+f4a3a3` dump the entry's key (`[rsp+0xc8]`) is FName index 408868
+(`0x63D24`), or 408996 in two runs, and its object's name index (`[rsp+0xcc]`) the one before it. Next: resolve those
+names live and find what the teleport leaves stale.
 
 **A separate start-up crash, fixed in 0.1.5+ (commit 9ea1ab8):** `IsStable` (`+3c77718`) and
 `GetCurrentLocation_End2` (`+3d2834a`) read game globals without a null check and crash the game when called during
