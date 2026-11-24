@@ -109,6 +109,19 @@ class RealExport(unittest.TestCase):
             for action in after.get("DebugActionIdList_Array", row["DebugActionIdList_Array"]):
                 self.assertFalse(any(rx.match(action) for rx, _ in rules["_drop"]), (row["Name"], action))
 
+    def test_no_step_keeps_a_group_of_only_rewards(self):
+        from tools.step_groups import load_actions, expand
+        actions, groups = load_actions(EXPORT.parent)
+        spec, _ = build_pak_spec.build(EXPORT, build_pak_spec.load_rules())
+        changed = {r["name"]: r["set"] for r in spec["tables"][0]["rows"]}
+        for row in read_table(EXPORT / "Chapter.csv"):
+            if row["Type"] != "1":
+                continue
+            for a in changed.get(row["Name"], {}).get("DebugActionIdList_Array", row["DebugActionIdList_Array"]):
+                leaves = expand(a, groups) if a in groups else []
+                if leaves:
+                    self.assertFalse(all(actions.get(x) == "28" for x in leaves), (row["Name"], a))
+
     def test_world_state_actions_are_kept(self):
         spec, report = build_pak_spec.build(EXPORT, build_pak_spec.load_rules())
         removed = {r[1] for r in report}

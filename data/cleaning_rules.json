@@ -5,22 +5,78 @@
     "DebugPartyListID": "None"
   },
   "drop_actions": [
-    {"pattern": "actCmn_CardDeckInit_\\d+", "why": "resets the Queen's Blood deck"},
-    {"pattern": "act\\d+_Reward_\\w+", "why": "gives a story reward again (Cait Sith's weapon and skill book)"},
-    {"pattern": "actCmn_BattleTestReward\\d+", "why": "developer test reward"},
-    {"pattern": "act\\d+_Test_Add_KeyItem_\\w+", "why": "developer test key item"},
-    {"pattern": "acgCmn_SetQuestFlag_Debug_\\w+", "why": "marks side quests done or open; quest progress stays the player's"},
-    {"pattern": "actCmn_SetQuestFlag_\\d+_Debug", "why": "side quest flags, as above"},
-    {"pattern": "\\w*QuestTask\\d+_DebugClear", "why": "clears a side-quest task"},
-    {"pattern": "actCmnQuest_\\d+_DebugClear", "why": "clears a side quest"},
-    {"pattern": "acg2400_Quest26_DebugOpenSetting", "why": "opens a side quest"},
-    {"pattern": "acgCmn_JohnnyHotel_Debug", "why": "side-content progress (Johnny's hotel)"},
-    {"pattern": "acgCmn_Get_(Collection|Trophy)Check\\w+", "why": "collection and trophy checks: must not unlock anything"},
-    {"pattern": "actDebug_Fav\\w+_Last", "why": "sets affection; affection stays the player's"},
-    {"pattern": "actCmn_Release(EquipmentMenu|MateriaChange|WeaponChange)_All", "why": "releases every member's menus, including members the story hasn't brought yet (party rule)"},
-    {"pattern": "actCmn_PartyChangeTest_\\w+", "why": "developer party test"}
+    {
+      "pattern": "actCmn_CardDeckInit_\\d+",
+      "why": "resets the Queen's Blood deck"
+    },
+    {
+      "pattern": "act\\d+_Reward_\\w+",
+      "why": "gives a story reward again (Cait Sith's weapon and skill book)"
+    },
+    {
+      "pattern": "actCmn_BattleTestReward\\d+",
+      "why": "developer test reward"
+    },
+    {
+      "pattern": "act\\d+_Test_Add_KeyItem_\\w+",
+      "why": "developer test key item"
+    },
+    {
+      "pattern": "acgCmn_SetQuestFlag_Debug_\\w+",
+      "why": "marks side quests done or open; quest progress stays the player's"
+    },
+    {
+      "pattern": "actCmn_SetQuestFlag_\\d+_Debug",
+      "why": "side quest flags, as above"
+    },
+    {
+      "pattern": "\\w*QuestTask\\d+_DebugClear",
+      "why": "clears a side-quest task"
+    },
+    {
+      "pattern": "actCmnQuest_\\d+_DebugClear",
+      "why": "clears a side quest"
+    },
+    {
+      "pattern": "acg2400_Quest26_DebugOpenSetting",
+      "why": "opens a side quest"
+    },
+    {
+      "pattern": "acgCmn_JohnnyHotel_Debug",
+      "why": "side-content progress (Johnny's hotel)"
+    },
+    {
+      "pattern": "acgCmn_Get_(Collection|Trophy)Check\\w+",
+      "why": "collection and trophy checks: must not unlock anything"
+    },
+    {
+      "pattern": "actDebug_Fav\\w+_Last",
+      "why": "sets affection; affection stays the player's"
+    },
+    {
+      "pattern": "actCmn_Release(EquipmentMenu|MateriaChange|WeaponChange)_All",
+      "why": "releases every member's menus, including members the story hasn't brought yet (party rule)"
+    },
+    {
+      "pattern": "actCmn_PartyChangeTest_\\w+",
+      "why": "developer party test"
+    },
+    {
+      "pattern": "acg2100_Chapt_0006_Cloth_debug",
+      "why": "debug action group that only gives the Costa del Sol outfit key items (six rewards)"
+    }
   ],
   "known_gaps": [
-    {"id": "whistle", "steps_with_flag": "stfComn_Release_ChocoboMount", "chapters": ["Chapt_0002"], "why": "Chapter 2's reset removes the chocobo whistle and the step jump ignores AddKeyItem_Array (seen 2026-11-24). Giving it back needs the Resident Action or Reward table, which Junon Colosseum and No Popups replace whole, so the shared pak can't carry it."}
+    {
+      "id": "whistle",
+      "steps_with_flag": "stfComn_Release_ChocoboMount",
+      "chapters": [
+        "Chapt_0002"
+      ],
+      "why": "Chapter 2's reset removes the chocobo whistle and the step jump ignores AddKeyItem_Array (seen 2026-11-24). Giving it back needs the Resident Action or Reward table, which Junon Colosseum and No Popups replace whole, so the shared pak can't carry it."
+    }
+  ],
+  "notes": [
+    "Rewards nested inside action groups are not reachable by these rules unless the whole group is dropped. Groups that also set story state (acg3110_DEBUG_story_ch13_600/605/610, which give the Fake Black Materia again) can't be dropped; those steps are Temple of the Ancients interiors, proposed to leave CSP 1.0 (docs/STEP-GROUPS.md). tools/step_groups.py lists every step's nested rewards."
   ]
 }
