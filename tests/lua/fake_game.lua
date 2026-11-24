@@ -19,6 +19,7 @@ function fake.new(over)
     function g.field_control() return s.control end
     function g.location() return s.location end
     function g.pawn() return s.pawn and {x = s.pawn.x, y = s.pawn.y, z = s.pawn.z} end
+    function g.pawn_id() return s.pawn and (s.pawn.id or "P1") or nil end
     function g.target_point(name)
         if s.unloaded_points then return nil end
         return {x = 0, y = 0, z = 0, name = name}
@@ -48,7 +49,8 @@ function fake.new(over)
     function g.teleport(x, y, z)
         g.calls[#g.calls + 1] = string.format("teleport %.0f %.0f %.0f", x, y, z)
         if not s.teleport_ok then return false, "refused" end
-        s.pawn = {x = x, y = y, z = z}
+        s.pawn = {x = x, y = y, z = z, id = s.pawn and s.pawn.id}
+        if s.on_teleport then s.on_teleport(s) end
         local ground = s.ground_z or (z - 100)
         g.after(s.settle_after_ms, function() s.pawn.z = ground end)
         return true

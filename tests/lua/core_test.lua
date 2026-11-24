@@ -165,6 +165,32 @@ test("jump: when the game places the party itself, no teleport", function()
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.placed_by, "game")
     eq(#g.calls, 1, "only change_chapter"); eq(#r.open, 0)
 end)
+test("jump: no teleport until the game is ready (pawn settled, control back, 8 s)", function()
+    local g = fake.new({target_sort = 2030})
+    local teleported_at
+    g.state.on_jump = function(s)
+        s.pawn = nil; s.control = false -- the pawn is replaced and the controls are held
+        g.after(2000, function() s.pawn = {x = 61209, y = -104023, z = 12369, id = "P2"}; s.control = true end)
+    end
+    g.state.on_teleport = function() teleported_at = g.t end
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.placed_by, "teleport")
+    assert(teleported_at >= 300 + 8000, "teleported too early: " .. tostring(teleported_at))
+end)
+test("jump: the controls never coming back is not_ready, with no teleport", function()
+    local g = fake.new({target_sort = 2030})
+    g.state.on_jump = function(s) s.control = false end
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.reason, "not_ready"); eq(#g.calls, 1)
+end)
+test("jump: the game moving the party after a teleport is accepted", function()
+    local g = fake.new({target_sort = 3030, progress = 3000, location = "1230-MYTHM"})
+    g.state.on_teleport = function(s)
+        g.after(200, function() s.pawn = {x = 16485, y = 79046, z = -176, id = "P3"} end)
+    end
+    local r = run(g, ctx(g), "Chapt_0003_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.placed_by, "game_after_teleport"); eq(r.start_m, 9)
+end)
 test("jump: a dead callback chain is reported by the watchdog", function()
     local g = fake.new({target_sort = 2030})
     g.state.on_jump = nil

@@ -13,7 +13,7 @@
 --     level test is whether the step's start point resolves in the loaded world. The area is reported.
 --
 -- The game is reached only through the adapter `game` (storysteps/game_ue4ss.lua in the game; a fake in the tests):
---   progress() paused() stable() in_battle() field_control() location() pawn() -> {x,y,z}|nil
+--   progress() paused() stable() in_battle() field_control() location() pawn() -> {x,y,z}|nil  pawn_id()
 --   target_point(name) -> {x,y,z}|nil   change_chapter(row) -> ok, err   teleport(x,y,z) -> ok, err
 --   snapshot() -> table   after(ms, fn)   now_ms()   watchdog(ms, done_fn, fire_fn)   log(msg)
 local rules = require("storysteps.rules")
@@ -22,10 +22,12 @@ local jump = {}
 
 jump.DEFAULTS = {
     progress_timeout_ms = 10000,  -- for GetChapterProgress to read the step's SortValue
-    game_place_ms = 3000,         -- after that, how long to watch for the game placing the party itself
-    game_moved_cm = 500,          -- a pawn move this large (or a new pawn) means the game placed the party
+    min_after_jump_ms = 8000,     -- never teleport sooner than this after the progress counter changed
+    ready_stable_ms = 3000,       -- the pawn must stay the same object, with field control, this long
+    ready_timeout_ms = 40000,     -- for the game to be ready after the jump (a scene may play first)
+    game_moved_cm = 500,          -- a pawn move this large by then means the game placed the party itself
     settle_timeout_ms = 10000,    -- for the pawn to stand still at its place
-    stall_ms = 45000,             -- the whole jump; past this the watchdog reports jump_stalled
+    stall_ms = 75000,             -- the whole jump; past this the watchdog reports jump_stalled
     poll_ms = 250,
     lift_cm = 100,                -- teleport this far above the point; the pawn settles onto the ground
     arrive_cm = 300,              -- 2D distance from the point that counts as arrived after a teleport
@@ -90,7 +92,8 @@ local function wait_for(g, o, timeout_ms, test, done)
 end
 
 -- Run the jump. on_done(result) is called exactly once with
---   {ok=bool, reason=, detail=, stage=, row=, area=, placed_by="teleport"|"game", teleport_m=, before=, after=,
+--   {ok=bool, reason=, detail=, stage=, row=, area=, placed_by="teleport"|"game"|"game_after_teleport",
+--    teleport_m=, start_m=, moved_m=, before=, after=,
 --    setup_diffs={...}, open={...}}.
 -- The checks run first; nothing is changed when they fail. A watchdog reports jump_stalled if a step of the
 -- sequence never calls back (a game error inside a callback can't be caught from Lua).
@@ -121,7 +124,8 @@ function jump.run(ctx, row, opts, on_done)
     local ok, err = g.change_chapter(step.row)
     if not ok then return finish(false, "change_chapter_failed", err) end
 
-    local function settle(target)
+    -- Wait until the pawn stands still (z stable between two polls), then compare the set-up.
+    local function settle()
         result.stage = "settle"
         local last_z
         wait_for(g, o, o.settle_timeout_ms, function()
@@ -129,15 +133,22 @@ function jump.run(ctx, row, opts, on_done)
             if not p then last_z = nil; return false end
             local settled = last_z ~= nil and math.abs(p.z - last_z) <= o.settle_dz_cm
             last_z = p.z
-            return settled and (target == nil or dist2d(p, target) <= o.arrive_cm)
+            return settled
         end, function(settled)
             if finished then return end
             if not settled then return finish(false, "not_settled") end
             result.stage = "compare"
+            local p = g.pawn()
+            if p then
+                result.start_m = math.floor(dist2d(p, step) / 100 + 0.5)
+                if from then result.moved_m = math.floor(dist2d(from, p) / 100 + 0.5) end
+                -- After a teleport the game can still place the party itself (seen in the Mythril Mine).
+                if result.placed_by == "teleport" and dist2d(p, step) > o.arrive_cm then
+                    result.placed_by = "game_after_teleport"
+                end
+            end
             result.after = g.snapshot()
             result.setup_diffs = rules.compare_setup(result.before, result.after, o.ignore_setup_keys)
-            local p = g.pawn()
-            if from and p then result.moved_m = math.floor(dist2d(from, p) / 100 + 0.5) end
             if result.placed_by == "teleport" then
                 result.open[#result.open + 1] = "active_party_rejoins_on_first_move"
             end
@@ -148,27 +159,41 @@ function jump.run(ctx, row, opts, on_done)
         end)
     end
 
+    -- The jump replaces the pawn and holds the controls while it applies the step. A teleport right after the
+    -- progress counter changed made the next Chapter Select load crash (three times on 2026-11-24, CSP report §9);
+    -- a teleport 15 s later did not. So wait until the game is ready: not paused, field control back, a valid pawn
+    -- that has stayed the same object for ready_stable_ms, and at least min_after_jump_ms since the jump.
+    local function wait_ready(done)
+        result.stage = "ready"
+        local jumped_at, last_id, same_since = g.now_ms(), nil, nil
+        wait_for(g, o, o.ready_timeout_ms, function()
+            local now = g.now_ms()
+            local id = g.pawn_id()
+            if id == nil or g.paused() or not g.field_control() then last_id = nil; return false end
+            if id ~= last_id then last_id, same_since = id, now end
+            return now - same_since >= o.ready_stable_ms and now - jumped_at >= o.min_after_jump_ms
+        end, done)
+    end
+
     result.stage = "progress"
     wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == step.sort end, function(set)
         if finished then return end
         if not set then return finish(false, "progress_not_set", tostring(g.progress())) end
-        -- Does the game place the party itself (a party switch)? Watch for a short while before teleporting.
-        result.stage = "game_place"
-        wait_for(g, o, o.game_place_ms, function()
-            local p = g.pawn()
-            return p == nil or (from ~= nil and dist2d(from, p) >= o.game_moved_cm)
-        end, function(moved)
+        wait_ready(function(ready)
             if finished then return end
-            if moved then
+            if not ready then return finish(false, "not_ready") end
+            -- Did the game place the party itself (a party switch)?
+            local p = g.pawn()
+            if p and from and dist2d(from, p) >= o.game_moved_cm then
                 result.placed_by = "game"
-                return settle(nil)
+                return settle()
             end
             result.placed_by = "teleport"
             result.stage = "teleport"
             local tok, terr = g.teleport(step.x, step.y, step.z + o.lift_cm)
             if not tok then return finish(false, "teleport_failed", terr) end
             result.teleport_m = from and math.floor(dist2d(from, step) / 100 + 0.5) or nil
-            settle(step)
+            settle()
         end)
     end)
 end

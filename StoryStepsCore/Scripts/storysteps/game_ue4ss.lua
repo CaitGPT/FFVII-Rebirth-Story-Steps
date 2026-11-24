@@ -80,6 +80,12 @@ function M.new(log)
         if not l then return nil end
         return {x = l.X, y = l.Y, z = l.Z}
     end
+    -- The pawn object's identity (address). A step jump can replace the pawn; the core waits until it stays the same.
+    function g.pawn_id()
+        local p = pawn_actor()
+        local a = p and safe(function() return p:GetAddress() end)
+        return a and string.format("%X", a) or nil
+    end
     function g.target_point(name)
         local f = cdo(FIELD_API)
         local v = f and safe(function() return f:GetEndTargetPointLocation(FName(name)) end)
