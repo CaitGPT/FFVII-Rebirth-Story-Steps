@@ -135,7 +135,7 @@ chapter's start), then a step in CSP's list; CSP calls `core:jump(step)`.
 A watchdog (75 s) reports `jump_stalled` if a callback never comes back. The caller should wait until the arrival
 has settled before asking: straight after a Chapter Select arrival the core refuses with `no_field_control`.
 
-## The Chapter Select crash after some jumps (investigation 2026-11-24, open)
+## The Chapter Select (and save) crash after some jumps (investigation 2026-11-24: cause found, fix not built)
 
 **What crashes.** After a jump into the Chocobo Ranch area early in Chapter 2 (steps 110, 120), the next vanilla
 Chapter Select load often crashes the game (`PCallStackHash 4D716419…`, fault `ff7rebirth_+f4a3a3`, Epic 1.005). The
@@ -167,17 +167,24 @@ Ruled out as the cause: the jump itself, the party left behind, the wait, the lo
 `1200-GRASA` by itself a few seconds after the teleport), the size of each move. `ChangeChapter`'s
 `nextLocationRequestCurrentLocationId` (`0001-WORLD`, `1200-GRASA`) does nothing on step rows.
 
-**Arriving on foot does not crash: the teleport is ours to fix.** Walked from the step-100 spot to the 120 start point by
-the harness route follower (`route=true` legs around a ledge, issue CaitGPT/FFVII-Modding#802), then Chapter Select:
-0 of 4 crashed (Evidence-20261124i, `walked-trials.tsv`), against about half after teleports.
-
-**Saving crashes the same way.** A test save (slot 10) after the teleported jump into 120 crashed mid-confirm (same fault,
-same failing entry; slot 10 untouched, the harness's save lock reviewed and cleared). So players would crash on saving
-too, not only on Chapter Select.
-
-**The failing entry is always the same.** In every `+f4a3a3` dump the entry's key (`[rsp+0xc8]`) is FName index 408868
-(`0x63D24`), or 408996 in two runs, and its object's name index (`[rsp+0xcc]`) the one before it. Next: resolve those
-names live and find what the teleport leaves stale.
+**Cause found (2026-11-24 evening): the party left behind in Kalm.** A read-only review (`crash-review-20261124.md`
+beside the evidence) decoded the export: the failing id is `object × 32 + slot` in the field manager's registry, and its
+scan script names the entries live: 408868 is `opy0001_Aerith` slot 4, 408996/408997 `opy0001_RedXIII`. Their state
+pointers point into Kalm's `StateChange` table, which unloads when the player is far enough away.
+- The step's party set-up decides it. Chapter Select starts Chapter 2 with the party at its opening spots in Kalm;
+  steps 110 and 120 don't move them (seen: 1 km behind Cloud, minutes later), step 100 gathers them around Cloud.
+- Trials (Evidence-20261124i, `crash-trials-v2.tsv`, every row valid: Chapter Select ran and progress went back to
+  2000): through step 100 then the core's jump to 120 (teleport 969 m) 0 of 4, party 2–8 m from Cloud;
+  `ChangeChapter` to 100 only, then a 1 km teleport, 0 of 4. Plain jump to 120: about half crash. Walked and other
+  step-100 trials 0 of 11. Saving crashes the same way (1 of 1).
+- The game's party follow (`ForceTeleportFollowAIPartyMemberAll`) returns false at 120; moving the members with
+  `K2_TeleportTo` changes no state and did not help.
+- The scan's `stale=N` reads 0 before an export even when the party is stranded (the table is still mapped), so the
+  live marker is the party's distance from Cloud.
+- Fix direction: before the jump to a step whose set-up leaves the party behind, apply a set-up that gathers it (in
+  Chapter 2, `ChangeChapter` to step 100), then the jump; and a guard that refuses `ok` while a party member is
+  more than ~200 m away. Not built yet. Not special to Chapter 2: any chapter whose opening places the party in one
+  location while a step starts in another.
 
 **A separate start-up crash, fixed in 0.1.5+ (commit 9ea1ab8):** `IsStable` (`+3c77718`) and
 `GetCurrentLocation_End2` (`+3d2834a`) read game globals without a null check and crash the game when called during
