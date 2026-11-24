@@ -19,6 +19,7 @@ function fake.new(over)
     function g.field_control() return s.control end
     function g.location() return s.location end
     function g.pawn() return s.pawn and {x = s.pawn.x, y = s.pawn.y, z = s.pawn.z} end
+    function g.main_menu_enabled() return s.menu_locked ~= true end
     function g.pawn_id() return s.pawn and (s.pawn.id or "P1") or nil end
     -- Live start points: the catalogue's coordinates shifted by s.frame (the game's world-origin shift).
     function g.target_point(name)

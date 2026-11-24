@@ -155,6 +155,13 @@ function jump.run(ctx, row, opts, on_done)
                     return finish(false, "placed_far_from_start", tostring(result.start_m) .. " m")
                 end
             end
+            -- Some steps start inside a story "action limit" (forced walk, camera held on a point) or a segment in which
+            -- the main menu can't be opened; the way out is to play on (start the fight, follow the story) or walk
+            -- away from the point. Reported, not refused: the mod tells the player.
+            if g.main_menu_enabled then
+                result.main_menu = g.main_menu_enabled() and "enabled" or "locked"
+                if result.main_menu == "locked" then result.open[#result.open + 1] = "main_menu_locked" end
+            end
             result.after = g.snapshot()
             result.setup_diffs = rules.compare_setup(result.before, result.after, o.ignore_setup_keys)
             if result.placed_by == "teleport" then

@@ -210,6 +210,17 @@ test("jump: ending far from the start point fails loudly", function()
     local r = run(g, ctx(g), "Chapt_0002_030")
     eq(r.ok, false); eq(r.reason, "placed_far_from_start")
 end)
+test("jump: a step that starts with the main menu locked is reported, not refused", function()
+    local g = fake.new({target_sort = 2120})
+    g.state.on_jump = function(s) s.menu_locked = true end
+    local r = run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.main_menu, "locked")
+    local found = false
+    for _, v in ipairs(r.open) do found = found or v == "main_menu_locked" end
+    eq(found, true, "open lists main_menu_locked")
+    g = fake.new({target_sort = 2030})
+    eq(run(g, ctx(g), "Chapt_0002_030").main_menu, "enabled")
+end)
 test("jump: a dead callback chain is reported by the watchdog", function()
     local g = fake.new({target_sort = 2030})
     g.state.on_jump = nil

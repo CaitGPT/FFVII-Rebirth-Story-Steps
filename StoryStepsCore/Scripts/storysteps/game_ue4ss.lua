@@ -69,6 +69,12 @@ function M.new(log)
         local f = cdo(FIELD_API)
         return (f and safe(function() return f:IsEnableFieldControler(false) end)) == true
     end
+    -- Whether the player can open the main menu now (false inside a story "action limit" such as the forced walk
+    -- before some cutscenes and boss fights, and during some story segments).
+    function g.main_menu_enabled()
+        local f = cdo(FIELD_API)
+        return (f and safe(function() return f:IsEnableFieldFullScreenMainMenu() end)) == true
+    end
     function g.location()
         local s = cdo(SYSTEM_API)
         local v = s and safe(function() return s:GetCurrentLocation_End2() end)
