@@ -80,6 +80,12 @@ through a function the mods call, and the file stays the persistent copy.
 | CSP | Opening its step list and every jump. It tells the player: "A Boss Rematch is in progress. Return from it first." | Its changes are permanent. |
 | Boss Rematch | A second rematch. `return_ticket.open` already refuses with `return_pending`. | A second backup would record the first rematch's state as the player's. |
 
+**The way back to the title may be locked for a while.** Before some story fights and cutscenes, the game won't open
+its main menu (Cloud walks slowly). This was seen at the Rude and Elena fight in the Mythril Mine. Winning the fight or
+walking away from the trigger ends it. Boss checkpoints often stand right there. While it lasts, Boss Rematch's Return
+waits and tells the player why, and the marker stays `pending`. A crash or force close in that state is handled by the
+start-up restore as usual. The core should expose the state once CSP finds what drives it.
+
 **Autosaves** into slot 000 are allowed during `pending` if the core can't block them cleanly: the return restores
 slot 000. In `restored` the game is at the title, which never saves.
 
