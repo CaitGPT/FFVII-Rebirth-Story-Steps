@@ -1,0 +1,127 @@
+{
+ "_about": "Who owns each story flag and resident work row in a graft. 'player' keeps the player's value; 'story' takes the checkpoint's. First matching rule wins; unmatched rows fall to 'default'. Regexes match the row Name. Decided by name, 2026-11-22; each family is to be confirmed by the round-trip checks in DESIGN.md. 'story_first' rules are checked before 'player' and force the checkpoint's value.",
+ "flags": {
+  "default": "story",
+  "player": [
+   [
+    "^stfComn_Release",
+    "menus, commands and equipment changes the player has unlocked"
+   ],
+   [
+    "^stfComn_Disped_",
+    "tutorials already shown: keeps the rematch free of tutorial pop-ups"
+   ],
+   [
+    "^stfManual_",
+    "manual pages read and tutorials seen"
+   ],
+   [
+    "^stfStory_Manual_",
+    "manual pages read"
+   ],
+   [
+    "^stfComn_MenuTuto",
+    "menu tutorials seen"
+   ],
+   [
+    "^stfCraft_",
+    "item transmuter recipes known and made"
+   ],
+   [
+    "^stfCmn_Collection",
+    "collectibles owned"
+   ],
+   [
+    "^stfComn_ChangeCloth",
+    "outfits owned"
+   ],
+   [
+    "^stfComn_CardGame",
+    "Queen's Blood unlocks"
+   ],
+   [
+    "_CardGamer\\d*_",
+    "Queen's Blood opponents beaten"
+   ],
+   [
+    "^stfMg_",
+    "minigame records and course unlocks"
+   ],
+   [
+    "^stfStory\\d*_minigame|^stfStory\\d*_Minigame",
+    "minigame clears"
+   ],
+   [
+    "^stfCOL\\d",
+    "colosseum and simulator course clears"
+   ],
+   [
+    "^stfHardModeClear_",
+    "Hard mode clears"
+   ],
+   [
+    "^stfItemDrop_ChapterSelect",
+    "chapter-select item grants already given"
+   ],
+   [
+    "^stfBattleMission_",
+    "Chadley battle intel done"
+   ],
+   [
+    "^stfChadleyTalk_",
+    "Chadley conversations had"
+   ],
+   [
+    "_ChocoboCustom|^stf_ChocoboGrass",
+    "chocobo customisation and gysahl collection"
+   ],
+   [
+    "^stfHubGroup_.*VRSummon|_VROpen_",
+    "summon battles unlocked at Chadley"
+   ]
+  ],
+  "story_first": [
+   [
+    "^stfComn_Release_Equipment(_\\w+Change)?_(Yuffie|Caitsith|CaitSith|Cid|Vincent)$",
+    "party members the story hasn't brought yet stay out (owner 2026-11-23: only expected party members)"
+   ],
+   [
+    "^stfMg_CTH_",
+    "chocobo search spots and chocobo story steps: they describe world objects, which come from the checkpoint. Left as the player's, the game squares them with the world at load and pays the reward again (2026-11-23: Grasa009 set and 2 Chocobo Feathers added before any input)"
+   ]
+  ]
+ },
+ "resident_work": {
+  "default": "story",
+  "player": [
+   [
+    "^rswCardGame_",
+    "Queen's Blood records"
+   ],
+   [
+    "^rswCmn_Cloth_",
+    "outfit worn"
+   ],
+   [
+    "^rswChocoboShop|^rsw1000_ChocoboCustomMenu",
+    "chocobo shop rank and customisation"
+   ],
+   [
+    "^rswGILGA",
+    "Gilgamesh island counters"
+   ],
+   [
+    "^rsw0000_MoogleShop",
+    "Moogle shop"
+   ],
+   [
+    "^rswLastBattleLeaderPlayerType",
+    "last battle leader"
+   ],
+   [
+    "_MissionMode1stClear|_FirstFinished|_FirstQuestion",
+    "Chadley firsts"
+   ]
+  ]
+ }
+}

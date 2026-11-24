@@ -1,0 +1,371 @@
+# English labels for Chapter.csv's step rows, translated by us from the developers' Japanese boot-menu labels.
+# row	label	note (boss = a story boss fight follows; debug = developers' test variant; unconnected / do-not-run = their warning)
+Chapt_Zack_010	Zack 1 (Chapter 1)
+Chapt_0001	Ch1 Nibelheim (past)
+Chapt_0001_010	Ch1 Nibelheim (past): after the opening cut
+Chapt_0001_020	Ch1 Nibelheim (past): setting off for the mountain
+Chapt_0001_025	Ch1 Nibelheim (past): mountain entrance
+Chapt_0001_030	Ch1 Nibelheim (past): Cloud goes ahead
+Chapt_0001_040	Ch1 Nibelheim (past): entering the facility
+Chapt_0001_050	Ch1 Nibelheim (past): fell into the river
+Chapt_0001_070	Ch1 Nibelheim (past): before the Materia Guardian	boss
+Chapt_0001_080	Ch1 Nibelheim (past): after the Materia Guardian	developers marked it "to be cut"
+Chapt_0001_090	Ch1 Nibelheim (past): the reactor
+Chapt_0001_100	Ch1 Nibelheim (past): back in the village
+Chapt_0001_110	Ch1 Nibelheim (past): Nibelheim burning
+Chapt_0001_710	Ch1 Kalm: after the flashback
+Chapt_0001_730	Ch1 Kalm: the balcony
+Chapt_0002	Ch2 Kalm morning (chapter start)
+Chapt_0002_010	Ch2 Kalm: outside the magic bookshop
+Chapt_0002_030	Ch2 Kalm: climb the tower
+Chapt_0002_050	Ch2 Kalm: escape to the inn
+Chapt_0002_060	Ch2 Kalm: avoid the soldiers
+Chapt_0002_070	Ch2 Kalm: outside the inn's back door
+Chapt_0002_080	Ch2 Kalm: underground
+Chapt_0002_100	Ch2 world: after escaping Kalm
+Chapt_0002_110	Ch2 world: Chocobo Ranch (first visit)
+Chapt_0002_120	Ch2 world: before the chocobo tracks
+Chapt_0002_130	Ch2 world: Chocobo Ranch (second visit)
+Chapt_0002_135	Ch2 world: before receiving the chocobo
+Chapt_0002_140	Ch2 world: right after quests open
+Chapt_0002_140_Debug	Ch2 world: quests open, Quest 04 cleared	debug
+Chapt_0002_140_Debug2	Ch2 world: quests open, Quest 06 released	debug
+Chapt_0002_180	Ch2 world: before Midgardsormr	boss
+Chapt_0002_190	Ch2 world: before the Mythril Mine entrance
+Chapt_0003	Ch3 Mythril Mine (chapter start)
+Chapt_0003_020	Ch3 Mythril Mine: Cloud's part
+Chapt_0003_030	Ch3 Mythril Mine: before the central plaza
+Chapt_0003_040	Ch3 Mythril Mine: before the Turks	boss
+Chapt_0003_050	Ch3 Mythril Mine: Barret's part
+Chapt_0003_060	Ch3 Mythril Mine: rail switch
+Chapt_0003_070	Ch3 Mythril Mine: dropping the minecart
+Chapt_0003_080	Ch3 Mythril Mine: before the Mythril Golem	boss
+Chapt_0003_090	Ch3 Mythril Mine: before everyone regroups
+Chapt_0004	Ch4 Under Junon (chapter start)
+Chapt_0004_010	Ch4 Under Junon: village entrance
+Chapt_0004_015	Ch4 Under Junon: exploring the village	developers' AI-control test
+Chapt_0004_020	Ch4 Under Junon: a voice calling for help
+Chapt_0004_030	Ch4 Under Junon: the inn
+Chapt_0004_040	Ch4 Under Junon: Roche's call
+Chapt_0004_050	Ch4 Under Junon: talk to Priscilla
+Chapt_0004_060	Ch4 Under Junon: before the dolphin jump
+Chapt_0004_070	Ch4 Under Junon: crane controls
+Chapt_0004_080	Ch4 Under Junon: before Terror of the Deep (Bottomswell)	boss; "for boss checks"
+Chapt_0004_090	Ch4 Side Junon: after Roche, quests open	"for quest checks"
+Chapt_0004_499	Ch4 Under Junon: revisit after clearing
+Chapt_0004_510	Ch4 Junon: start
+Chapt_0004_520	Ch4 Junon: airport
+Chapt_0004_530	Ch4 Junon: before the Shinra base
+Chapt_0004_540	Ch4 Junon: corridor before the waiting room
+Chapt_0004_550	Ch4 Junon: waiting room
+Chapt_0004_570	Ch4 Junon: Upper Junon
+Chapt_0004_570_Debug	Ch4 Junon: Upper Junon, 10 squads	debug
+Chapt_0004_610	Ch4 Junon: the attempt on Rufus
+Chapt_0004_630	Ch4 Junon: Shinra facility, level 3
+Chapt_0004_640	Ch4 Junon: Shinra facility, level 2
+Chapt_0004_650	Ch4 Junon: Shinra facility, level 1
+Chapt_0004_660	Ch4 Junon: Shinra facility boss fight	boss
+Chapt_0004_670	Ch4 Junon: Shinra facility exit
+Chapt_0004_680	Ch4 Junon: the harbour
+Chapt_0005	Ch5 cargo ship (chapter start)
+Chapt_0005_010	Ch5 cargo ship: after entering the tournament	debug: Barret keeps his normal clothes
+Chapt_0005_020	Ch5 cargo ship: after the tournament
+Chapt_0005_040	Ch5 cargo ship: after the emergency broadcast cut
+Chapt_0005_060	Ch5 cargo ship: after Tifa joins
+Chapt_0005_080	Ch5 cargo ship: control room, before Jenova (Birth)	boss
+Chapt_0006	Ch6 Costa del Sol (chapter start)
+Chapt_0006_0101	Ch6 after "welcome to Costa"	debug
+Chapt_0006_0200	Ch6 before Johnny appears
+Chapt_0006_0300	Ch6 sword put down in the room
+Chapt_0006_0399	Ch6 before Barret's concern	debug
+Chapt_0006_0411	Ch6 after the missing memory
+Chapt_0006_0412	Ch6 wheelie check	debug, unfinished
+Chapt_0006_0413	Ch6 photo check	debug, unfinished
+Chapt_0006_0414	Ch6 animal run check	debug, unfinished
+Chapt_0006_0415	Ch6 piano check	debug, unfinished
+Chapt_0006_0500	Ch6 before the fashion show (all swimsuits)	debug
+Chapt_0006_0500_AAA	Ch6 before the fashion show (swimsuits AAA)	debug
+Chapt_0006_0500_BBB	Ch6 before the fashion show (swimsuits BBB)	debug
+Chapt_0006_0500_ABB	Ch6 before the fashion show (swimsuits ABB)	debug
+Chapt_0006_0500_BAA	Ch6 before the fashion show (swimsuits BAA)	debug
+Chapt_0006_0600	Ch6 before Hojo's beach show	debug; the Grasptropod follows
+Chapt_0006_0651	Ch6 after Costa at dusk
+Chapt_0006_0800	Ch6 before Johnny's comeback	debug
+Chapt_0006_0900	Ch7 before Yuffie's invitation
+Chapt_0006_0999	Ch7 start: from the cut where Yuffie joins
+Chapt_0006_0999_Muscle	Ch7 sit-up minigame, all open	debug
+Chapt_0007	Ch7 Corel region (chapter start)
+Chapt_0007_001	Ch7 Corel start (beach sit-ups allowed)	debug only
+Chapt_0007_002	Ch7 Corel start (for the sit-up minigame)	debug only
+Chapt_0007_010	Ch7 Corel: mountain path entrance
+Chapt_0007_030	Ch7 Corel: before Yuffie runs off
+Chapt_0007_050	Ch7 Corel: midway up the mountain path
+Chapt_0007_070	Ch7 Corel: before the climbers
+Chapt_0007_090	Ch7 Corel: before the Custom Heli-Gunner	boss
+Chapt_0007_110	Ch7 Corel: after Zack's part
+Chapt_0007_130	Ch7 Corel: before the reactor
+Chapt_0007_210	Ch7 Corel: before the lift
+Chapt_0007_230	Ch7 Corel: before the drawbridge
+Chapt_0007_250	Ch7 Corel: before swing A-1
+Chapt_0007_270	Ch7 Corel: before swing A-2
+Chapt_0007_290	Ch7 Corel: before the wire
+Chapt_0007_310	Ch7 Corel: before swing B-1
+Chapt_0007_330	Ch7 Corel: before swing B-2
+Chapt_0007_350	Ch7 Corel: before Gigatrice	boss
+Chapt_0007_370	Ch7 Corel: after Gigatrice
+Chapt_0007_390	Ch7 Corel: before the points switch
+Chapt_0007_410	Ch7 Corel: before the meeting point
+Chapt_0007_430	Ch7 Corel: before the minecart minigame
+Chapt_0007_510	Ch7 Corel: before the suspension bridge
+Chapt_0007_530	Ch7 Corel: before North Corel
+Chapt_0007_550	Ch7 Corel: before the clinic
+Chapt_0007_570	Ch7 Corel: before the ropeway station
+Chapt_0008	Ch8 Gold Saucer (chapter start)
+Chapt_0008_010	Ch8 after the entrance reception
+Chapt_0008_020	Ch8 arrival at the Ghost Hotel
+Chapt_0008_030	Ch8 just before Zack's part
+Chapt_0008_040	Ch8 before the date: Tifa
+Chapt_0008_041	Ch8 before the date: Aerith
+Chapt_0008_042	Ch8 before the date: Yuffie
+Chapt_0008_043	Ch8 before the date: alone, Red XIII
+Chapt_0008_044	Ch8 before the date: alone, Barret
+Chapt_0008_100	Ch8 before Round Square: Tifa
+Chapt_0008_101	Ch8 before Round Square: Aerith
+Chapt_0008_102	Ch8 before Round Square: Yuffie
+Chapt_0008_103	Ch8 before Round Square: alone, Red XIII
+Chapt_0008_104	Ch8 before Round Square: alone, Barret
+Chapt_0008_110	Ch8 Round Square after the incident: Tifa
+Chapt_0008_111	Ch8 Round Square after the incident: Aerith
+Chapt_0008_112	Ch8 Round Square after the incident: Yuffie
+Chapt_0008_113	Ch8 Round Square after the incident: alone, Red XIII
+Chapt_0008_114	Ch8 Round Square after the incident: alone, Barret
+Chapt_0008_120	Ch8 just before going to Under Saucer
+Chapt_0008_500	Ch8 Under Saucer: start
+Chapt_0008_520	Ch8 Under Saucer: start of the feed hunt
+Chapt_0008_530	Ch8 Under Saucer: feed hunt complete	debug
+Chapt_0008_540	Ch8 Gold Saucer: chocobo race waiting room (first)
+Chapt_0008_550	Ch8 Gold Saucer: chocobo race again (link from Under Saucer)	debug
+Chapt_0008_560	Ch8 Under Saucer: race lost (first)
+Chapt_0008_570	Ch8 Under Saucer: race lost (second or later)
+Chapt_0008_580	Ch8 Under Saucer: after winning the race
+Chapt_0008_590	Ch8 Under Saucer: just before the desert area
+Chapt_0008_600	Ch8 Under Saucer: just before Dyne's hut	boss (Dyne)
+Chapt_0008_610	Ch8 Under Saucer: vs the riot-control mech	boss
+Chapt_0008_620	Ch8 Under Saucer: buggy escape	debug
+Chapt_0009	Ch9 Saucer area (chapter start)
+Chapt_0009_020	Ch9 Saucer area: after the driver change
+Chapt_0009_110	Ch9 Gongaga region: right after leaving the buggy
+Chapt_0009_210	Ch9 Gongaga village: just before entering the village
+Chapt_0009_220	Ch9 Gongaga village: after reaching the memorial, affection part
+Chapt_0009_225	Ch9 Gongaga village: after the Weapon's voice
+Chapt_0009_310	Ch9 Gongaga village: after Cloud's part starts
+Chapt_0009_410	Ch9 old reactor: Cloud's part, just before the reactor
+Chapt_0009_420	Ch9 old reactor: Cloud's part, just before the mako pool	boss
+Chapt_0009_510	Ch9 Gongaga village: Tifa's part, right after it starts
+Chapt_0009_610	Ch9 old reactor: Tifa's part, before reaching the reactor
+Chapt_0009_620	Ch9 old reactor: Tifa's part, after coming out above ground
+Chapt_0009_630	Ch9 old reactor: Tifa's part, just before the mako pool	debug; boss
+Chapt_0009_640	Ch9 old reactor: Tifa's part, after the boss fight
+Chapt_0009_710	Ch9 Lifestream space: Weapon part starts
+Chapt_0009_720_Debug	Ch9 Lifestream space: just before the event branch	debug
+Chapt_0009_730_Debug	Ch9 Lifestream space: end of the event branch	debug
+Chapt_0009_800	Ch9 old reactor: right after the Weapon part ends
+Chapt_0009_810	Ch9 Gongaga village: after Tifa wakes
+Chapt_0009_820	Ch9 Gongaga village: right after quests open
+Chapt_0009_820_Debug	Ch9 Gongaga village: quests open, Quest 23 cleared	debug
+Chapt_0009_910	Ch9 Gongaga region: just before the airfield
+Chapt_0009_920	Ch9 Gongaga region: after Cid appears	debug
+Chapt_0009_999	Ch9 take-off	debug
+Chapt_0010	Ch10 Cosmo Canyon (chapter start)
+Chapt_0010_010	Ch10 on the way to Cosmo Canyon
+Chapt_0010_020	Ch10 just before arriving at Cosmo Canyon
+Chapt_0010_030	Ch10 before the observatory
+Chapt_0010_040	Ch10 to the seminar
+Chapt_0010_050	Ch10 night, before the star-sending rite
+Chapt_0010_060	Ch10 after the rite, to the useless door
+Chapt_0010_200	Ch10 to the cave
+Chapt_0010_210	Ch10 before the Gi remains area
+Chapt_0010_220	Ch10 before the big door
+Chapt_0010_230	Ch10 right after the door opens
+Chapt_0010_240	Ch10 just before door 1
+Chapt_0010_250	Ch10 just before door 2
+Chapt_0010_270	Ch10 just before the last mechanism
+Chapt_0010_270_Debug	Ch10 just before the last mechanism (gimmick check)	debug
+Chapt_0010_280	Ch10 just before Gi Nattak	boss
+Chapt_0010_290	Ch10 just before Seto's remains
+Chapt_0010_300	Ch10 after Gi Nattak's invitation
+Chapt_0010_410	Ch10 Zack's part: arrival by boat
+Chapt_0010_420	Ch10 arrival at the Gi village
+Chapt_0010_430	Ch10 before the Gi altar square
+Chapt_0010_440	Ch10 back at Seto's wall
+Chapt_0010_450	Ch10 just before reporting to Bugenhagen
+Chapt_0010_460	Ch10 to the Cosmo Canyon entrance
+Chapt_0010_470	Ch10 to the airport, free part
+Chapt_0010_470_Debug	Ch10 to the airport, Quest 30 cleared	debug
+Chapt_0010_470_Chocobo	Ch10 to the airport, chocobo minigame check	debug
+Chapt_0010_480	Ch10 just before the airport
+Chapt_0011	Ch11 Nibelheim (present)
+Chapt_0011_010	Ch11 Nibelheim (present): in front of the village
+Chapt_0011_020	Ch11 Nibelheim (present): to Mt. Nibel
+Chapt_0011_040	Ch11 Nibelheim (present): before the new route branch
+Chapt_0011_050	Ch11 Nibelheim (present): before the pipe
+Chapt_0011_060	Ch11 Nibelheim (present): before the Heretic Rayleigh
+Chapt_0011_070	Ch11 Nibelheim (present): after the Heretic Rayleigh
+Chapt_0011_500	Ch11 Shinra Manor
+Chapt_0011_510	Ch11 Shinra Manor B11
+Chapt_0011_520	Ch11 Shinra Manor B10
+Chapt_0011_530	Ch11 Shinra Manor B9
+Chapt_0011_535_Debug	Ch11 Shinra Manor B5: yin-yang battle, lift box throw check	debug
+Chapt_0011_540	Ch11 Shinra Manor B2: before entering the code
+Chapt_0011_545_Debug	Ch11 Shinra Manor B2: just before Lost Number	debug; boss
+Chapt_0011_550	Ch11 Shinra Manor: after Cloud rejoins
+Chapt_0011_560	Ch11 Shinra Manor: before the Vincent fight	boss (Galian Beast)
+Chapt_0011_800	Ch11 out of Shinra Manor, before Roche	boss
+Chapt_0011_805	Ch11 where Cid's smoke signal comes into view
+Chapt_0011_810	Ch11 just before boarding the Tiny Bronco
+Chapt_0012	Ch12 Keystone (chapter start)
+Chapt_0012_005	Ch12 just before Costa
+Chapt_0012_010	Ch12 arrival in Costa, sea area open
+Chapt_0012_010_Debug_Pirate	Ch12 Costa, treasure hunt open	debug
+Chapt_0012_010_Debug_ujunon	Ch12 Costa, all quests open, start in Under Junon	debug
+Chapt_0012_010_Debug	Ch12 Costa, all quests open, minigame B released	debug
+Chapt_0012_010_Debug_JNY	Ch12 Costa, all quests open, Johnny collection	debug
+Chapt_0012_010_Debug_gongaga	Ch12 Costa, all quests open, start in Gongaga village	debug
+Chapt_0012_010_Debug_cosmo	Ch12 Costa, all quests open, start in Cosmo village	debug
+Chapt_0012_010_Debug_US	Ch12 Costa, all quests open, start in Under Saucer	debug
+Chapt_0012_010_Debug_GRASA	Ch12 Costa, all quests open, Grasslands	debug
+Chapt_0012_010_Debug_NIBLA	Ch12 Costa, all quests open, Nibel area	debug
+Chapt_0012_100	Ch12 arrival at the Gold Saucer
+Chapt_0012_110	Ch12 before Zack's part
+Chapt_0012_120	Ch12 before the date: Tifa
+Chapt_0012_121	Ch12 before the date: Aerith
+Chapt_0012_122	Ch12 before the date: Yuffie
+Chapt_0012_123	Ch12 before the date: Barret
+Chapt_0012_124	Ch12 before the date: Nanaki
+Chapt_0012_125	Ch12 before the date: the others
+Chapt_0012_128start	Ch12 LOVELESS start	do not select
+Chapt_0012_128end	Ch12 LOVELESS end	do not select
+Chapt_0012_128debug1	Ch12 before LOVELESS: Tifa	debug
+Chapt_0012_128debug2	Ch12 before LOVELESS: Aerith	debug
+Chapt_0012_128debug3	Ch12 before LOVELESS: Yuffie	debug
+Chapt_0012_128debug4	Ch12 before LOVELESS: Barret	debug
+Chapt_0012_128debug5	Ch12 before LOVELESS: Nanaki	debug
+Chapt_0012_128debug6	Ch12 before LOVELESS: the others	debug
+Chapt_0012_129debug1	Ch12 before the gondola: Tifa	debug
+Chapt_0012_129debug2	Ch12 before the gondola: Aerith	debug
+Chapt_0012_129debug3	Ch12 before the gondola: Yuffie	debug
+Chapt_0012_129debug4	Ch12 before the gondola: Barret	debug
+Chapt_0012_129debug5	Ch12 before the gondola: Nanaki	debug
+Chapt_0012_129debug6	Ch12 before the gondola: the others	debug
+Chapt_0012_130	Ch12 before joining the colosseum: Tifa
+Chapt_0012_131	Ch12 before joining the colosseum: Aerith
+Chapt_0012_132	Ch12 before joining the colosseum: Yuffie
+Chapt_0012_133	Ch12 before joining the colosseum: Barret
+Chapt_0012_134	Ch12 before joining the colosseum: Nanaki
+Chapt_0012_135	Ch12 before joining the colosseum: the others
+Chapt_0012_138debug1	Ch12 colosseum: the Aps fight	debug, "boss team only"; boss
+Chapt_0012_138debug2	Ch12 colosseum: the Turks fight	debug, "boss team only"; boss
+Chapt_0012_138debug3	Ch12 colosseum: the Rufus fight	debug, "boss team only"; boss
+Chapt_0012_140	Ch12 after the colosseum
+Chapt_0012_150	Ch12 heliport after the Turks escape
+Chapt_0012_150_Debug	Ch12 heliport, secret released	debug
+Chapt_0012_150_Debug2	Ch12 heliport, No. 20 released	debug
+Chapt_0013_w00	Ch13 Temple of the Ancients (chapter start)
+Chapt_0013_w01	Ch13 just before landing on the northern continent
+Chapt_0013_w01debug	Ch13 before the Gilgamesh cave, entrance open	debug
+Chapt_0013	Ch13 start from landing on the northern continent
+Chapt_0013_010	Ch13 arrival in the northern land
+Chapt_0013_015	Ch13 northern land: forest exit	unconnected
+Chapt_0013_020	Ch13 Temple outer wall
+Chapt_0013_030	Ch13 before the Temple stairs
+Chapt_0013_040	Ch13 before the Temple entrance	unconnected
+Chapt_0013_100	Ch13 level 1: entrance cut check	unconnected
+Chapt_0013_110	Ch13 level 1: maze entrance
+Chapt_0013_120	Ch13 level 1: before the gravity switch
+Chapt_0013_130	Ch13 level 1: before the sideways fall	unconnected
+Chapt_0013_140	Ch13 level 1: maze, before the waterfall
+Chapt_0013_145	Ch13 level 1: maze, falling down the waterfall
+Chapt_0013_150	Ch13 level 1: maze, final stretch
+Chapt_0013_180	Ch13 level 1: before the Red Dragon's room	boss
+Chapt_0013_195	Ch13 level 1: before the lift	debug
+Chapt_0013_200	Ch13 level 2: entrance
+Chapt_0013_210	Ch13 level 2: Cloud 1 start
+Chapt_0013_215	Ch13 level 2: Cloud 1, tower entrance
+Chapt_0013_218	Ch13 level 2: Cloud 1, tower exit
+Chapt_0013_220	Ch13 level 2: Cloud 1, before the bridge collapses
+Chapt_0013_225	Ch13 level 2: Cloud 1, before the conversation
+Chapt_0013_230	Ch13 level 2: Aerith 1 start
+Chapt_0013_232	Ch13 level 2: Aerith 1, upper level, first magic circle
+Chapt_0013_235	Ch13 level 2: Aerith 1, upper level, two-pointed star
+Chapt_0013_240	Ch13 level 2: Aerith 1, lower level, pentagram
+Chapt_0013_242	Ch13 level 2: Aerith 1, pentagram gimmick check	unconnected
+Chapt_0013_250	Ch13 level 2: Cloud 2 start
+Chapt_0013_252	Ch13 level 2: Cloud 2, soldiers swept away
+Chapt_0013_255	Ch13 level 2: Cloud 2, before the Iron Giant	boss
+Chapt_0013_258	Ch13 level 2: Cloud 2, after the Iron Giant
+Chapt_0013_260	Ch13 level 2: Cloud 2, after the tower collapses
+Chapt_0013_265	Ch13 level 2: Cloud 2, before the Reno and Rude skirmish	boss
+Chapt_0013_268	Ch13 level 2: Cloud 2, cut check	unconnected
+Chapt_0013_270	Ch13 level 2: Aerith 2 start
+Chapt_0013_272	Ch13 level 2: Aerith 2, before the Lifestream storm
+Chapt_0013_275	Ch13 level 2: Aerith 2, unstable state
+Chapt_0013_280	Ch13 level 2: Aerith 2, gimmick retry
+Chapt_0013_282	Ch13 level 2: Aerith 2, gimmick done
+Chapt_0013_285	Ch13 level 2: Aerith 2, before Tseng and Elena	boss
+Chapt_0013_286	Ch13 level 2: Aerith 2	unconnected
+Chapt_0013_290	Ch13 level 2: exit
+Chapt_0013_295	Ch13 level 2: before the lift	unconnected
+Chapt_0013_300	Ch13 level 3: resting place entrance
+Chapt_0013_301	Ch13 level 3: resting place, sky switch	made on request for programming
+Chapt_0013_302	Ch13 level 3: resting place, Tseng lying down
+Chapt_0013_305	Ch13 level 3: to the trial rooms
+Chapt_0013_308	Ch13 level 3: resting place, before the dolls	unconnected
+Chapt_0013_310	Ch13 level 3: past, Red
+Chapt_0013_315	Ch13 level 3: past, Red: Hojo's lab	debug
+Chapt_0013_320	Ch13 level 3: past, Tifa
+Chapt_0013_325	Ch13 level 3: past, Tifa: Nibelheim	debug
+Chapt_0013_326	Ch13 level 3: past, Tifa: Nibelheim burning	debug
+Chapt_0013_327	Ch13 level 3: past, Tifa: the reactor	debug
+Chapt_0013_330	Ch13 level 3: past, Yuffie
+Chapt_0013_335	Ch13 level 3: past, Yuffie: Shinra facility	debug
+Chapt_0013_340	Ch13 level 3: past, Barret
+Chapt_0013_345	Ch13 level 3: past, Barret: Corel	debug
+Chapt_0013_346	Ch13 level 3: past, Barret: Corel's destruction	debug
+Chapt_0013_350	Ch13 level 3: past, Aerith
+Chapt_0013_355	Ch13 level 3: past, Aerith: on the train	debug
+Chapt_0013_356	Ch13 level 3: past, Aerith: Sector 5 station	debug
+Chapt_0013_360	Ch13 level 3: resting place, the clock room	debug
+Chapt_0013_365	Ch13 level 3: the doll room
+Chapt_0013_370	Ch13 level 3: past, Cloud
+Chapt_0013_375	Ch13 level 3: past, Cloud: the reactor	debug
+Chapt_0013_376	Ch13 level 3: past, Cloud: the pillar	debug
+Chapt_0013_390	Ch13 level 3: doll room exit
+Chapt_0013_400	Ch13 level 4: murals, entrance
+Chapt_0013_410	Ch13 level 4: section 1
+Chapt_0013_420	Ch13 level 4: section 2
+Chapt_0013_430	Ch13 level 4: section 3
+Chapt_0013_440	Ch13 level 4: Demon's Gate	boss
+Chapt_0013_500	Ch13 level 5: the Black Materia room
+Chapt_0013_550	Ch13 level 5: before the pedestal
+Chapt_0013_600	Ch13 the escape
+Chapt_0013_605	Ch13 escape, final stretch	unconnected
+Chapt_0013_610	Ch13 escape, second half	unconnected
+Chapt_0013_700	Ch13 after the Temple collapses	unconnected
+Chapt_0013_705	Ch13 after the Temple collapses, before Sephiroth	boss
+Chapt_0013_710	Ch13 after the collapse, the Black Materia taken	unconnected
+Chapt_0013_720	Ch13 after the collapse, Aerith	unconnected
+Chapt_0014_005	Ch14 the Forgotten Capital
+Chapt_0014_010	Ch14 the overlapping Sleeping Forest
+Chapt_0014_020	Ch14 the real Sleeping Forest
+Chapt_0014_030	Ch14 Forgotten Capital (unused)	unconnected
+Chapt_0014_040	Ch14 the reunioned world
+Chapt_0014_050	Ch14 the altar of prayer
+Chapt_0014_060	Ch14 the final battle	debug; boss
+Chapt_0014_065_Debug	Ch14 the final battle, the Sephiroth fight	debug; boss
+Chapt_0014_070	Ch14 after the final battle	debug
+Chapt_Zack_020	Zack 2 (Chapter 7)
+Chapt_Zack_030	Zack 3 (Chapter 8)
+Chapt_Zack_040	Zack 4 (Chapter 8, part 2)
+Chapt_Zack_050	Zack 5 (Chapter 10)
+Chapt_Zack_060	Zack 6 (Chapter 12)
+Chapt_0014	Zack 7 (Chapter 14)
