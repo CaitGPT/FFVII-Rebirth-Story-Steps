@@ -1,8 +1,39 @@
-# Story Steps core: what is built (version 0.1.1, 2026-11-24)
+# Story Steps core: what is built (version 0.1.3, 2026-11-24)
 
-The core passes its offline tests, and 0.1.0 ran in the game once (2026-11-24, 02:45–03:04 UTC; evidence
-`D:\FF7RebirthModding\Mods\ChapterSelectPlus\Evidence-20261124b`). 0.1.1 fixes what that turn found and has not run in the
-game yet. Earlier facts come from CSP's game turns (CSP report §6 and §8) and Boss Rematch's grafts.
+The core passes its offline tests. 0.1.0 ran in the game on 2026-11-24 (02:45–03:04 UTC, evidence
+`D:\FF7RebirthModding\Mods\ChapterSelectPlus\Evidence-20261124b`), and 0.1.1 and 0.1.2 ran on the same day (10:58–12:30 UTC,
+evidence `...\Evidence-20261124c`). 0.1.3 fixes what the second turn found and has not run in the game yet. Earlier facts
+come from CSP's game turns (CSP report §6 and §8) and Boss Rematch's grafts.
+
+**Seen in the game with 0.1.1 and 0.1.2:**
+- **A crash, found and fixed.** With 0.1.1 the next vanilla Chapter Select load crashed after a jump, every time:
+  three crashes, `EXCEPTION_ACCESS_VIOLATION` in the game's own code. Bisected:
+  - a Chapter 2 → Chapter 3 control run, with no jumps, was fine;
+  - a teleport alone was fine;
+  - the jump alone was fine;
+  - a jump then a teleport 15 s later was fine;
+  - 0.1.1 teleported about half a second after the progress counter changed, while the game was still replacing
+    the pawn and holding the controls.
+
+  0.1.2 waits until the game is ready (not paused, field control back, the pawn the same object for 3 s, at least
+  8 s after the jump). The same flow then loaded Chapter 3 with no crash.
+- **The first menu oddity is the step's own state.** `IsEnableFieldFullScreenMainMenu` was false after the jump to
+  `Chapt_0002_120` ("before the chocobo tracks"), even straight after a chapter reset, and true again after the jump
+  to `Chapt_0002_130`. That step disables the main menu, so Chapter Select can't be reached until it is played on.
+  No save is written by a jump (the autosave stayed the chapter-select one).
+- **The second oddity isn't the core's.** The main menu opened by itself after two of three Mythril Mine jumps, and
+  also right after a plain Chapter Select arrival in Chapter 7 with no jump at all. Closing it left everything
+  normal (field control back, menu reopens by hand). Cause unknown; it happens on this rig with its other mods.
+- **0.1.2 placed `Chapt_0002_030`, `Chapt_0002_120` and `Chapt_0002_130`** with the set-up unchanged. In the Mythril
+  Mine the game moved the party after the core had placed it (accepted as `game_after_teleport`).
+- **The world origin shifts between regions.** In Chapter 7 (arriving at Costa del Sol) every live start point was
+  the catalogue's position plus (400,000, 200,000). 0.1.2 teleported to the catalogue's stale coordinates and left the
+  player in a black void 7.9 km off. A teleport to the live point then put the player in Mount Corel, but the view
+  stayed dark (unverified: a dark interior, or a section that didn't draw). 0.1.3 resolves the start point live,
+  and fails with `placed_far_from_start` when the player ends more than 30 m from it.
+- `GetCurrentLocation_End2` gave further areas: `2110-COSTT`, `2200-CORLA`, `2250-CORLM`.
+
+**Seen in the game with 0.1.0:**
 
 **Seen in the game with 0.1.0** (full shared pak, the core loaded as a library by a test mod):
 - The running core started, found the pak and set its shared variables; another mod read them (`Version` 0.1.0,
@@ -18,16 +49,16 @@ game yet. Earlier facts come from CSP's game turns (CSP report §6 and §8) and 
   normally, but the core's callbacks died on a null pawn ("Tried calling a member function but the UObject instance
   is nullptr" in UE4SS.log) and no result came. 0.1.1 checks IsValid, accepts the game's own placement and has a
   watchdog (`jump_stalled`).
-- Two things not explained: after the 2030 → 2120 jump, Esc opened only the Pause menu (no main menu, so no Chapter
-  Select from there); after the mine jump the main menu opened by itself.
+- Two things not explained then (explained above): after the 2030 → 2120 jump, Esc opened only the Pause menu; after
+  the mine jump the main menu opened by itself.
 
 ## Parts
 
 | Part | Files | Status |
 | --- | --- | --- |
 | Step catalogue | `StoryStepsCore/catalogue.tsv`, built by `tools/build_catalogue.py` from the vanilla export and `data/` | Built. 14 chapters, 374 steps; 9 in a start area with a known start point; 112 developer rows; 5 with the whistle gap |
-| Cleaned steps (the shared pak) | `data/cleaning_rules.json`, `tools/build_pak_spec.py`, `tools/Build-Pak.ps1` → `StoryStepsCore_P` | Built offline: 362 of 407 `Chapter` rows changed, only the `Chapter` table. Not yet loaded in the game as a whole (the same cleaning of `Chapt_0002_030` was proven in game by pak and in memory) |
-| Jump and place | `Scripts/storysteps/jump.lua` | 0.1.0 worked in the game for two teleport steps; 0.1.1 adds game placement, the IsValid checks and the watchdog (offline tests only) |
+| Cleaned steps (the shared pak) | `data/cleaning_rules.json`, `tools/build_pak_spec.py`, `tools/Build-Pak.ps1` → `StoryStepsCore_P` | Built offline: 362 of 407 `Chapter` rows changed, only the `Chapter` table. Loaded in the game on 2026-11-24 (two turns, no problems traced to it) |
+| Jump and place | `Scripts/storysteps/jump.lua` | 0.1.2 worked in the game (three Chapter 2 steps, the mine); 0.1.3 adds the live start point and the far-placement guard (offline tests only) |
 | Rules | `Scripts/storysteps/rules.lua`, `docs/RULES.md`, `data/ownership.json`, `data/save_map.json` | Hard rule and the set-up comparison built; the ownership and save maps are data for the mods' own checks |
 | Handshake | `Scripts/storysteps/handshake.lua`, `Scripts/main.lua`, `docs/HANDSHAKE.md` | Marker reading, start-up action and the live flag built. **Blocking saves, the Load menu and Chapter Select is not built**: the hooks are still to be found in the game |
 | One copy runs | `Scripts/main.lua` | Built: a copy that finds an equal or newer `StoryStepsCore.Version` stays passive. Shared variables seen working across mods |
@@ -62,11 +93,19 @@ chapter's start), then a step in CSP's list; CSP calls `core:jump(step)`.
 2. Snapshots the player's records (all seven members' level, EXP and 12 stats; gil; the whistle).
 3. `ChangeChapter(step, Debug=true, None, false, None, false)` on the cleaned row.
 4. Waits (10 s) for `GetChapterProgress()` to read the step's `SortValue`.
-5. Watches 3 s for the game placing the party itself (a party switch); otherwise teleports the controlled character
-   1 m above the step's `Start_` point. Then waits (10 s) for it to stand still. A watchdog (45 s) reports
-   `jump_stalled` if a callback never comes back.
-6. Snapshots again; any difference is `setup_changed` (loud: the jump has happened by then).
-7. Reports `placed_by` (`teleport` or `game`) and, after a teleport, `open = {"active_party_rejoins_on_first_move"}`.
+5. Waits (up to 40 s) until the game is ready: not paused, field control back, the pawn the same object for 3 s,
+   and at least 8 s since the jump. Teleporting sooner crashed the next Chapter Select load.
+6. If the game has moved the player by then (a party switch), keeps that placement. Otherwise resolves the step's
+   `Start_` point **live** (the world origin shifts between regions) and teleports the controlled character 1 m
+   above it.
+7. Waits (10 s) for the player to stand still. Ending more than 30 m from the start point fails as
+   `placed_far_from_start`.
+8. Snapshots again; any difference is `setup_changed` (loud: the jump has happened by then).
+9. Reports `placed_by` (`teleport`, `game` or `game_after_teleport`), `start_m`, and, after a teleport,
+   `open = {"active_party_rejoins_on_first_move"}`.
+
+A watchdog (75 s) reports `jump_stalled` if a callback never comes back. The caller should wait until the arrival
+has settled before asking: straight after a Chapter Select arrival the core refuses with `no_field_control`.
 
 ## Known gaps and open items
 

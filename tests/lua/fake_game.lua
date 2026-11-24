@@ -20,9 +20,13 @@ function fake.new(over)
     function g.location() return s.location end
     function g.pawn() return s.pawn and {x = s.pawn.x, y = s.pawn.y, z = s.pawn.z} end
     function g.pawn_id() return s.pawn and (s.pawn.id or "P1") or nil end
+    -- Live start points: the catalogue's coordinates shifted by s.frame (the game's world-origin shift).
     function g.target_point(name)
         if s.unloaded_points then return nil end
-        return {x = 0, y = 0, z = 0, name = name}
+        local r = s.catalogue and s.catalogue.by_tp and s.catalogue.by_tp[name]
+        local f = s.frame or {x = 0, y = 0}
+        if not r then return {x = 0, y = 0, z = 0} end
+        return {x = r.x + f.x, y = r.y + f.y, z = r.z}
     end
     function g.snapshot()
         local copy = {}

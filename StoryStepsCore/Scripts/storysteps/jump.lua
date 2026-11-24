@@ -26,6 +26,7 @@ jump.DEFAULTS = {
     ready_stable_ms = 3000,       -- the pawn must stay the same object, with field control, this long
     ready_timeout_ms = 40000,     -- for the game to be ready after the jump (a scene may play first)
     game_moved_cm = 500,          -- a pawn move this large by then means the game placed the party itself
+    placed_far_cm = 3000,         -- ending further than this from the live start point fails (placed_far_from_start)
     settle_timeout_ms = 10000,    -- for the pawn to stand still at its place
     stall_ms = 75000,             -- the whole jump; past this the watchdog reports jump_stalled
     poll_ms = 250,
@@ -125,6 +126,7 @@ function jump.run(ctx, row, opts, on_done)
     if not ok then return finish(false, "change_chapter_failed", err) end
 
     -- Wait until the pawn stands still (z stable between two polls), then compare the set-up.
+    local live -- the start point in the game's current frame (the catalogue's coordinates are only for planning)
     local function settle()
         result.stage = "settle"
         local last_z
@@ -139,12 +141,18 @@ function jump.run(ctx, row, opts, on_done)
             if not settled then return finish(false, "not_settled") end
             result.stage = "compare"
             local p = g.pawn()
-            if p then
-                result.start_m = math.floor(dist2d(p, step) / 100 + 0.5)
+            local target = live or g.target_point(step.target_point)
+            if p and target then
+                result.start_m = math.floor(dist2d(p, target) / 100 + 0.5)
                 if from then result.moved_m = math.floor(dist2d(from, p) / 100 + 0.5) end
                 -- After a teleport the game can still place the party itself (seen in the Mythril Mine).
-                if result.placed_by == "teleport" and dist2d(p, step) > o.arrive_cm then
+                if result.placed_by == "teleport" and dist2d(p, target) > o.arrive_cm then
                     result.placed_by = "game_after_teleport"
+                end
+                -- A position far from the step's start point means the placement went wrong (seen 2026-11-24: a
+                -- teleport to stale coordinates left the player in a black void 7.9 km away).
+                if dist2d(p, target) > o.placed_far_cm then
+                    return finish(false, "placed_far_from_start", tostring(result.start_m) .. " m")
                 end
             end
             result.after = g.snapshot()
@@ -186,13 +194,18 @@ function jump.run(ctx, row, opts, on_done)
             local p = g.pawn()
             if p and from and dist2d(from, p) >= o.game_moved_cm then
                 result.placed_by = "game"
+                live = g.target_point(step.target_point)
                 return settle()
             end
             result.placed_by = "teleport"
             result.stage = "teleport"
-            local tok, terr = g.teleport(step.x, step.y, step.z + o.lift_cm)
+            -- The game shifts its world origin between regions, so the start point is resolved now, in the
+            -- current frame. The catalogue's x/y/z are in the frame they were read in (2026-11-24, from Junon).
+            live = g.target_point(step.target_point)
+            if not live then return finish(false, "start_point_not_loaded", "at teleport") end
+            local tok, terr = g.teleport(live.x, live.y, live.z + o.lift_cm)
             if not tok then return finish(false, "teleport_failed", terr) end
-            result.teleport_m = from and math.floor(dist2d(from, step) / 100 + 0.5) or nil
+            result.teleport_m = from and math.floor(dist2d(from, live) / 100 + 0.5) or nil
             settle()
         end)
     end)

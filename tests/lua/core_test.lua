@@ -97,7 +97,12 @@ test("set-up comparison lists changes and honours ignores", function()
 end)
 
 -- jump ------------------------------------------------------------------------------------------------------------
+local TP = {}
+for _, r in ipairs(cat.rows) do
+    if r.target_point ~= "" and r.x then TP[r.target_point] = {x = r.x, y = r.y, z = r.z} end
+end
 local function ctx(g, over)
+    g.state.catalogue = {by_tp = TP}
     local c = {catalogue = cat, game = g, marker = handshake.parse(nil), pak_installed = true}
     for k, v in pairs(over or {}) do c[k] = v end
     return c
@@ -190,6 +195,20 @@ test("jump: the game moving the party after a teleport is accepted", function()
     end
     local r = run(g, ctx(g), "Chapt_0003_030")
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.placed_by, "game_after_teleport"); eq(r.start_m, 9)
+end)
+test("jump: the teleport goes to the live start point when the world frame has shifted", function()
+    local g = fake.new({target_sort = 2030, frame = {x = 400000, y = 200000}})
+    g.state.pawn = {x = 461209, y = 95977, z = 12369}
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")")
+    eq(g.calls[2], string.format("teleport %.0f %.0f %.0f", 65692.8 + 400000, -109835.8 + 200000, 13037.1 + 100))
+    eq(r.teleport_m, 73); eq(r.start_m, 0)
+end)
+test("jump: ending far from the start point fails loudly", function()
+    local g = fake.new({target_sort = 2030})
+    g.state.on_teleport = function(s) g.after(100, function() s.pawn = {x = -1668150, y = 717230, z = 3126, id = "P9"} end) end
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, false); eq(r.reason, "placed_far_from_start")
 end)
 test("jump: a dead callback chain is reported by the watchdog", function()
     local g = fake.new({target_sort = 2030})
