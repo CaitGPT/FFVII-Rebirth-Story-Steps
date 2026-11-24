@@ -93,6 +93,21 @@ slot 000. In `restored` the game is at the title, which never saves.
 blocked save looks clean to the player, is still to be found in the game. Until then, Boss Rematch's return ticket is
 the guarantee and the blocks are what the player sees.
 
+## Seen in the game (2026-11-24) 🧪
+
+Boss Rematch's test of the return ticket and marker:
+- The start-up restore runs when the Lua mods start, about 20 s after UE4SS. That is before the game reads its save
+  slots, so a crashed rematch comes back clean, but **after it reads `ff7rebirthcommon.sav`**.
+  - So a restore at start can't fix in-memory settings. No mod writes `common.sav` during a rematch.
+  - If the restore finds it changed anyway, the player is asked to restart once. Alternatively, the native helper
+    restores before the engine reads it.
+- The game's own way back to the title works from a grafted save: System > Title Screen, then two confirmations. The
+  restore at the title took 5 s. Backing up in game took 4 s on the game thread, so it needs a "preparing" screen.
+- `ModRef:SetSharedVariable` and `GetSharedVariable` run in this game. Reading a value across mods is still to check.
+- Save folder: `KismetSystemLibrary.GetPlatformUserDir()` follows a moved Documents folder, and `USERPROFILE` doesn't.
+  The account folder needs a directory listing. `io.popen` works but costs about 5 s, and Steam can hold several
+  accounts.
+
 ## Outside any marker
 
 - Platform achievements unlocked during a rematch stay unlocked.
