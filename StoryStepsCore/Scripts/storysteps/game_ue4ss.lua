@@ -1,7 +1,8 @@
 -- The game adapter for UE4SS (see storysteps/jump.lua for the interface). Only this file calls the game.
 -- Seen working in the game (CSP probes): GetChapterProgress, ChangeChapter, GetEndTargetPointLocation, K2_TeleportTo,
 -- K2_GetActorLocation, IsGamePaused, the BPGetPlayer* reads and GetItemNumBP.
--- NOT yet tried in the game: IsStable, IsDuringBattle, IsEnableFieldControler, GetCurrentLocation_End2.
+-- Also used in the game since 0.1.2: IsStable, IsDuringBattle, IsEnableFieldControler, IsEnableFieldFullScreenMainMenu,
+-- GetCurrentLocation_End2.
 local M = {}
 
 local FIELD_API = "/Script/EndGame.Default__EndFieldAPI"
@@ -57,8 +58,16 @@ function M.new(log)
         local s = cdo(STATICS)
         return (s and pc and safe(function() return s:IsGamePaused(pc) end)) == true
     end
+    -- IsStable and IsEnableFieldFullScreenMainMenu read the game's field manager without a null check: called while
+    -- the game is still starting, they crash it (seen 2026-11-24, the test driver's first reads at start-up; IsStable's
+    -- native at ff7rebirth_+3c77718). IsDuringBattle and GetChapterProgress check. So these three (and location()
+    -- below) are only asked once a player pawn exists.
+    local function field_api_ready()
+        if not pawn_actor() then return nil end
+        return cdo(FIELD_API)
+    end
     function g.stable()
-        local f = cdo(FIELD_API)
+        local f = field_api_ready()
         return (f and safe(function() return f:IsStable() end)) == true
     end
     function g.in_battle()
@@ -66,16 +75,18 @@ function M.new(log)
         return (f and safe(function() return f:IsDuringBattle() end)) == true
     end
     function g.field_control()
-        local f = cdo(FIELD_API)
+        local f = field_api_ready()
         return (f and safe(function() return f:IsEnableFieldControler(false) end)) == true
     end
     -- Whether the player can open the main menu now (false inside a story "action limit" such as the forced walk
     -- before some cutscenes and boss fights, and during some story segments).
     function g.main_menu_enabled()
-        local f = cdo(FIELD_API)
+        local f = field_api_ready()
         return (f and safe(function() return f:IsEnableFieldFullScreenMainMenu() end)) == true
     end
     function g.location()
+        -- GetCurrentLocation_End2 also reads a game global without a null check (crashed at start-up, +3d2834a).
+        if not pawn_actor() then return nil end
         local s = cdo(SYSTEM_API)
         local v = s and safe(function() return s:GetCurrentLocation_End2() end)
         return v and safe(function() return v:ToString() end)

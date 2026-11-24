@@ -151,6 +151,23 @@ has settled before asking: straight after a Chapter Select arrival the core refu
 - **The main menu after a jump:** seen unavailable once (2030 → 2120 without a reset) and opening by itself once
   (mine jump). Causes unknown; CSP must check Chapter Select is reachable after each offered step.
 - **Handshake blocking hooks** are not built (see above).
+- **Temple of the Ancients, Fake Black Materia (lead from the coordinating session, unchecked):** step 600 gives
+  `rwr3110_keyItem_FakeBlackMateria`; `Field/3110-TEMPL/Action.csv` also has `act3110_Reward_FakeBlackMateria_Off`
+  (type 29, same reward) that no data table references, so the level's event scripting probably fires it, and the
+  item has a "key item lost" message. Giving it at 600 may match the story; the risk is a player who jumps to 600
+  and leaves by Chapter Select before the story takes it. To check at the Temple: what vanilla Chapter Select and
+  ChapterReset do with key items, and whether the core should fire the `_Off` action when leaving a Temple step early. Two further leads (owner's question: how does vanilla handle a player who reaches "The escape" and then uses
+  Chapter Select?): (a) whether Chapter Select is available at all during that stretch (a story lock or a
+  mid-dungeon block on the System menu); (b) `Resident/InitialParameter.csv` group 999 (`InitParam_999_*`, 304 rows)
+  lists every key item, both Black Materias included (rows 1089/1090: Type 0, IntArg 1), so it looks like a key-item
+  reset list. Find what applies group 999; if Chapter Select does, our jumps get the reset after the vanilla chapter
+  reset. `Chapter.AddKeyItem_Array` and `DeleteKeyItem_Array` are empty on every row.
+
+- **Hide the world loading in (owner's request, 2026-11-24, to do after the crash fix):** fade to black, or better
+  the game's own loading screen as vanilla Chapter Select and fast travel use, before the jump and teleport; fade back
+  in only once the area has streamed in around the start point and the ready-wait has passed; a timeout so a stall
+  never leaves a black screen. Look first for the game's transition widget, else `PlayerCameraManager`
+  `StartCameraFade` / `SetManualCameraFade`. Check the harness's automatic screen checks still work.
 
 ## Building and testing
 
