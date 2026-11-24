@@ -1,0 +1,108 @@
+{
+ "_about": "Save map for grafts (Epic 1.005). Offsets are file offsets. 'resident_copies' are the two copies of the resident block (main and the older snapshot); inside each, player-owned is the default and the listed story ranges, story flags (per bit) and resident work (per row) come from the checkpoint's same copy. 'sections' outside the resident copies come wholesale from the source named. Status per entry: read = from tables/notes, tried = seen in game, guess = to be proven.",
+ "resident_length": 934672,
+ "resident_copies": [
+  {
+   "name": "RESD1",
+   "offset": 16,
+   "status": "tried"
+  },
+  {
+   "name": "RESD3",
+   "offset": 7803200,
+   "status": "read: older snapshot of RESD1 (step 2135 vs 2180 in 63bb0dc943f5)"
+  }
+ ],
+ "resident_story_ranges": [
+  {
+   "start": "0x3C28",
+   "end": "0x3DA0",
+   "what": "party placement: location value (8 B, hash?), 15 member positions (float32 x3), rotations, mode/layer word; file 0x3C38-0x3DB0. The play-time clock just before it stays the player's.",
+   "status": "read: 63bb0dc943f5 position (82030, 30330, 636) at file 0x3C40 matches where it loaded"
+  },
+  {
+   "start": "0x3DA8",
+   "end": "0x3DB0",
+   "what": "where the save was made: a u32 (10 in Chapter 2-3 field saves) and a u32 area hash (the same hashes as the per-area list at 0xE2D50); the game rewrites it at load",
+   "status": "read 2026-11-23: zeroed by the game after a graft load; library values follow the save spot"
+  },
+  {
+   "start": "0xE0170",
+   "end": "0xE01B0",
+   "what": "party table (64 B: member roles, frontline, backline). Owner 2026-11-22/23: the story's members only, each with the player's own records",
+   "status": "read (loadout_save PARTY_TABLES)"
+  },
+  {
+   "start": "0xE0730",
+   "end": "0xE0770",
+   "what": "party table (64 B: member roles, frontline, backline). Owner 2026-11-22/23: the story's members only, each with the player's own records",
+   "status": "read (loadout_save PARTY_TABLES)"
+  },
+  {
+   "start": "0xE0CF0",
+   "end": "0xE0D30",
+   "what": "party table (64 B: member roles, frontline, backline). Owner 2026-11-22/23: the story's members only, each with the player's own records",
+   "status": "read (loadout_save PARTY_TABLES)"
+  },
+  {
+   "start": "0xE2D50",
+   "end": "0xE3D50",
+   "what": "per-area list: 512 entries of (u32 area hash, u32 state 2/3), padded with (0, -1); grows as areas are visited (player 358, checkpoint 67)",
+   "status": "read 2026-11-23: after a graft load the game set 11 of the player's states to the checkpoint's value 3; world state, taken from the checkpoint"
+  }
+ ],
+ "resident_fields": {
+  "story_flags": {
+   "offset": "0x448AC",
+   "rule": "data/ownership.json flags"
+  },
+  "resident_work": {
+   "offset": "0x32AE0",
+   "rule": "data/ownership.json resident_work"
+  }
+ },
+ "sections": [
+  {
+   "name": "header",
+   "start": "0x0",
+   "end": "0x10",
+   "source": "player",
+   "status": "guess"
+  },
+  {
+   "name": "RESD2",
+   "start": "0xE4320",
+   "end": "0xF92A0",
+   "source": "checkpoint",
+   "status": "guess"
+  },
+  {
+   "name": "LOSD",
+   "start": "0xF92A0",
+   "end": "0x771140",
+   "source": "checkpoint",
+   "status": "read: per-location object states"
+  },
+  {
+   "name": "RESD4..MLSD",
+   "start": "0x855450",
+   "end": "0xF4B2B0",
+   "source": "checkpoint",
+   "status": "guess"
+  },
+  {
+   "name": "MLSD",
+   "start": "0xF4B2B0",
+   "end": "0x1574AC0",
+   "source": "checkpoint",
+   "status": "guess"
+  },
+  {
+   "name": "NVSD",
+   "start": "0x1574AC0",
+   "end": "0x164C470",
+   "source": "checkpoint",
+   "status": "guess"
+  }
+ ]
+}
