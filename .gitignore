@@ -7,3 +7,7 @@ build/
 *.sav
 *.dll
 *.exe
+__pycache__/
+*.pyc
+StoryStepsCore/storysteps-log.txt
+StoryStepsCore/return-pending.txt

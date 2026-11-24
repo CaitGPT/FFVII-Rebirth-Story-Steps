@@ -1,0 +1,117 @@
+"""Build the step catalogue the core ships (StoryStepsCore/catalogue.tsv).
+
+    python tools/build_catalogue.py --export <vanilla Resident CSV folder> [--out StoryStepsCore/catalogue.tsv]
+
+Inputs: Chapter.csv and StoryJump.csv from the vanilla export (outside this repo), and from data/: step_labels.tsv
+(Boss Rematch's English labels), targetpoints.tsv (start points read in the game), cleaning_rules.json (known gaps) and
+vetting.tsv. One line per Chapter row of Type 0 (a chapter start) or Type 1 (a step). No game text is copied: labels are
+our own translations, the rest are identifiers and numbers.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+from pathlib import Path
+
+try:
+    from tools.export import by_name, read_table
+except ImportError:  # run as a script
+    from export import by_name, read_table
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data"
+UNLOADED = (-400000.0, -200000.0, 0.0)  # what the game returns for a point in a level that is not loaded
+START_AREA_M = 300.0  # a step this close to its chapter's start point, on the same level, is "in the start area"
+DEV_NOTES = {"debug", "unconnected", "do-not-run"}
+DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
+COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "location", "start_location", "target_point", "x", "y", "z",
+           "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label"]
+
+
+def read_tsv(path: Path) -> list[list[str]]:
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#"):
+            out.append(line.split("\t"))
+    return out
+
+
+def build(export: Path, data: Path = DATA) -> list[dict]:
+    chapter = read_table(export / "Chapter.csv")
+    rows = by_name(chapter)
+    jumps = read_table(export / "StoryJump.csv")
+    chapter_no, start_location = {}, {}
+    for j in jumps:
+        m = re.search(r"Ch(\d+)$", j["Name"])
+        if m:
+            chapter_no[j["ChapterID"]] = int(m.group(1))
+            start_location[j["ChapterID"]] = j["LocationId"]
+    labels = {r[0]: (r[1] if len(r) > 1 else "", r[2] if len(r) > 2 else "") for r in read_tsv(data / "step_labels.tsv")}
+    points = {r[0]: tuple(float(v) for v in r[1:4]) for r in read_tsv(data / "targetpoints.tsv") if r[1] != "nil"}
+    points = {k: v for k, v in points.items() if v != UNLOADED}
+    rules = json.loads((data / "cleaning_rules.json").read_text(encoding="utf-8"))
+    vetting: dict[tuple[str, str], str] = {(r[0], r[1]): r[2] for r in read_tsv(data / "vetting.tsv")}
+
+    out = []
+    for r in chapter:
+        if r["Type"] not in ("0", "1"):
+            continue
+        is_step = r["Type"] == "1"
+        parent = r["RefMainChapterID"] if is_step else r["Name"]
+        if parent not in chapter_no:
+            continue  # VR tests, demo rows and Zack's prologue rows that no chapter entry points at
+        label, note = labels.get(r["Name"], ("", ""))
+        point = r["debugTargetPointName"] if r["debugTargetPointName"] not in ("", "None") else ""
+        here = points.get(point)
+        start = rows.get(parent)
+        start_point = points.get(start["debugTargetPointName"]) if start else None
+        dist = math.dist(here[:2], start_point[:2]) / 100 if here and start_point else None
+        same_level = (r["ShowFilterLocationId"] or start_location[parent]) == start_location[parent]
+        dev = (bool(set(note.split()) & DEV_NOTES) or bool(DEV_BOOT.search(r["BootMenuString"]))
+               or "debug" in r["Name"].lower())
+        gaps = []
+        for gap in rules.get("known_gaps", []):
+            if is_step and parent in gap.get("chapters", []) and gap.get("steps_with_flag") in r["DebugStoryFlag_Array"]:
+                gaps.append(gap["id"])
+        out.append({
+            "row": r["Name"], "type": r["Type"], "chapter": parent, "chapter_no": chapter_no[parent],
+            "sort": int(r["SortValue"] or 0), "location": r["ShowFilterLocationId"] or start_location[parent],
+            "start_location": start_location[parent], "target_point": point,
+            "x": f"{here[0]:.1f}" if here else "", "y": f"{here[1]:.1f}" if here else "",
+            "z": f"{here[2]:.1f}" if here else "",
+            "start_dist_m": f"{dist:.0f}" if dist is not None else "",
+            "same_level": int(same_level),
+            "in_start_area": int(is_step and same_level and dist is not None and dist <= START_AREA_M and not dev),
+            "boss": int("boss" in note.split()), "dev": int(dev), "gap": ",".join(gaps),
+            "csp": vetting.get((r["Name"], "csp"), ""), "br": vetting.get((r["Name"], "br"), ""),
+            "label": label,
+        })
+    out.sort(key=lambda x: (x["chapter_no"], int(x["type"]), x["sort"], x["row"]))
+    return out
+
+
+def write(rows: list[dict], path: Path) -> None:
+    lines = ["# Story Steps catalogue, generated by tools/build_catalogue.py. Do not edit by hand.",
+             "\t".join(COLUMNS)]
+    lines += ["\t".join(str(r[c]) for c in COLUMNS) for r in rows]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--export", type=Path, required=True)
+    p.add_argument("--out", type=Path, default=ROOT / "StoryStepsCore" / "catalogue.tsv")
+    a = p.parse_args()
+    rows = build(a.export)
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    write(rows, a.out)
+    steps = [r for r in rows if r["type"] == "1"]
+    print(f"{len(rows)} rows ({len(rows) - len(steps)} chapters, {len(steps)} steps); "
+          f"{sum(r['in_start_area'] for r in steps)} in a start area; {sum(r['dev'] for r in steps)} dev; "
+          f"{sum(1 for r in steps if r['gap'])} with a known gap -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()

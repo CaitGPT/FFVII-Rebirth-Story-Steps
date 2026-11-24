@@ -1,0 +1,123 @@
+-- The game adapter for UE4SS (see storysteps/jump.lua for the interface). Only this file calls the game.
+-- Seen working in the game (CSP probes): GetChapterProgress, ChangeChapter, GetEndTargetPointLocation, K2_TeleportTo,
+-- K2_GetActorLocation, IsGamePaused, the BPGetPlayer* reads and GetItemNumBP.
+-- NOT yet tried in the game: IsStable, IsDuringBattle, IsEnableFieldControler, GetCurrentLocation_End2.
+local M = {}
+
+local FIELD_API = "/Script/EndGame.Default__EndFieldAPI"
+local MENU_API = "/Script/EndGame.Default__EndMenuBPAPI"
+local DB_API = "/Script/EndDataBase.Default__EndDataBaseDataBaseAPI"
+local SYSTEM_API = "/Script/EndGame.Default__EndSystemAPI"
+local STATICS = "/Script/Engine.Default__GameplayStatics"
+local UNLOADED = {x = -400000, y = -200000, z = 0} -- GetEndTargetPointLocation's answer for a point not loaded
+
+M.MEMBERS = {[0] = "Cloud", "Barret", "Tifa", "Aerith", "RedXIII", "Yuffie", "CaitSith"}
+M.STATS = {"Level", "Experience", "HPMax", "MaxMP", "PhysicsAttack", "MagicAttack", "PhysicsDefense", "MagicDefense",
+    "Strength", "Magic", "Vitality", "Spirit", "Luck", "Dexterity"}
+-- Item UniqueIds read into snapshots: gil and the key items a step jump could take or give.
+M.ITEMS = {gil = 1, key_ChocoboWhistle = 3003}
+
+local function safe(f, ...)
+    local ok, v = pcall(f, ...)
+    if ok then return v end
+    return nil
+end
+
+local function cdo(path)
+    local o = safe(StaticFindObject, path)
+    if o ~= nil and safe(function() return o:IsValid() end) == true then return o end
+    return nil
+end
+
+local function pawn_actor()
+    local pc = safe(FindFirstOf, "PlayerController")
+    return pc and safe(function() return pc.Pawn end), pc
+end
+
+-- log: function(message). Returns the adapter table.
+function M.new(log)
+    local g = {}
+    log = log or function() end
+
+    function g.progress()
+        local db = cdo(DB_API)
+        return db and safe(function() return db:GetChapterProgress() end)
+    end
+    function g.paused()
+        local _, pc = pawn_actor()
+        local s = cdo(STATICS)
+        return (s and pc and safe(function() return s:IsGamePaused(pc) end)) == true
+    end
+    function g.stable()
+        local f = cdo(FIELD_API)
+        return (f and safe(function() return f:IsStable() end)) == true
+    end
+    function g.in_battle()
+        local f = cdo(FIELD_API)
+        return (f and safe(function() return f:IsDuringBattle() end)) == true
+    end
+    function g.field_control()
+        local f = cdo(FIELD_API)
+        return (f and safe(function() return f:IsEnableFieldControler(false) end)) == true
+    end
+    function g.location()
+        local s = cdo(SYSTEM_API)
+        local v = s and safe(function() return s:GetCurrentLocation_End2() end)
+        return v and safe(function() return v:ToString() end)
+    end
+    function g.pawn()
+        local p = pawn_actor()
+        local l = p and safe(function() return p:K2_GetActorLocation() end)
+        if not l then return nil end
+        return {x = l.X, y = l.Y, z = l.Z}
+    end
+    function g.target_point(name)
+        local f = cdo(FIELD_API)
+        local v = f and safe(function() return f:GetEndTargetPointLocation(FName(name)) end)
+        if not v or (v.X == UNLOADED.x and v.Y == UNLOADED.y and v.Z == UNLOADED.z) then return nil end
+        return {x = v.X, y = v.Y, z = v.Z}
+    end
+    function g.change_chapter(row)
+        local f = cdo(FIELD_API)
+        if not f then return false, "field_api_missing" end
+        local ok, err = pcall(function() f:ChangeChapter(FName(row), true, FName("None"), false, 0, false) end)
+        return ok, ok and nil or tostring(err)
+    end
+    function g.teleport(x, y, z)
+        local p = pawn_actor()
+        if not p then return false, "no_pawn" end
+        local rot = safe(function() return p:K2_GetActorRotation() end) or {Pitch = 0, Yaw = 0, Roll = 0}
+        local ok, res = pcall(function()
+            return p:K2_TeleportTo({X = x, Y = y, Z = z}, {Pitch = rot.Pitch, Yaw = rot.Yaw, Roll = rot.Roll})
+        end)
+        if not ok then return false, tostring(res) end
+        return res ~= false, res == false and "teleport_refused" or nil
+    end
+    function g.snapshot()
+        local snap = {members = {}, items = {}}
+        local menu, db = cdo(MENU_API), cdo(DB_API)
+        for i = 0, 6 do
+            local m = {}
+            for _, stat in ipairs(M.STATS) do
+                m[stat] = menu and safe(function() return menu["BPGetPlayer" .. stat](menu, i) end)
+            end
+            snap.members[M.MEMBERS[i]] = m
+        end
+        for name, id in pairs(M.ITEMS) do
+            snap.items[name] = db and safe(function() return db:GetItemNumBP(id) end)
+        end
+        return snap
+    end
+    function g.is_flag(name)
+        local db = cdo(DB_API)
+        return (db and safe(function() return db:IsStoryFlag(FName(name)) end)) == true
+    end
+    function g.after(ms, fn)
+        ExecuteWithDelay(ms, function() ExecuteInGameThread(fn) end)
+    end
+    function g.now_ms() return os.clock() * 1000 end
+    g.log = log
+    return g
+end
+
+return M

@@ -1,0 +1,130 @@
+"""Tests for the offline tools. Synthetic fixtures always run; checks against the real vanilla export run when
+STORYSTEPS_EXPORT (or the default path) points at its Resident CSV folder, and are skipped otherwise."""
+import csv
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools import build_catalogue, build_pak_spec
+from tools.export import read_table
+
+EXPORT = Path(os.environ.get("STORYSTEPS_EXPORT", r"D:\FF7RebirthModding\DataTableIndex\Input\Resident"))
+HAVE_EXPORT = (EXPORT / "Chapter.csv").exists()
+
+# Synthetic Chapter rows in the exporter's layout: arrays are a *_Array cell followed by numbered element columns.
+HEADER = ["Index", "Name", "DebugActionIdList_Array", "1", "2", "3", "DebugStoryFlag_Array", "1", "2",
+          "AddKeyItem_Array", "BootMenuString", "RefMainChapterID", "debugTargetPointName", "DebugPartyListID",
+          "ShowFilterLocationId", "Type", "SortValue"]
+ROWS = [
+    ["0", "Chapt_0002", "", "", "", "", "", "", "", "0    | ", "c2", "", "Start_Chapt_0002", "", "0001-WORLD", "0", "2000"],
+    ["1", "Chapt_0002_030", "", "actKeep_A", "actCmn_CardDeckInit_0", "act1000_STF_X", "", "flagA", "",
+     "0    | ", "s", "Chapt_0002", "Start_Chapt_0002_030", "Chapt_0002_1", "0001-WORLD", "1", "2030"],
+    ["2", "Chapt_0002_140", "", "acgCmn_SetQuestFlag_Debug_Ch02_01", "act2400_Reward_CaitSithSkillBook_Debug", "",
+     "", "stfComn_Release_ChocoboMount", "", "0    | ", "s", "Chapt_0002", "Start_Chapt_0002_140", "Chapt_0002_1",
+     "0001-WORLD", "1", "2140"],
+    ["3", "Chapt_0002_900", "", "actKeep_B", "", "", "", "", "", "0    | ", "s", "Chapt_0002", "Start_Chapt_0002_900",
+     "None", "0001-WORLD", "1", "2900"],
+]
+
+
+def write_fixture(folder: Path) -> None:
+    with open(folder / "Chapter.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(HEADER)
+        w.writerows(ROWS)
+    with open(folder / "StoryJump.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Index", "Name", "ChapterID", "LocationId"])
+        w.writerow(["0", "STORY_JUMP_Ch02", "Chapt_0002", "0001-WORLD"])
+    data = folder / "data"
+    data.mkdir()
+    (data / "step_labels.tsv").write_text("# c\nChapt_0002_030\tlabel 030\t\nChapt_0002_900\tlate\tdebug\n", encoding="utf-8")
+    (data / "targetpoints.tsv").write_text(
+        "# c\nStart_Chapt_0002\t0\t0\t0\nStart_Chapt_0002_030\t10000\t0\t5\nStart_Chapt_0002_140\t90000\t0\t5\n"
+        "Start_Chapt_0002_900\t-400000.0\t-200000.0\t0.0\n", encoding="utf-8")
+    (data / "vetting.tsv").write_text("Chapt_0002_030\tcsp\tprobe\tx\n", encoding="utf-8")
+    (data / "cleaning_rules.json").write_text(
+        (build_catalogue.DATA / "cleaning_rules.json").read_text(encoding="utf-8"), encoding="utf-8")
+
+
+class Fixture(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        write_fixture(self.dir)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_arrays_are_read_by_position(self):
+        rows = {r["Name"]: r for r in read_table(self.dir / "Chapter.csv")}
+        self.assertEqual(rows["Chapt_0002_030"]["DebugActionIdList_Array"],
+                         ["actKeep_A", "actCmn_CardDeckInit_0", "act1000_STF_X"])
+        self.assertEqual(rows["Chapt_0002_030"]["DebugStoryFlag_Array"], ["flagA"])
+        self.assertEqual(rows["Chapt_0002_030"]["DebugPartyListID"], "Chapt_0002_1")
+
+    def test_cleaning_drops_only_listed_actions(self):
+        spec, report = build_pak_spec.build(self.dir, build_pak_spec.load_rules())
+        rows = {r["name"]: r["set"] for r in spec["tables"][0]["rows"]}
+        self.assertEqual(rows["Chapt_0002_030"], {"DebugPartyListID": "None",
+                                                  "DebugActionIdList_Array": ["actKeep_A", "act1000_STF_X"]})
+        self.assertEqual(rows["Chapt_0002_140"]["DebugActionIdList_Array"], [])
+        self.assertNotIn("Chapt_0002_900", rows)  # nothing to change: preset already None, nothing dropped
+        self.assertNotIn("Chapt_0002", rows)  # chapter rows are never touched
+        self.assertIn(["Chapt_0002_030", "actCmn_CardDeckInit_0", "resets the Queen's Blood deck"], report)
+
+    def test_catalogue_fields(self):
+        rows = {r["row"]: r for r in build_catalogue.build(self.dir, self.dir / "data")}
+        s = rows["Chapt_0002_030"]
+        self.assertEqual((s["chapter_no"], s["sort"], s["start_dist_m"], s["in_start_area"], s["csp"]),
+                         (2, 2030, "100", 1, "probe"))
+        self.assertEqual(rows["Chapt_0002_140"]["gap"], "whistle")
+        self.assertEqual(rows["Chapt_0002_140"]["in_start_area"], 0)  # 900 m away
+        self.assertEqual(rows["Chapt_0002_900"]["x"], "")  # unloaded sentinel -> unknown
+        self.assertEqual(rows["Chapt_0002_900"]["dev"], 1)
+        self.assertEqual(rows["Chapt_0002"]["type"], "0")
+
+
+@unittest.skipUnless(HAVE_EXPORT, "vanilla export not found")
+class RealExport(unittest.TestCase):
+    def test_030_cleaning_matches_the_row_proven_in_game(self):
+        spec, _ = build_pak_spec.build(EXPORT, build_pak_spec.load_rules())
+        rows = {r["name"]: r["set"] for r in spec["tables"][0]["rows"]}
+        self.assertEqual(rows["Chapt_0002_030"]["DebugActionIdList_Array"], [
+            "acgCmn_SetFlag_Debug_Ch02", "acgCmn_Debug_SetTutorialFlag", "actCmn_SetSceneLayerType_Default",
+            "actBarretGRSN_Off", "act1110_SetParty_Chapt_0002_010", "actCmn_Disable_PartySet",
+            "actCmn_ShowLikability_On", "actCmn_ShowLikability_Event_On", "actCmn_ShowLikability_Aerith_Event_Off",
+            "act1000_STF_Chapt_0002_010", "act1000_STF_Chapt_0002_030", "act1000_BGM_Chapt_0002_030"])
+
+    def test_no_step_keeps_a_preset_or_a_listed_action(self):
+        rules = build_pak_spec.load_rules()
+        spec, _ = build_pak_spec.build(EXPORT, rules)
+        changed = {r["name"]: r["set"] for r in spec["tables"][0]["rows"]}
+        for row in read_table(EXPORT / "Chapter.csv"):
+            if row["Type"] != "1":
+                continue
+            after = changed.get(row["Name"], {})
+            self.assertIn(after.get("DebugPartyListID", row["DebugPartyListID"]), ("None", ""), row["Name"])
+            for action in after.get("DebugActionIdList_Array", row["DebugActionIdList_Array"]):
+                self.assertFalse(any(rx.match(action) for rx, _ in rules["_drop"]), (row["Name"], action))
+
+    def test_world_state_actions_are_kept(self):
+        spec, report = build_pak_spec.build(EXPORT, build_pak_spec.load_rules())
+        removed = {r[1] for r in report}
+        self.assertFalse(any("_asc" in a or "_STF_" in a or "SetParty" in a for a in removed))
+
+    def test_catalogue_matches_the_shipped_file(self):
+        rows = build_catalogue.build(EXPORT)
+        shipped = build_catalogue.ROOT / "StoryStepsCore" / "catalogue.tsv"
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t) / "c.tsv"
+            build_catalogue.write(rows, out)
+            self.assertEqual(out.read_text(encoding="utf-8"), shipped.read_text(encoding="utf-8"),
+                             "StoryStepsCore/catalogue.tsv is stale: run tools/build_catalogue.py")
+        labelled = {r[0] for r in build_catalogue.read_tsv(build_catalogue.DATA / "step_labels.tsv")}
+        self.assertTrue(all(r["row"] in labelled for r in rows if r["type"] == "1" and not r["dev"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

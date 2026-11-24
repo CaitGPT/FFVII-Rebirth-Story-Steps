@@ -1,0 +1,70 @@
+-- A fake game adapter with a manual clock, for the jump tests.
+local fake = {}
+
+function fake.new(over)
+    local g = {t = 0, queue = {}, calls = {}, logs = {}}
+    g.state = {
+        progress = 2000, paused = false, stable = true, battle = false, control = true, location = "0001-WORLD",
+        pawn = {x = 61209, y = -104023, z = 12369},
+        snapshot = {members = {Cloud = {Level = 50, Experience = 335085}}, items = {gil = 6746, key_ChocoboWhistle = 0}},
+        progress_after_jump = nil, -- nil: the jump sets the step's sort (as in the game); false: never changes
+        teleport_ok = true, ground_z = nil, settle_after_ms = 500,
+    }
+    for k, v in pairs(over or {}) do g.state[k] = v end
+    local s = g.state
+    function g.progress() return s.progress end
+    function g.paused() return s.paused end
+    function g.stable() return s.stable end
+    function g.in_battle() return s.battle end
+    function g.field_control() return s.control end
+    function g.location() return s.location end
+    function g.pawn() return s.pawn and {x = s.pawn.x, y = s.pawn.y, z = s.pawn.z} end
+    function g.target_point() return nil end
+    function g.snapshot()
+        local copy = {}
+        for k, v in pairs(s.snapshot) do
+            copy[k] = {}
+            for kk, vv in pairs(v) do
+                if type(vv) == "table" then
+                    copy[k][kk] = {}
+                    for a, b in pairs(vv) do copy[k][kk][a] = b end
+                else copy[k][kk] = vv end
+            end
+        end
+        return copy
+    end
+    function g.change_chapter(row)
+        g.calls[#g.calls + 1] = "change_chapter " .. row
+        if s.change_error then return false, s.change_error end
+        g.after(300, function()
+            if s.progress_after_jump ~= false then s.progress = s.progress_after_jump or s.target_sort end
+            if s.on_jump then s.on_jump(s) end
+        end)
+        return true
+    end
+    function g.teleport(x, y, z)
+        g.calls[#g.calls + 1] = string.format("teleport %.0f %.0f %.0f", x, y, z)
+        if not s.teleport_ok then return false, "refused" end
+        s.pawn = {x = x, y = y, z = z}
+        local ground = s.ground_z or (z - 100)
+        g.after(s.settle_after_ms, function() s.pawn.z = ground end)
+        return true
+    end
+    function g.is_flag(name) return (s.flags or {})[name] == true end
+    function g.after(ms, fn) g.queue[#g.queue + 1] = {at = g.t + ms, fn = fn} end
+    function g.now_ms() return g.t end
+    function g.log(msg) g.logs[#g.logs + 1] = msg end
+    -- Run the clock until nothing is queued (or a limit), firing callbacks in time order.
+    function g.run(limit_ms)
+        limit_ms = limit_ms or 60000
+        while #g.queue > 0 and g.t <= limit_ms do
+            table.sort(g.queue, function(a, b) return a.at < b.at end)
+            local item = table.remove(g.queue, 1)
+            g.t = math.max(g.t, item.at)
+            item.fn()
+        end
+    end
+    return g
+end
+
+return fake

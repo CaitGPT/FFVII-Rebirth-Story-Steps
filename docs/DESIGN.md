@@ -70,3 +70,20 @@ making sure the jumped state is what the next save holds.
    of the two mods releases. Each mod's build copies the core in.
 3. **Fallback if run-time edits fail:** one shared pak for the cleaned rows. OK?
 4. **First CSP release scope:** steps in each chapter's start area only, with cross-area steps later. OK?
+
+All four were approved on 2026-11-24 ("Happy to go with your recommendations").
+
+## After the joint game turn (2026-11-24)
+
+Results are in CSP's report §8. They decided:
+- **Cleaned rows ship as the shared pak `StoryStepsCore_P`.** Editing the loaded rows works in memory, but Lua can't
+  do it: the rows are packed, not reflected objects, and their name numbers change every game start. Only a native
+  writer could. The owner chose no native helper (our native helpers caused the Proton start-up trouble), so decision
+  3's fallback applies. The pak touches only the `Chapter` table.
+- **Placement is a teleport.** The step jump never moves the player. A teleport to the step's `Start_` point works in
+  town and across the open world, and the step plays from there. It moves only the controlled character, though:
+  **the other party members stay behind (open).**
+- **The whistle is a known gap.** The jump ignores `AddKeyItem_Array`. A redirected reward action gave it back in
+  memory, but in a pak that needs the `Action` or `Reward` table, which Junon Colosseum and No Popups replace whole.
+
+What is built, and what is still open: `docs/CORE.md`.

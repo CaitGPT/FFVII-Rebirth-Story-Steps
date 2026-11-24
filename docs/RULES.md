@@ -42,6 +42,11 @@ other unclaimed byte.
 - Placement across areas with the game's own jump, which is CSP's case. Boss Rematch's grafts are placed by the
   game's load.
 
+*Correction (CSP, 2026-11-24): the cleaned jump **does** apply the story's party through the row's own SetParty
+actions (Yuffie left the party at `Chapt_0002_140`, CSP report §6); what it doesn't do is move anyone. Placement is
+now a teleport to the step's start point, which moves only the controlled character (CSP report §8,
+`docs/CORE.md`). The whistle is a known gap.*
+
 **For CSP** 🧪 (its own probe, its report §6): with the step's `DebugPartyListID` cleared, `ChangeChapter(row,
 Debug=true)` keeps levels, EXP, stats and gil. It does not set the story's party. It is not seen to place the party
 across areas. The chocobo whistle key item is lost.

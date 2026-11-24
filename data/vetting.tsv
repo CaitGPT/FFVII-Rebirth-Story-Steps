@@ -1,0 +1,5 @@
+# Steps checked in the game, per mod. status: probe = the jump-and-place sequence worked in a probe; vetted = passed the mod's acceptance tests.
+# row	mod	status	evidence
+Chapt_0002_030	csp	probe	CSP report section 8 (2026-11-24): cleaned in memory, jump, teleport, objective advanced
+Chapt_0002_180	br	probe	Boss Rematch: checkpoint 63bb0dc943f5, graft proven 2026-11-23
+Chapt_0003_040	br	probe	Boss Rematch: checkpoint 1b2faafd7532, graft v3 proven 2026-11-23
