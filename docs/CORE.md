@@ -46,8 +46,10 @@ come from CSP's game turns (CSP report §6 and §8) and Boss Rematch's grafts.
   to `Chapt_0002_130`. That step disables the main menu, so Chapter Select can't be reached until it is played on.
   No save is written by a jump (the autosave stayed the chapter-select one).
 - **The second oddity isn't the core's.** The main menu opened by itself after two of three Mythril Mine jumps, and
-  also right after a plain Chapter Select arrival in Chapter 7 with no jump at all. Closing it left everything
-  normal (field control back, menu reopens by hand). Cause unknown; it happens on this rig with its other mods.
+  also right after a plain Chapter Select arrival in Chapter 7 with no jump at all. It is the test harness's
+  cutscene auto-skip: it presses Menu to skip a scene, and when the scene has already ended or offers no Skip, that
+  press opens the main menu and leaves it open. The watcher's log matches every case, and an input poller saw Esc
+  then Enter with no agent input. Reported as CaitGPT/FFVII-Modding#799.
 - **0.1.2 placed `Chapt_0002_030`, `Chapt_0002_120` and `Chapt_0002_130`** with the set-up unchanged. In the Mythril
   Mine the game moved the party after the core had placed it (accepted as `game_after_teleport`).
 - **The world origin shifts between regions.** In Chapter 7 (arriving at Costa del Sol) every live start point was
