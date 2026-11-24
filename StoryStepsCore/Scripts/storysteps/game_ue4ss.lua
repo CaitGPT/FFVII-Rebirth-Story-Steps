@@ -29,9 +29,18 @@ local function cdo(path)
     return nil
 end
 
+-- UE4SS hands back a wrapper even for a null object, and calling a member on it raises an error that pcall can't
+-- catch (seen 2026-11-24 during a party switch: the jump's callbacks died). Check IsValid before every member call.
+local function valid(o)
+    return o ~= nil and safe(function() return o:IsValid() end) == true
+end
+
 local function pawn_actor()
     local pc = safe(FindFirstOf, "PlayerController")
-    return pc and safe(function() return pc.Pawn end), pc
+    if not valid(pc) then return nil, nil end
+    local p = safe(function() return pc.Pawn end)
+    if not valid(p) then return nil, pc end
+    return p, pc
 end
 
 -- log: function(message). Returns the adapter table.
@@ -115,7 +124,21 @@ function M.new(log)
     function g.after(ms, fn)
         ExecuteWithDelay(ms, function() ExecuteInGameThread(fn) end)
     end
-    function g.now_ms() return os.clock() * 1000 end
+    -- Wall clock in ms (os.time has 1 s resolution; good enough for the timeouts here, which are 10 s and more).
+    function g.now_ms() return os.time() * 1000 end
+    -- A watchdog on UE4SS's async loop, which keeps ticking while the game is paused: calls fire() once after ms
+    -- unless done() returns true first.
+    function g.watchdog(ms, done, fire)
+        local deadline = os.time() + math.ceil(ms / 1000)
+        LoopAsync(1000, function()
+            if done() then return true end
+            if os.time() >= deadline then
+                ExecuteInGameThread(fire)
+                return true
+            end
+            return false
+        end)
+    end
     g.log = log
     return g
 end

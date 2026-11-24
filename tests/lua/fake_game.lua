@@ -54,7 +54,14 @@ function fake.new(over)
         return true
     end
     function g.is_flag(name) return (s.flags or {})[name] == true end
-    function g.after(ms, fn) g.queue[#g.queue + 1] = {at = g.t + ms, fn = fn} end
+    function g.after(ms, fn)
+        if s.drop_callbacks then return end -- a callback that dies in the game (uncatchable error)
+        g.queue[#g.queue + 1] = {at = g.t + ms, fn = fn}
+    end
+    -- The watchdog keeps running even when the game's own callbacks die.
+    function g.watchdog(ms, done, fire)
+        g.queue[#g.queue + 1] = {at = g.t + ms, fn = function() if not done() then fire() end end}
+    end
     function g.now_ms() return g.t end
     function g.log(msg) g.logs[#g.logs + 1] = msg end
     -- Run the clock until nothing is queued (or a limit), firing callbacks in time order.

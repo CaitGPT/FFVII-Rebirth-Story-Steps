@@ -15,7 +15,7 @@ local jump = require("storysteps.jump")
 
 local api = {}
 api.__index = api
-api.VERSION = "0.1.0"
+api.VERSION = "0.1.1"
 api.PAK = "StoryStepsCore_P"
 
 -- The core's folder: two levels above this file (StoryStepsCore\Scripts\storysteps\api.lua).

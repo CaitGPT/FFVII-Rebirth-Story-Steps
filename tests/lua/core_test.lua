@@ -115,7 +115,8 @@ test("jump: success path places the player and keeps the set-up", function()
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
     eq(g.calls[1], "change_chapter Chapt_0002_030")
     eq(g.calls[2]:match("^teleport") ~= nil, true, "teleported")
-    eq(#r.setup_diffs, 0); eq(r.teleport_m, 73); eq(r.open[1], "party_members_not_moved")
+    eq(#r.setup_diffs, 0); eq(r.teleport_m, 73); eq(r.placed_by, "teleport")
+    eq(r.open[1], "active_party_rejoins_on_first_move")
 end)
 test("jump: refusals change nothing", function()
     local cases = {
@@ -131,7 +132,6 @@ test("jump: refusals change nothing", function()
         {{control = false}, {}, "Chapt_0002_030", "no_field_control"},
         {{progress = 2030}, {}, "Chapt_0002_030", "already_at_step"},
         {{progress = 12980}, {}, "Chapt_0002_030", "wrong_chapter"},
-        {{location = "2350-GOLDS"}, {}, "Chapt_0002_030", "wrong_level"},
         {{unloaded_points = true}, {}, "Chapt_0002_030", "start_point_not_loaded"},
     }
     for _, c in ipairs(cases) do
@@ -145,20 +145,33 @@ test("jump: dev rows and gaps can be allowed explicitly", function()
     local _, why = jump.check(ctx(g), "Chapt_0002_140", {allow_gaps = true, check_level = false})
     eq(why, nil, "allowed")
 end)
-test("jump: an unexpected level value is reported and falls back to the start-point test", function()
-    for _, value in ipairs({"", "/Game/Maps/0001-WORLD", "None"}) do
+test("jump: the area is reported and the start point decides the level", function()
+    for _, value in ipairs({"1110-KALMT", "", "None"}) do
         local g = fake.new({target_sort = 2030, location = value})
         local r = run(g, ctx(g), "Chapt_0002_030")
-        eq(r.ok, true, "ok with value " .. value)
-        eq(r.level_value, value); eq(r.level_check, "fallback_start_point")
+        eq(r.ok, true, "ok with area " .. value); eq(r.area, value)
         g = fake.new({location = value, unloaded_points = true})
         r = run(g, ctx(g), "Chapt_0002_030")
-        eq(r.reason, "start_point_not_loaded"); eq(r.detail, "location=" .. value); eq(#g.calls, 0)
+        eq(r.reason, "start_point_not_loaded"); eq(r.detail, "area=" .. value); eq(#g.calls, 0)
     end
+end)
+test("jump: when the game places the party itself, no teleport", function()
+    local g = fake.new({target_sort = 3030, progress = 3000, location = "1230-MYTHM"})
+    g.state.on_jump = function(s)
+        s.pawn = nil -- the pawn is invalid while the party switches
+        g.after(400, function() s.pawn = {x = 16485, y = 79046, z = -176} end)
+    end
+    local r = run(g, ctx(g), "Chapt_0003_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.placed_by, "game")
+    eq(#g.calls, 1, "only change_chapter"); eq(#r.open, 0)
+end)
+test("jump: a dead callback chain is reported by the watchdog", function()
     local g = fake.new({target_sort = 2030})
-    g.state.location = nil
+    g.state.on_jump = nil
+    local orig = g.change_chapter
+    g.change_chapter = function(row) local ok = orig(row); g.state.drop_callbacks = true; return ok end
     local r = run(g, ctx(g), "Chapt_0002_030")
-    eq(r.ok, true, "nil location"); eq(r.level_value, "nil")
+    eq(r.ok, false); eq(r.reason, "jump_stalled"); eq(r.detail, "stage=progress")
 end)
 test("jump: progress that never arrives times out without teleporting", function()
     local g = fake.new({progress_after_jump = false})
@@ -173,9 +186,9 @@ test("jump: a refused teleport and a pawn that never settles are reported", func
     local r
     jump.run(ctx(g), "Chapt_0002_030", {settle_timeout_ms = 2000}, function(x) r = x end)
     -- make z keep changing so it never settles
-    local function wobble() if g.state.pawn then g.state.pawn.z = g.state.pawn.z + 50 end; if g.t < 5000 then g.after(100, wobble) end end
+    local function wobble() if g.state.pawn then g.state.pawn.z = g.state.pawn.z + 50 end; if g.t < 20000 then g.after(100, wobble) end end
     g.after(400, wobble)
-    g.run(20000)
+    g.run(30000)
     eq(r.reason, "not_settled")
 end)
 test("jump: a changed set-up is reported loudly", function()
