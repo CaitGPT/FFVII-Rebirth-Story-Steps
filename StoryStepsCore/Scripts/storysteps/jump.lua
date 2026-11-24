@@ -16,6 +16,7 @@
 --   progress() paused() stable() in_battle() field_control() location() pawn() -> {x,y,z}|nil  pawn_id()
 --   target_point(name) -> {x,y,z}|nil   change_chapter(row) -> ok, err   teleport(x,y,z) -> ok, err
 --   snapshot() -> table   after(ms, fn)   now_ms()   watchdog(ms, done_fn, fire_fn)   log(msg)
+--   party() -> {{name, x, y, z}, ...}|nil (members other than the controlled character)
 local rules = require("storysteps.rules")
 
 local jump = {}
@@ -39,6 +40,13 @@ jump.DEFAULTS = {
     allow_dev = false,
     allow_gaps = false,
     check_level = true,           -- the step's start point must resolve in the loaded world
+    -- The party left behind (docs/CORE.md): a step whose party set-up doesn't run where the player is leaves the party
+    -- at the chapter's opening spots; once that area unloads, the next save or Chapter Select crashes the game.
+    allow_unverified_gather = false, -- jump a step with no confirmed gather route (vetting only, to find one)
+    gather_cm = 3000,             -- after the gather step, every party member within this of the player
+    gather_timeout_ms = 30000,    -- for the gather step's set-up to bring the party
+    party_far_cm = 20000,         -- after placement, a party member further than this fails (party_left_behind)
+    party_wait_ms = 20000,        -- party members still catching up after a teleport get this long
 }
 
 local function merged(opts)
@@ -49,6 +57,29 @@ local function merged(opts)
 end
 
 local function dist2d(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
+
+-- Party members further than max_cm from the player: list of "Name=123m", or nil when the game can't say.
+local function party_far(g, max_cm)
+    if not g.party then return {} end
+    local p, members = g.pawn(), g.party()
+    if not p or not members then return nil end
+    local far = {}
+    for _, m in ipairs(members) do
+        local d = dist2d(p, m)
+        if d > max_cm then far[#far + 1] = string.format("%s=%dm", tostring(m.name), math.floor(d / 100 + 0.5)) end
+    end
+    return far
+end
+jump.party_far = party_far
+
+-- The step's gather route: nil (none confirmed), "self", or the gather step's record. From the catalogue, or
+-- opts.gather (vetting, to try a candidate route; with allow_unverified_gather).
+local function gather_of(ctx, step, o)
+    local gname = (o and o.gather) or step.gather
+    if gname == nil or gname == "" then return nil end
+    if gname == "self" or gname == step.row then return "self" end
+    return ctx.catalogue:get(gname) or nil
+end
 
 -- Everything that must hold before the jump. Returns step, nil, nil, info on success; nil, reason, detail, info
 -- otherwise. ctx: {catalogue=, game=, marker=, pak_installed=bool}
@@ -63,6 +94,9 @@ function jump.check(ctx, row, opts)
     if step.dev and not o.allow_dev then return nil, "dev_step", nil, info end
     if #step.gap > 0 and not o.allow_gaps then return nil, "known_gap", table.concat(step.gap, ","), info end
     if not step.x then return nil, "no_start_point", nil, info end
+    if o.gather and not o.allow_unverified_gather then return nil, "gather_override_needs_vetting", nil, info end
+    info.gather = gather_of(ctx, step, o)
+    if not info.gather and not o.allow_unverified_gather then return nil, "no_gather_route", nil, info end
     local g = ctx.game
     if g.paused() then return nil, "game_paused", nil, info end
     if g.in_battle() then return nil, "in_battle", nil, info end
@@ -123,9 +157,6 @@ function jump.run(ctx, row, opts, on_done)
     result.stage = "snapshot"
     result.before = g.snapshot()
     local from = g.pawn()
-    result.stage = "change_chapter"
-    local ok, err = g.change_chapter(step.row)
-    if not ok then return finish(false, "change_chapter_failed", err) end
 
     -- Wait until the pawn stands still (z stable between two polls), then compare the set-up.
     local live -- the start point in the game's current frame (the catalogue's coordinates are only for planning)
@@ -171,7 +202,21 @@ function jump.run(ctx, row, opts, on_done)
                 if #result.setup_diffs > 0 then
                     return finish(false, "setup_changed", table.concat(result.setup_diffs, "; "))
                 end
-                finish(true)
+                -- The guard: the party must be with the player (members catching up after a teleport get
+                -- party_wait_ms). A party left in the area the player came from crashes the next save or Chapter
+                -- Select once that area unloads, so this is a failure, never a note.
+                result.stage = "party"
+                wait_for(g, o, o.party_wait_ms, function()
+                    local f = party_far(g, o.party_far_cm)
+                    return f ~= nil and #f == 0
+                end, function(together)
+                    if finished then return end
+                    if not together then
+                        result.party_far = party_far(g, o.party_far_cm) or {"unknown"}
+                        return finish(false, "party_left_behind", table.concat(result.party_far, " "))
+                    end
+                    finish(true)
+                end)
             end
             if not g.main_menu_enabled then return compare() end
             wait_for(g, o, o.menu_check_ms, function() return g.main_menu_enabled() end, function(enabled)
@@ -199,6 +244,11 @@ function jump.run(ctx, row, opts, on_done)
         end, done)
     end
 
+    local function jump_to_step()
+    from = g.pawn()
+    result.stage = "change_chapter"
+    local ok, err = g.change_chapter(step.row)
+    if not ok then return finish(false, "change_chapter_failed", err) end
     result.stage = "progress"
     wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == step.sort end, function(set)
         if finished then return end
@@ -223,6 +273,36 @@ function jump.run(ctx, row, opts, on_done)
             if not tok then return finish(false, "teleport_failed", terr) end
             result.teleport_m = from and math.floor(dist2d(from, live) / 100 + 0.5) or nil
             settle()
+        end)
+    end)
+    end
+
+    -- A step whose own party set-up doesn't bring the party (data/gather.tsv) goes through its gather step first:
+    -- ChangeChapter to that step (no teleport), wait until the party is with the player, then the step itself.
+    -- Seen 2026-11-24: Chapter 2's 110 and 120 through step 100, 0 crashes in 8 trials; without, about half crashed.
+    local gather = info and info.gather
+    if type(gather) ~= "table" or g.progress() == gather.sort then return jump_to_step() end
+    result.gather = gather.row
+    result.stage = "gather"
+    local gok, gerr = g.change_chapter(gather.row)
+    if not gok then return finish(false, "gather_failed", "change_chapter " .. tostring(gerr)) end
+    wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == gather.sort end, function(set)
+        if finished then return end
+        if not set then return finish(false, "gather_failed", "progress " .. tostring(g.progress())) end
+        wait_ready(function(ready)
+            if finished then return end
+            if not ready then return finish(false, "gather_failed", "not ready") end
+            result.stage = "gather_party"
+            wait_for(g, o, o.gather_timeout_ms, function()
+                local f = party_far(g, o.gather_cm)
+                return f ~= nil and #f == 0
+            end, function(gathered)
+                if finished then return end
+                if not gathered then
+                    return finish(false, "gather_failed", table.concat(party_far(g, o.gather_cm) or {"unknown"}, " "))
+                end
+                jump_to_step()
+            end)
         end)
     end)
 end

@@ -97,6 +97,27 @@ function M.new(log)
         if not l then return nil end
         return {x = l.X, y = l.Y, z = l.Z}
     end
+    -- Party members other than the controlled character: {{name=, x=, y=, z=}, ...}, or nil when there is no pawn.
+    -- EndPlayerCharacter actors of the PC classes (PC0001_00_Barret_Standard_C ...), not hidden (reserve members and
+    -- vehicles such as the chocobo are left out). Seen 2026-11-24: after a jump whose party set-up didn't run, the
+    -- members stand at the chapter's opening spots 1 km away, and the next save-data export can crash.
+    function g.party()
+        local pawn = pawn_actor()
+        if not pawn then return nil end
+        local pawn_addr = safe(function() return pawn:GetAddress() end)
+        local out = {}
+        for _, a in ipairs(safe(FindAllOf, "EndPlayerCharacter") or {}) do
+            if valid(a) and safe(function() return a:GetAddress() end) ~= pawn_addr then
+                local cls = safe(function() return a:GetClass():GetFName():ToString() end) or ""
+                local hidden = safe(function() return a.bHidden end)
+                local l = safe(function() return a:K2_GetActorLocation() end)
+                if cls:match("^PC%d%d%d%d_") and hidden ~= true and l then
+                    out[#out + 1] = {name = cls:match("^PC%d+_%d+_([^_]+)") or cls, x = l.X, y = l.Y, z = l.Z}
+                end
+            end
+        end
+        return out
+    end
     -- The pawn object's identity (address). A step jump can replace the pawn; the core waits until it stays the same.
     function g.pawn_id()
         local p = pawn_actor()

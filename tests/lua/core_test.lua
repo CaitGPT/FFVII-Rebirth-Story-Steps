@@ -110,6 +110,9 @@ local function ctx(g, over)
 end
 local function run(g, c, row, opts)
     local out
+    opts = opts or {}
+    -- The catalogue's gather routes are confirmed in the game step by step; tests of other behaviour don't need one.
+    if opts.allow_unverified_gather == nil then opts.allow_unverified_gather = true end
     jump.run(c, row, opts, function(r) out = r end)
     g.run()
     return out
@@ -148,7 +151,8 @@ test("jump: refusals change nothing", function()
 end)
 test("jump: dev rows and gaps can be allowed explicitly", function()
     local g = fake.new({progress = 2000, target_sort = 2140})
-    local _, why = jump.check(ctx(g), "Chapt_0002_140", {allow_gaps = true, check_level = false})
+    local _, why = jump.check(ctx(g), "Chapt_0002_140", {allow_gaps = true, check_level = false,
+        allow_unverified_gather = true})
     eq(why, nil, "allowed")
 end)
 test("jump: the area is reported and the start point decides the level", function()
@@ -212,7 +216,7 @@ test("jump: ending far from the start point fails loudly", function()
     eq(r.ok, false); eq(r.reason, "placed_far_from_start")
 end)
 test("jump: a step that starts with the main menu locked is reported, not refused", function()
-    local g = fake.new({target_sort = 2120})
+    local g = fake.new({target_sort = 2120, sorts = {Chapt_0002_100 = 2100}}) -- 120 goes through its gather step, 100
     g.state.on_jump = function(s) s.menu_locked = true end
     local r = run(g, ctx(g), "Chapt_0002_120")
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.main_menu, "locked")
@@ -245,7 +249,7 @@ test("jump: a refused teleport and a pawn that never settles are reported", func
     g = fake.new({target_sort = 2030, settle_after_ms = 60000})
     g.state.on_jump = function() end
     local r
-    jump.run(ctx(g), "Chapt_0002_030", {settle_timeout_ms = 2000}, function(x) r = x end)
+    jump.run(ctx(g), "Chapt_0002_030", {settle_timeout_ms = 2000, allow_unverified_gather = true}, function(x) r = x end)
     -- make z keep changing so it never settles
     local function wobble() if g.state.pawn then g.state.pawn.z = g.state.pawn.z + 50 end; if g.t < 20000 then g.after(100, wobble) end end
     g.after(400, wobble)
@@ -262,6 +266,86 @@ test("jump: a change_chapter error stops before waiting", function()
     local g = fake.new({change_error = "boom"})
     local r = run(g, ctx(g), "Chapt_0002_030")
     eq(r.reason, "change_chapter_failed"); eq(r.detail, "boom")
+end)
+
+-- The party left behind (docs/CORE.md): gather routes and the guard.
+local function with_gather(row, value, fn)
+    local rec = cat:get(row)
+    local old = rec.gather
+    rec.gather = value
+    local ok, err = pcall(fn)
+    rec.gather = old
+    if not ok then error(err, 0) end
+end
+local KALM_PARTY = { -- the Chapter 2 opening spots, seen 2026-11-24
+    {name = "Aerith", x = 67404, y = -100979, z = 12400}, {name = "Barret", x = 67144, y = -108654, z = 12400},
+    {name = "Tifa", x = 64230, y = -105337, z = 12400}, {name = "RedXIII", x = 62510, y = -109030, z = 12400},
+}
+local function gather_party_on(row_that_gathers)
+    return function(s, row)
+        if row == row_that_gathers then
+            s.party = {}
+            for i, m in ipairs(KALM_PARTY) do s.party[i] = {name = m.name, x = s.pawn.x + 200 * i, y = s.pawn.y, z = s.pawn.z} end
+        end
+    end
+end
+-- Party members follow the player on a teleport once gathered (as in the game at step 100's set-up).
+local function follow(s)
+    if s.party_follows then for i, m in ipairs(s.party) do m.x, m.y = s.pawn.x + 150 * i, s.pawn.y end end
+end
+
+test("jump: a step with no confirmed gather route is refused before anything changes", function()
+    with_gather("Chapt_0002_120", "", function()
+        local g = fake.new({target_sort = 2120})
+        local r = run(g, ctx(g), "Chapt_0002_120", {allow_unverified_gather = false})
+        eq(r.reason, "no_gather_route"); eq(#g.calls, 0)
+    end)
+end)
+test("jump: through the gather step, then the step itself; the party comes along", function()
+    with_gather("Chapt_0002_120", "Chapt_0002_100", function()
+        local g = fake.new({sorts = {Chapt_0002_100 = 2100, Chapt_0002_120 = 2120}, party = KALM_PARTY,
+            on_jump = gather_party_on("Chapt_0002_100"), party_follows = true, on_teleport = follow})
+        local r = run(g, ctx(g), "Chapt_0002_120", {allow_unverified_gather = false})
+        eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+        eq(r.gather, "Chapt_0002_100")
+        eq(g.calls[1], "change_chapter Chapt_0002_100"); eq(g.calls[2], "change_chapter Chapt_0002_120")
+        eq(g.calls[3]:match("^teleport") ~= nil, true, "then the teleport")
+    end)
+end)
+test("jump: a gather step that doesn't bring the party stops before the step", function()
+    with_gather("Chapt_0002_120", "Chapt_0002_100", function()
+        local g = fake.new({sorts = {Chapt_0002_100 = 2100, Chapt_0002_120 = 2120}, party = KALM_PARTY})
+        local r = run(g, ctx(g), "Chapt_0002_120", {allow_unverified_gather = false})
+        eq(r.ok, false); eq(r.reason, "gather_failed")
+        assert(r.detail:find("Aerith=", 1, true), "names who is missing: " .. tostring(r.detail))
+        eq(#g.calls, 1, "only the gather step's change_chapter")
+    end)
+end)
+test("jump: already at the gather step, it is not applied again", function()
+    with_gather("Chapt_0002_120", "Chapt_0002_100", function()
+        local g = fake.new({progress = 2100, sorts = {Chapt_0002_120 = 2120}})
+        local r = run(g, ctx(g), "Chapt_0002_120", {allow_unverified_gather = false})
+        eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(g.calls[1], "change_chapter Chapt_0002_120")
+        eq(r.gather, nil)
+    end)
+end)
+test("jump: the party left 1 km behind fails the jump (party_left_behind)", function()
+    with_gather("Chapt_0002_120", "self", function()
+        local g = fake.new({target_sort = 2120, party = KALM_PARTY})
+        local r = run(g, ctx(g), "Chapt_0002_120", {allow_unverified_gather = false})
+        eq(r.ok, false); eq(r.reason, "party_left_behind")
+        assert(r.detail:find("RedXIII=", 1, true), "names the members: " .. tostring(r.detail))
+    end)
+end)
+test("jump: party members catching up within party_wait_ms are fine", function()
+    with_gather("Chapt_0002_030", "self", function()
+        local g = fake.new({target_sort = 2030, party = {{name = "Tifa", x = 0, y = 0, z = 0}}})
+        g.state.on_teleport = function(s)
+            g.after(5000, function() s.party[1].x, s.party[1].y = s.pawn.x + 300, s.pawn.y end)
+        end
+        local r = run(g, ctx(g), "Chapt_0002_030", {allow_unverified_gather = false})
+        eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    end)
 end)
 
 -- api -------------------------------------------------------------------------------------------------------------

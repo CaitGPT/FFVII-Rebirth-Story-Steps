@@ -46,8 +46,10 @@ function fake.new(over)
         g.calls[#g.calls + 1] = "change_chapter " .. row
         if s.change_error then return false, s.change_error end
         g.after(300, function()
-            if s.progress_after_jump ~= false then s.progress = s.progress_after_jump or s.target_sort end
-            if s.on_jump then s.on_jump(s) end
+            if s.progress_after_jump ~= false then
+                s.progress = (s.sorts and s.sorts[row]) or s.progress_after_jump or s.target_sort
+            end
+            if s.on_jump then s.on_jump(s, row) end
         end)
         return true
     end
@@ -59,6 +61,12 @@ function fake.new(over)
         local ground = s.ground_z or (z - 100)
         g.after(s.settle_after_ms, function() s.pawn.z = ground end)
         return true
+    end
+    -- Party members (the controlled pawn excluded): s.party = {{name=, x=, y=, z=}, ...}; none means together.
+    function g.party()
+        local out = {}
+        for _, m in ipairs(s.party or {}) do out[#out + 1] = {name = m.name, x = m.x, y = m.y, z = m.z} end
+        return out
     end
     function g.is_flag(name) return (s.flags or {})[name] == true end
     function g.after(ms, fn)

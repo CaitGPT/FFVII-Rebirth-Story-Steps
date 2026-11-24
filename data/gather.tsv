@@ -1,0 +1,8 @@
+# Gather routes confirmed in the game (docs/CORE.md, "the party left behind"). The core refuses a step with no verified
+# route (no_gather_route). gather: "self" (the step's own party set-up brings the party) or the row whose set-up
+# does; the core jumps there first (no teleport), waits for the party, then jumps to the step.
+# status: verified (seen in the game) or trial (being checked; not used by the core).
+row	gather	status	evidence
+Chapt_0002_100	self	verified	2026-11-24 Evidence-20261124i: ChangeChapter to 100 from the Kalm inn put the party 3-4 m from Cloud (4 of 4); a 1 km teleport after it 0 crashes of 4 (crash-trials-v2.tsv direct100); 0 of 11 at 2100 in earlier trials
+Chapt_0002_120	Chapt_0002_100	verified	2026-11-24 Evidence-20261124i: through 100 then the jump to 120 (969 m teleport): party 2-8 m from Cloud at the ranch, 0 crashes of 4 (crash-trials-v2.tsv thru100); plain jump about half crashed, party 1 km back in Kalm
+Chapt_0002_110	Chapt_0002_100	trial	same set-up table pattern as 120 (act1210_SetParty_Init); to be confirmed with the core's gather (4 rounds and a save check)
