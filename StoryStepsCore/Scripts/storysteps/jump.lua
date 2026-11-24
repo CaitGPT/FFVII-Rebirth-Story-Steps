@@ -26,6 +26,8 @@ jump.DEFAULTS = {
     ready_stable_ms = 3000,       -- the pawn must stay the same object, with field control, this long
     ready_timeout_ms = 40000,     -- for the game to be ready after the jump (a scene may play first)
     game_moved_cm = 500,          -- a pawn move this large by then means the game placed the party itself
+    menu_check_ms = 30000,        -- how long a locked main menu is re-checked before it is reported as locked
+                                  -- (a teleport locks it for ~1 s; Chapt_0002_120's start point for up to ~20 s)
     placed_far_cm = 3000,         -- ending further than this from the live start point fails (placed_far_from_start)
     settle_timeout_ms = 10000,    -- for the pawn to stand still at its place
     stall_ms = 75000,             -- the whole jump; past this the watchdog reports jump_stalled
@@ -155,22 +157,29 @@ function jump.run(ctx, row, opts, on_done)
                     return finish(false, "placed_far_from_start", tostring(result.start_m) .. " m")
                 end
             end
-            -- Some steps start inside a story "action limit" (forced walk, camera held on a point) or a segment in which
-            -- the main menu can't be opened; the way out is to play on (start the fight, follow the story) or walk
-            -- away from the point. Reported, not refused: the mod tells the player.
-            if g.main_menu_enabled then
-                result.main_menu = g.main_menu_enabled() and "enabled" or "locked"
-                if result.main_menu == "locked" then result.open[#result.open + 1] = "main_menu_locked" end
+            -- Some steps start inside a story "action limit" (forced walk, camera held on a point; ActionLimit rows with
+            -- PlayerMoveType and an interest radius) or a segment in which the main menu can't be opened. The way out
+            -- is to play on (start the fight, follow the story) or walk away from the point. Reported, not refused:
+            -- the mod tells the player. Right after placement the menu reads locked for a moment, so it is
+            -- re-checked for up to menu_check_ms.
+            local function compare()
+                result.after = g.snapshot()
+                result.setup_diffs = rules.compare_setup(result.before, result.after, o.ignore_setup_keys)
+                if result.placed_by == "teleport" then
+                    result.open[#result.open + 1] = "active_party_rejoins_on_first_move"
+                end
+                if #result.setup_diffs > 0 then
+                    return finish(false, "setup_changed", table.concat(result.setup_diffs, "; "))
+                end
+                finish(true)
             end
-            result.after = g.snapshot()
-            result.setup_diffs = rules.compare_setup(result.before, result.after, o.ignore_setup_keys)
-            if result.placed_by == "teleport" then
-                result.open[#result.open + 1] = "active_party_rejoins_on_first_move"
-            end
-            if #result.setup_diffs > 0 then
-                return finish(false, "setup_changed", table.concat(result.setup_diffs, "; "))
-            end
-            finish(true)
+            if not g.main_menu_enabled then return compare() end
+            wait_for(g, o, o.menu_check_ms, function() return g.main_menu_enabled() end, function(enabled)
+                if finished then return end
+                result.main_menu = enabled and "enabled" or "locked"
+                if not enabled then result.open[#result.open + 1] = "main_menu_locked" end
+                compare()
+            end)
         end)
     end
 

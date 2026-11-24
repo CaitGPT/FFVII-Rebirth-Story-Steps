@@ -1,9 +1,33 @@
-# Story Steps core: what is built (version 0.1.3, 2026-11-24)
+# Story Steps core: what is built (version 0.1.5, 2026-11-24)
 
 The core passes its offline tests. 0.1.0 ran in the game on 2026-11-24 (02:45–03:04 UTC, evidence
 `D:\FF7RebirthModding\Mods\ChapterSelectPlus\Evidence-20261124b`), and 0.1.1 and 0.1.2 ran on the same day (10:58–12:30 UTC,
 evidence `...\Evidence-20261124c`). 0.1.3 fixes what the second turn found, and ran in the game the same day (12:33–12:40 UTC, evidence `...\Evidence-20261124d`): the Chapter 7 long jump (`Chapt_0007_410`, 2,232 m from the Costa del Sol arrival to Mount Corel) placed the player on the live start point (0 m), in daylight, with the step's objective and the set-up unchanged, and the next Chapter Select load (Chapter 2) was normal. Earlier facts
 come from CSP's game turns (CSP report §6 and §8) and Boss Rematch's grafts.
+
+**The main menu after a jump (0.1.4–0.1.5, 2026-11-24 12:42–12:58 UTC, evidence `...\Evidence-20261124e`):**
+- **The "Esc opens only Pause" oddity was caused by 0.1.0/0.1.1 teleporting too early.** After those jumps to
+  `Chapt_0002_120` the main menu stayed locked for minutes, even 1 km away. With the ready-wait (0.1.2 on) the same
+  jump gives the menu back. A real Esc press opened the full main menu.
+- **What remains is the game's own, and short:**
+  - Every teleport locks the menu for about a second (seen polling once a second around a jump to 130).
+  - At `Chapt_0002_120` it stays locked for up to about 20 s. The start point is inside the first chocobo sighting,
+    an "action limit": forced walk and the camera held, `ActionLimit` row `lim_CamLookWalk_OverCinema`, interest
+    radius 200 m.
+  - 0.1.5 re-checks the lock for up to 30 s, reports `main_menu` (`enabled` or `locked`), and lists
+    `main_menu_locked` under `open`. It never refuses for it. `data/step_notes.tsv` carries the per-step note into
+    the catalogue's `note` column.
+- **The owner's case** (a forced slow walk before a cutscene or boss, with no main menu) matches these action limits
+  in the tables. Action type 207 points at an `ActionLimit` row:
+  - `PlayerMoveType_Use` forces walking and `useDashMode` turns dash off (`lim_Walk_disableDashBtn`);
+  - `CameraLookAt` and `InterestPointBind` hold the camera on a point within `InterestRadius` (80 m at the Mythril
+    Mine boss approach, `lim1230_Boss1`).
+
+  So "walk away" means leaving the interest radius, and "start the fight" ends the limit. The core detects the
+  result directly (`IsEnableFieldFullScreenMainMenu`). The Turks step's own start point (`Chapt_0003_040`) is
+  outside that zone: the jump landed with the menu free. Walking into the zone wasn't tried.
+- `CharacterMovement.MaxWalkSpeed` reads 100 everywhere and doesn't show the forced walk. The menu flag is the usable
+  signal.
 
 **Seen in the game with 0.1.1 and 0.1.2:**
 - **A crash, found and fixed.** With 0.1.1 the next vanilla Chapter Select load crashed after a jump, every time:
@@ -101,8 +125,10 @@ chapter's start), then a step in CSP's list; CSP calls `core:jump(step)`.
 7. Waits (10 s) for the player to stand still. Ending more than 30 m from the start point fails as
    `placed_far_from_start`.
 8. Snapshots again; any difference is `setup_changed` (loud: the jump has happened by then).
-9. Reports `placed_by` (`teleport`, `game` or `game_after_teleport`), `start_m`, and, after a teleport,
-   `open = {"active_party_rejoins_on_first_move"}`.
+9. Re-checks the main menu for up to 30 s and reports `main_menu` (`enabled` or `locked`, with `main_menu_locked`
+   under `open`).
+10. Reports `placed_by` (`teleport`, `game` or `game_after_teleport`), `start_m`, and, after a teleport,
+   `active_party_rejoins_on_first_move` under `open`.
 
 A watchdog (75 s) reports `jump_stalled` if a callback never comes back. The caller should wait until the arrival
 has settled before asking: straight after a Chapter Select arrival the core refuses with `no_field_control`.

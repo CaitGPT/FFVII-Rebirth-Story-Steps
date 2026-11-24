@@ -1,0 +1,3 @@
+# Per-step notes from game checks, shown by the mods. Columns: row, note.
+# row	note
+Chapt_0002_120	main menu locked for up to ~20 s after arrival: the start point is inside the first chocobo sighting (forced walk, camera held; ActionLimit lim_CamLookWalk_OverCinema, 200 m). Seen 2026-11-24, core 0.1.5.

@@ -38,6 +38,7 @@ test("catalogue has 14 chapters and the probed step", function()
     eq(s.type, 1); eq(s.chapter, "Chapt_0002"); eq(s.chapter_no, 2); eq(s.sort, 2030)
     eq(s.target_point, "Start_Chapt_0002_030"); eq(s.in_start_area, true); eq(s.csp, "probe")
     eq(math.floor(s.x), 65692)
+    assert(cat:get("Chapt_0002_120").note:find("main menu locked", 1, true), "120 carries its note")
 end)
 test("chapter 2 start-area offer excludes the whistle gap and dev rows", function()
     local names = {}
@@ -220,6 +221,10 @@ test("jump: a step that starts with the main menu locked is reported, not refuse
     eq(found, true, "open lists main_menu_locked")
     g = fake.new({target_sort = 2030})
     eq(run(g, ctx(g), "Chapt_0002_030").main_menu, "enabled")
+    -- locked only for a moment after placement: reported enabled
+    g = fake.new({target_sort = 2030})
+    g.state.on_teleport = function(s) s.menu_locked = true; g.after(1500, function() s.menu_locked = false end) end
+    eq(run(g, ctx(g), "Chapt_0002_030").main_menu, "enabled", "momentary lock")
 end)
 test("jump: a dead callback chain is reported by the watchdog", function()
     local g = fake.new({target_sort = 2030})

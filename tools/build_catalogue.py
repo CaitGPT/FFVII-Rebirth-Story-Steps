@@ -27,7 +27,7 @@ START_AREA_M = 300.0  # a step this close to its chapter's start point, on the s
 DEV_NOTES = {"debug", "unconnected", "do-not-run"}
 DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
 COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "location", "start_location", "target_point", "x", "y", "z",
-           "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label"]
+           "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note"]
 
 
 def read_tsv(path: Path) -> list[list[str]]:
@@ -53,6 +53,8 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
     points = {k: v for k, v in points.items() if v != UNLOADED}
     rules = json.loads((data / "cleaning_rules.json").read_text(encoding="utf-8"))
     vetting: dict[tuple[str, str], str] = {(r[0], r[1]): r[2] for r in read_tsv(data / "vetting.tsv")}
+    notes_file = data / "step_notes.tsv"
+    notes = {r[0]: r[1] for r in read_tsv(notes_file) if len(r) > 1} if notes_file.exists() else {}
 
     out = []
     for r in chapter:
@@ -86,7 +88,7 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
             "in_start_area": int(is_step and same_level and dist is not None and dist <= START_AREA_M and not dev),
             "boss": int("boss" in note.split()), "dev": int(dev), "gap": ",".join(gaps),
             "csp": vetting.get((r["Name"], "csp"), ""), "br": vetting.get((r["Name"], "br"), ""),
-            "label": label,
+            "label": label, "note": notes.get(r["Name"], ""),
         })
     out.sort(key=lambda x: (x["chapter_no"], int(x["type"]), x["sort"], x["row"]))
     return out
