@@ -259,3 +259,15 @@ jump, cover and location jump with a fake game and clock, API) and the Python to
 against the real export when it's present (skipped otherwise): the cleaning of `Chapt_0002_030` must equal the row
 proven in the game, no step may keep a preset or a listed action, world-state actions must be kept, and the shipped
 catalogue must not be stale.
+
+## Chapter 3 (Mythril Mine) vetting, 2026-11-25 (CSP Evidence-20261125c, vet3)
+
+- **040 passes** (`self`, 3 rounds, party up to 50 m).
+- **020 and 030: the story splits the party.** Barret and Red XIII stand 528-660 m away (Cloud's part of the mine);
+  `party_left_behind` fails the jump, and no gather route helps. They are not strands (the model puts their states
+  in tables that stay loaded). Next: a per-step allowance in the guard for members the story places elsewhere,
+  proven by a test save and a Chapter Select with them away.
+- **050-090: interior placement.** `placed_by=game`, moved 7-12 m, start 446-771 m away: the step's start point is
+  in a mine section that isn't loaded at the chapter's start, so the core can't teleport and the game doesn't move
+  the player. Next: the location jump (it loads the step's own start point), LOCATION-JUMP.md test F.
+- The objective ids here read `..._Chapter03_Step...` (Chapter 2's read `_Ch02_`); vet3 accepts both.

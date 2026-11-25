@@ -35,7 +35,7 @@ Chapt_0002_190	2	2190	0	Chapt_0002_140	medium	safe		own set-up leaves Aerith:111
 Chapt_DEMO_02	2	99999	1	self	high	safe		the step's own set-up leaves no member in a table that unloads here
 Chapt_0003_020	3	3020	0	self	low	safe	party_left_behind would fire: Barret=528m RedXIII=528m	the step's own set-up leaves no member in a table that unloads here; the story stands members away from the start (see guard)
 Chapt_0003_030	3	3030	0	self	low	safe	party_left_behind would fire: Barret=254m RedXIII=254m	the step's own set-up leaves no member in a table that unloads here; the story stands members away from the start (see guard)
-Chapt_0003_040	3	3040	0	self	high	safe		the step's own set-up leaves no member in a table that unloads here
+Chapt_0003_040	3	3040	0	self	verified	safe		data/gather.tsv
 Chapt_0003_050	3	3050	0	self	high	safe		the step's own set-up leaves no member in a table that unloads here
 Chapt_0003_060	3	3060	0	self	low	safe	party_left_behind would fire: Aerith=285m Tifa=286m	the step's own set-up leaves no member in a table that unloads here; the story stands members away from the start (see guard)
 Chapt_0003_070	3	3070	0	self	high	safe		the step's own set-up leaves no member in a table that unloads here

@@ -85,7 +85,7 @@ Held back:
 | --- | --- | --- | --- | --- | --- |
 | `Chapt_0003_020` | Ch3 Mythril Mine: Cloud's part | self | low | interior: teleport in the loaded level (interior section: streaming) | guard: Barret=528m RedXIII=528m |
 | `Chapt_0003_030` | Ch3 Mythril Mine: before the central plaza | self | low | interior: teleport in the loaded level (interior section: streaming) | guard: Barret=254m RedXIII=254m |
-| `Chapt_0003_040` | Ch3 Mythril Mine: before the Turks | self | high | interior: teleport in the loaded level (interior section: streaming) |  |
+| `Chapt_0003_040` | Ch3 Mythril Mine: before the Turks | self | verified | interior: teleport in the loaded level (interior section: streaming) |  |
 | `Chapt_0003_050` | Ch3 Mythril Mine: Barret's part | self | high | interior: teleport in the loaded level (interior section: streaming) |  |
 | `Chapt_0003_060` | Ch3 Mythril Mine: rail switch | self | low | interior: teleport in the loaded level (interior section: streaming) | guard: Aerith=285m Tifa=286m |
 | `Chapt_0003_070` | Ch3 Mythril Mine: dropping the minecart | self | high | interior: teleport in the loaded level (interior section: streaming) |  |
