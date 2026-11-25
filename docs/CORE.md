@@ -135,7 +135,7 @@ chapter's start), then a step in CSP's list; CSP calls `core:jump(step)`.
 A watchdog (75 s) reports `jump_stalled` if a callback never comes back. The caller should wait until the arrival
 has settled before asking: straight after a Chapter Select arrival the core refuses with `no_field_control`.
 
-## The Chapter Select (and save) crash after some jumps (investigation 2026-11-24: cause found, fix not built)
+## The Chapter Select (and save) crash after some jumps (cause found 2026-11-24; fixed in 0.1.6, 2026-11-25)
 
 **What crashes.** After a jump into the Chocobo Ranch area early in Chapter 2 (steps 110, 120), the next vanilla
 Chapter Select load often crashes the game (`PCallStackHash 4D716419…`, fault `ff7rebirth_+f4a3a3`, Epic 1.005). The
@@ -181,10 +181,16 @@ pointers point into Kalm's `StateChange` table, which unloads when the player is
   `K2_TeleportTo` changes no state and did not help.
 - The scan's `stale=N` reads 0 before an export even when the party is stranded (the table is still mapped), so the
   live marker is the party's distance from Cloud.
-- Fix direction: before the jump to a step whose set-up leaves the party behind, apply a set-up that gathers it (in
-  Chapter 2, `ChangeChapter` to step 100), then the jump; and a guard that refuses `ok` while a party member is
-  more than ~200 m away. Not built yet. Not special to Chapter 2: any chapter whose opening places the party in one
-  location while a step starts in another.
+- **Fixed in 0.1.6** (commit 751a932): every step needs a confirmed gather route (`data/gather.tsv`, catalogue
+  column `gather`): `self`, or a step whose set-up brings the party, which the core jumps to first (no teleport) and
+  waits for the party within 30 m. No route: refused (`no_gather_route`), never a plain jump. After placement a party
+  member further than 200 m fails the jump (`party_left_behind`). Checked 2026-11-25 (Evidence-20261125,
+  `crash-trials-v2.tsv`): 120 via 100, 4 Chapter Selects and 3 test saves, 0 crashes; 110 via 100, 4 and 4, 0 crashes;
+  party 1-3 m from Cloud each time.
+- `data/party_setup.tsv` (tools/party_setup.py) lists each step's party set-up and candidate routes. Which set-ups
+  run where can't be read offline (130/135 use 110's action, yet never crashed), so routes are confirmed in vetting.
+  Non-developer steps with no set-up at or before them: all of Chapters 3 and 13, most of 8, ten in 4, a few in 1,
+  12 and 14; they stay refused until a route (or the game's own location jump) is found.
 
 **A separate start-up crash, fixed in 0.1.5+ (commit 9ea1ab8):** `IsStable` (`+3c77718`) and
 `GetCurrentLocation_End2` (`+3d2834a`) read game globals without a null check and crash the game when called during

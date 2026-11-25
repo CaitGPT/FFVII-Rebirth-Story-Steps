@@ -23,7 +23,7 @@ Chapt_0002_060	2	2060	act1110_SetParty_Chapt_0002_010	1110-KALMT		disable	self	s
 Chapt_0002_070	2	2070	act1110_SetParty_Chapt_0002_010	1110-KALMT		disable	self	self_candidate
 Chapt_0002_080	2	2080	act1110_SetParty_Chapt_0002_010	1110-KALMT		disable	self	self_candidate
 Chapt_0002_100	2	2100	act1220_SetParty_Init	1220-SWAMP		enable	self	verified
-Chapt_0002_110	2	2110	act1210_SetParty_Init	1210-CHOFA		enable	self	self_candidate
+Chapt_0002_110	2	2110	act1210_SetParty_Init	1210-CHOFA		enable	Chapt_0002_100	verified
 Chapt_0002_120	2	2120	act1200_SetParty_Init	1200-GRASA		enable	Chapt_0002_100	verified
 Chapt_0002_130	2	2130	act1210_SetParty_Init	1210-CHOFA		enable	self	self_candidate
 Chapt_0002_135	2	2135	act1210_SetParty_Init	1210-CHOFA		enable	self	self_candidate
