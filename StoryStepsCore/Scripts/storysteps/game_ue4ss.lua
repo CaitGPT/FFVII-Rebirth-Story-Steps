@@ -182,14 +182,43 @@ function M.new(log)
         end
         return ok, ok and nil or tostring(err)
     end
+    -- The game's widget is Loca_Loading_C, owned by the game instance (/Engine/Transient...BP_EndGameInstance_C):
+    -- IsInViewport() is false even while it is shown (seen 2026-11-25), so only IsVisible() counts.
     function g.loading_screen_visible()
         for _, w in ipairs(safe(FindAllOf, "EndLoadingScreen") or {}) do
-            if valid(w) and safe(function() return w:IsInViewport() end) == true
-                and safe(function() return w:IsVisible() end) == true then
-                return true
+            if valid(w) then
+                local name = safe(function() return w:GetFullName() end) or ""
+                if name ~= "" and not name:find("Default__", 1, true)
+                    and safe(function() return w:IsVisible() end) == true then
+                    return true
+                end
             end
         end
         return false
+    end
+    -- The world's streaming levels (cover.lua: "streamed in"): counts of all, visible, pending and should-be-loaded,
+    -- and a signature that changes while streaming runs. About 300 levels in the open world (2026-11-25).
+    function g.streaming()
+        local p = pawn_actor()
+        local w = p and safe(function() return p:GetWorld() end) or nil
+        if not valid(w) then return nil end
+        local arr = safe(function() return w.StreamingLevels end)
+        if not arr then return nil end
+        local s = {total = 0, visible = 0, pending = 0, should = 0}
+        local ok = pcall(function()
+            arr:ForEach(function(_, e)
+                local l = e:get()
+                if valid(l) then
+                    s.total = s.total + 1
+                    if safe(function() return l:IsLevelVisible() end) == true then s.visible = s.visible + 1 end
+                    if safe(function() return l:IsStreamingStatePending() end) == true then s.pending = s.pending + 1 end
+                    if safe(function() return l:ShouldBeLoaded() end) == true then s.should = s.should + 1 end
+                end
+            end)
+        end)
+        if not ok then return nil end
+        s.sig = string.format("%d/%d/%d/%d", s.total, s.visible, s.pending, s.should)
+        return s
     end
     -- A black camera fade, held until faded back (PlayerCameraManager.StartCameraFade; audio left alone).
     function g.camera_fade(on, seconds)
@@ -207,15 +236,32 @@ function M.new(log)
     -- The vanilla Chapter Select menu (the location jump, storysteps/locjump.lua). Its list widget is "ChapterList"
     -- (a UEndVirtualScrollBox; name read in the exe), and its ItemCount is the number of StoryJump rows when the menu
     -- opens.
+    -- Seen 2026-11-25 (Epic 1.005): the menu is MainMenu_ChapterSelect_Top_C in /Temp/...MenuRenderingWorld, so
+    -- IsInViewport() is false while it is shown; IsVisible() is true. GetWidgetFromName("ChapterList") raised
+    -- UE4SS's "member function on a nullptr instance" error, which pcall can't catch (it ended the caller's loop),
+    -- so the list is found by its full name under the menu instead.
+    local function full_name(o) return safe(function() return o:GetFullName() end) or "" end
     local function cs_menu()
         for _, m in ipairs(safe(FindAllOf, "EndChapterSelectMenu") or {}) do
-            if valid(m) and safe(function() return m:IsInViewport() end) == true then return m end
+            if valid(m) then
+                local name = full_name(m)
+                if name ~= "" and not name:find("Default__", 1, true)
+                    and safe(function() return m:IsVisible() end) == true then
+                    return m
+                end
+            end
         end
         return nil
     end
     local function cs_list(m)
-        local l = safe(function() return m:GetWidgetFromName(FName("ChapterList")) end)
-        if valid(l) then return l end
+        local path = full_name(m):match("^%S+ (.+)$")
+        if not path then return nil end
+        for _, l in ipairs(safe(FindAllOf, "EndVirtualScrollBox") or {}) do
+            if valid(l) then
+                local name = full_name(l)
+                if name:find(path, 1, true) and name:sub(-#".ChapterList") == ".ChapterList" then return l end
+            end
+        end
         return nil
     end
     function g.cs_menu_open() return cs_menu() ~= nil end

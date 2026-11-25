@@ -392,6 +392,31 @@ test("cover: a loading screen that never shows falls back to a camera fade; 'non
     r = run(g, ctx(g), "Chapt_0002_030")
     eq(r.ok, true, "no cover api: still jumps"); eq(r.cover, nil)
 end)
+test("cover: the game taking its loading screen down mid-jump is undone (seen 2026-11-25)", function()
+    local g = fake.new({target_sort = 2030})
+    local prev = g.state.on_jump
+    g.state.on_jump = function(s) s.ls_visible = false; if prev then prev(s) end end -- the game's own load finished
+    local seen = seen_at_teleport(g)
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.cover, "loading_screen")
+    eq(seen.ls, true, "up again at the teleport"); assert((r.cover_reshown or 0) >= 1, "cover_reshown counted")
+    eq(g.state.ls_visible, false, "down at the end")
+end)
+test("cover: it stays up until the streaming levels settle (counts quiet for stream_quiet_ms)", function()
+    local g = fake.new({target_sort = 2030})
+    local settle_at, hidden_at
+    local prev = g.state.on_teleport
+    g.state.on_teleport = function(s) settle_at = g.t + 6000; if prev then prev(s) end end
+    function g.streaming()
+        if not settle_at or g.t < settle_at then return {sig = "s" .. g.t, should = 300, visible = 250} end
+        return {sig = "done", should = 300, visible = 299}
+    end
+    local orig = g.loading_screen
+    g.loading_screen = function(show, loc) if not show then hidden_at = hidden_at or g.t end; return orig(show, loc) end
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.cover_hidden_by, "placed")
+    assert(hidden_at >= settle_at + 5000, string.format("hidden at %d, settled at %d", hidden_at, settle_at))
+end)
 test("cover: a failed jump takes it down", function()
     local g = fake.new({target_sort = 2030, teleport_ok = false})
     local r = run(g, ctx(g), "Chapt_0002_030")

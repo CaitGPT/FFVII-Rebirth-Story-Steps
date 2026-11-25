@@ -10,19 +10,32 @@
 --     (success or failure), and by its own watchdog after cover_max_ms whatever happens (UE4SS's async loop keeps
 --     ticking when a game callback dies), so a stall never leaves a black or loading screen.
 --
+-- Seen in the game (2026-11-25, Epic 1.005, CSP Evidence-20261125c):
+--   * the loading screen shows from Lua, keeps the game unpaused and field control; the camera fade showed nothing;
+--   * the game takes its own loading screen down when a ChangeChapter's world change finishes, well before a long
+--     teleport has streamed in, so the cover re-shows it while it should be up (result.cover_reshown);
+--   * IsStable() (and IsMovingOnGround()) are true while the pawn floats over an area that hasn't loaded (a 1 km
+--     hop: 8-12 s of no ground or low-detail stand-in geometry), so "streamed in" also needs the world's streaming
+--     levels to settle: their counts unchanged for stream_quiet_ms and the visible count within stream_gap of the
+--     should-be-loaded count. Right after a teleport the counts sit still for ~4 s before loading starts, hence 5 s.
+--
 -- Adapter calls (all optional; a missing one means "not available"):
 --   loading_screen(show, location) -> ok, err     loading_screen_visible() -> bool
 --   camera_fade(on, seconds) -> ok, err
+--   streaming() -> {total, visible, pending, should, sig} | nil (the world's streaming levels)
 local cover = {}
 
 cover.DEFAULTS = {
     cover = "auto",           -- "auto" (loading screen, else camera fade), "loading_screen", "camera" or "none"
     cover_check_ms = 500,     -- after asking for the loading screen, when to check it took (and paused nothing)
+    cover_keep_ms = 250,      -- while the loading screen should be up: how often to check it still is
     fade_out_ms = 400,        -- camera fade to black
     fade_in_ms = 600,         -- camera fade back
     cover_max_ms = 90000,     -- the cover is taken down after this, whatever happens
     stream_ms = 1500,         -- after placement: IsStable must hold this long before the cover comes down
-    stream_timeout_ms = 8000, -- give up waiting for IsStable and take the cover down anyway (noted in open)
+    stream_quiet_ms = 5000,   -- ... and the streaming-level counts must be unchanged this long
+    stream_gap = 2,           -- ... with visible levels within this many of the should-be-loaded ones
+    stream_timeout_ms = 30000, -- give up waiting and take the cover down anyway (noted in open)
 }
 
 -- g: the adapter; o: options (cover.DEFAULTS merged by the caller); result: the jump's result table (cover fields).
@@ -57,6 +70,20 @@ function cover.new(g, o, result)
         end)
     end
 
+    -- While the loading screen should be up, put it back if the game took it down (its own load finishing).
+    local function keep(location)
+        if not g.loading_screen_visible then return end
+        local function tick()
+            if c.hidden or c.mode ~= "loading_screen" then return end
+            if not g.loading_screen_visible() then
+                g.loading_screen(true, location)
+                result.cover_reshown = (result.cover_reshown or 0) + 1
+            end
+            g.after(o.cover_keep_ms, tick)
+        end
+        g.after(o.cover_keep_ms, tick)
+    end
+
     local function camera(done)
         if not g.camera_fade then c.mode = nil; return done(nil) end
         local ok, err = g.camera_fade(true, o.fade_out_ms / 1000)
@@ -85,7 +112,10 @@ function cover.new(g, o, result)
                     if g.loading_screen_visible and not g.loading_screen_visible() then why = "not_shown"
                     elseif g.paused() and not paused0 then why = "pauses_game"
                     elseif control0 and not g.field_control() then why = "takes_field_control" end
-                    if not why then return done("loading_screen") end
+                    if not why then
+                        keep(location)
+                        return done("loading_screen")
+                    end
                     log("loading screen " .. why .. ": taken down")
                     down("loading_screen")
                     c.hidden, c.mode, result.cover = true, nil, nil
@@ -101,17 +131,25 @@ function cover.new(g, o, result)
         done(nil)
     end
 
-    -- After placement: wait until the game reports stable for stream_ms (the area around the start point has
-    -- streamed in), then take the cover down and call done(). Without a cover, done() at once.
+    -- After placement: wait until the game reports stable for stream_ms and the streaming levels have settled (the
+    -- area around the start point has streamed in), then take the cover down and call done(). Without a cover,
+    -- done() at once.
     function c.reveal(done)
         if c.hidden then return done() end
         local deadline = g.now_ms() + o.stream_timeout_ms
-        local since
+        local since, last_sig, quiet_since
+        local function settled(now)
+            local s = g.streaming and g.streaming() or nil
+            if not s then return true end -- the adapter can't tell: IsStable alone, as before
+            if s.sig ~= last_sig then last_sig, quiet_since = s.sig, now end
+            return now - quiet_since >= o.stream_quiet_ms and math.abs((s.should or 0) - (s.visible or 0)) <= o.stream_gap
+        end
         local function tick()
             if c.hidden then return done() end -- the watchdog or a finish got there first
             local now = g.now_ms()
             if g.stable() then since = since or now else since = nil end
-            if since and now - since >= o.stream_ms then c.hide("placed"); return done() end
+            local streamed = settled(now)
+            if since and now - since >= o.stream_ms and streamed then c.hide("placed"); return done() end
             if now >= deadline then
                 result.open = result.open or {}
                 result.open[#result.open + 1] = "streaming_unconfirmed"

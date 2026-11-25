@@ -33,6 +33,8 @@ locjump.DEFAULTS = {
     apply_step = true,         -- apply the step's own state afterwards (ChangeChapter(step, Debug=true))
     key_items = "report",      -- Chapter Select's own reset may change key items: listed under open, not a failure
     stall_ms = 600000,         -- the whole run, prompts included
+    party_wait_ms = 60000,     -- the party guard's wait: after a location jump from Chapter 12 (2026-11-25), the old
+                               -- world's Yuffie actor stood visible 1.4 km off for 20-38 s after arrival, then went
 }
 
 local function defaults()
