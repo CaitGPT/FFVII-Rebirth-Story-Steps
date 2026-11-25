@@ -38,3 +38,16 @@ To compare a save, or a live resident buffer, with the player's own save:
 
 Every remaining byte must be equal. Boss Rematch's `tools/live/memcheck.py` does this against live memory. It is a
 development tool and goes to the harness by PR, not into the core.
+
+## Groundwork for the in-game checks (2026-11-25)
+
+Generated offline by `tools/party_setup.py` and `tools/run_plan.py` (method in [docs/GROUNDWORK.md](../docs/GROUNDWORK.md)).
+Candidates for the game run, never facts; the core reads only `gather.tsv`.
+
+| File | What it is |
+| --- | --- |
+| `party_setup.tsv` | Per step: party action, start level and area, where a jump leaves each member and where the previous step left them, `strand` / `watch` / `left_behind`, the route |
+| `party_placement.tsv` | Per step and member: AI state, its table, who set it, point, distance from the start, whether the table stays loaded |
+| `gather_proposals.tsv` | Per step: proposed route, confidence, guard note, whether `asc0001_Party_Init` would do instead, reason |
+| `start_points_layout.tsv` | Start points with no in-game coordinates, placed from the level layout export |
+| `hard_groups.tsv` | Temple, other-level, interior and unread-point steps: the placement each needs, unusual actions, key items |
