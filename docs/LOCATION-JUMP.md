@@ -1,6 +1,6 @@
 # The game's own location jump, and the cover (core 0.2.0, 2026-11-25)
 
-Built and tested offline only. **Nothing here has run in the game yet.** The in-game test plan is at the end.
+First game turn 2026-11-25 (Epic 1.005, harness e667c869, CSP `Evidence-20261125c`): results in the next section. The plan it followed is further down.
 
 ## What we found (Epic 1.005 disassembly, read-only)
 
@@ -93,6 +93,46 @@ the check. Call it each time the menu opens.
   callbacks die) takes it down after 90 s (`cover_timeout` under `open`).
 - The harness classifies a black or loading frame as `loading` and waits; the core reports only after the cover
   is down.
+
+## Game turn 1 (2026-11-25): results
+
+Rig: the 0.2.0 pak (388 StoryJump rows) and scripts, the StoryStepsCoreTest driver, the Proof of Concept save (Chapter
+12, progress 12980) through the save library into slot 000. Screenshots in `Evidence-20261125c`.
+
+| Test | Result |
+| --- | --- |
+| A. rows | 388 rows when the menu opens; `hide` leaves the 14 chapters (A2-hidden). Without `hide` the vanilla list draws the extra rows scrolled oddly (A1). |
+| B. cover alone | The loading screen shows from Lua with the game unpaused and field control kept. The camera fade showed nothing (not used). |
+| C. teleport jumps | 030 and 120 (via 100), 1 km hops: covered end to end after the fixes below; `ok`, start 0 m. |
+| D. location jump to 120 | `ok`, `placed_by=location_jump`, start 1-2 m, `step_state=applied`, `step_flag=true`, objective "Tracing the Tracks" (2120), party 2-3 m, main menu enabled. From Chapter 12: ~2 min including the prompts; from Chapter 2's start: ~65 s. |
+| Crash check | 4 test saves (slot 10) and 4 vanilla Chapter Selects after location jumps: no crash. |
+| E. without the apply | Lands (progress 2120, party together) but no active objective (`objective_main_chapter_inactive`): the apply is needed. |
+| F-H | Not run yet (other levels, interiors, cancel). |
+
+**Fixed in this turn (commit 7b0fb96):**
+- The Chapter Select menu (`MainMenu_ChapterSelect_Top_C`) lives in `/Temp/...MenuRenderingWorld`: `IsInViewport()` is
+  false while it is shown, so the core found no menu. Now `IsVisible()`. `GetWidgetFromName("ChapterList")` raised
+  UE4SS's "member function on a nullptr instance" error, which pcall can't catch and which ended the caller's loop;
+  the list is now found by its full name.
+- The loading screen (`Loca_Loading_C`, owned by the game instance) had the same `IsInViewport()` problem, so `auto`
+  fell back to the camera fade, which shows nothing.
+- The game takes its loading screen down when a `ChangeChapter`'s world change ends, before a long teleport has
+  streamed in. The cover now re-shows it while it should be up (`cover_reshown`).
+- `IsStable()` and `IsMovingOnGround()` are true while the pawn floats over an unloaded area (8-12 s after a 1 km
+  hop: no ground, or low-detail stand-in rocks). The cover also waits for the world's ~300 streaming levels to settle
+  (counts unchanged 5 s, visible within 2 of should-be-loaded), up to 30 s.
+- From Chapter 12 the old world's Yuffie actor stood visible 1.4 km away for 20-38 s after arrival, failing the party
+  guard; the location jump now gives the guard 60 s.
+
+**Open:**
+- The 120 hop reaches the 30 s cap (`streaming_unconfirmed`) instead of the settle rule: the world was loaded when the
+  cover came down, but the rule needs tuning there (a jump now takes ~52 s instead of ~36 s).
+- With 388 rows, the harness's `read_screen_texts` (400-entry cap, filtered after the cap) no longer sees the reset
+  prompt or the list, so its `chapter_select` job reports `chapter_list_not_shown`. Players are unaffected when CSP
+  hides the rows; harness-driven Chapter Selects need the rows hidden first, or the cap raised.
+- If the player leaves the prompts open past `start_timeout_ms` (5 min) the result is `location_jump_not_seen`, but
+  the prompt stays open and answering it later jumps without the core watching. CSP should close the menu on that
+  result.
 
 ## In-game test plan (for the CSP session's game turn)
 
