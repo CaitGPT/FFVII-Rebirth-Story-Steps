@@ -187,10 +187,11 @@ pointers point into Kalm's `StateChange` table, which unloads when the player is
   member further than 200 m fails the jump (`party_left_behind`). Checked 2026-11-25 (Evidence-20261125,
   `crash-trials-v2.tsv`): 120 via 100, 4 Chapter Selects and 3 test saves, 0 crashes; 110 via 100, 4 and 4, 0 crashes;
   party 1-3 m from Cloud each time.
-- `data/party_setup.tsv` (tools/party_setup.py) lists each step's party set-up and candidate routes. Which set-ups
-  run where can't be read offline (130/135 use 110's action, yet never crashed), so routes are confirmed in vetting.
-  Non-developer steps with no set-up at or before them: all of Chapters 3 and 13, most of 8, ten in 4, a few in 1,
-  12 and 14; they stay refused until a route (or the game's own location jump) is found.
+- `data/party_setup.tsv` (tools/party_setup.py) lists each step's party set-up: where it leaves each member, the
+  strand risk and a proposed route (`data/gather_proposals.tsv`). Since 2026-11-25 it reads the party's states from
+  the step's `AssignStateChange` sets, not only its Type 15 action, and reproduces Chapter 2 offline (110/120 strand
+  in Kalm states, 100 the route). Proposals are candidates; routes are confirmed in vetting. See
+  [GROUNDWORK.md](GROUNDWORK.md) and the per-chapter [RUN-PLAN.md](RUN-PLAN.md).
 
 **A separate start-up crash, fixed in 0.1.5+ (commit 9ea1ab8):** `IsStable` (`+3c77718`) and
 `GetCurrentLocation_End2` (`+3d2834a`) read game globals without a null check and crash the game when called during

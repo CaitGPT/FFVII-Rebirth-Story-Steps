@@ -5,7 +5,7 @@
 
 1. Compiles every Lua file in StoryStepsCore with Lua 5.4 (the version UE4SS uses).
 2. Runs tests/lua/core_test.lua against the shipped catalogue, with a fake game.
-3. Runs the Python tool tests (tests/test_tools.py).
+3. Runs the Python tool tests (tests/test_tools.py, tests/test_groundwork.py).
 """
 import pathlib
 import sys
@@ -42,7 +42,7 @@ def lua_tests() -> int:
 
 def python_tests() -> int:
     sys.path.insert(0, str(ROOT))
-    suite = unittest.defaultTestLoader.loadTestsFromName("tests.test_tools")
+    suite = unittest.defaultTestLoader.loadTestsFromNames(["tests.test_tools", "tests.test_groundwork"])
     result = unittest.TextTestRunner(verbosity=1).run(suite)
     return len(result.failures) + len(result.errors)
 
