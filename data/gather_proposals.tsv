@@ -16,17 +16,17 @@ Chapt_0001_110	1	1110	0	unknown		safe	party_left_behind would fire: Aerith=243m 
 Chapt_0001_710	1	1510	0	unknown		safe		start is in level 0001-WORLD, the chapter starts in 4000-MIDGR: needs a level change first (data/hard_groups.tsv); if placed with the chapter start's set-up: no strand
 Chapt_0001_730	1	1530	0	unknown		safe		start is in level 0001-WORLD, the chapter starts in 4000-MIDGR: needs a level change first (data/hard_groups.tsv); if placed with the chapter start's set-up: no strand
 Chapt_DEMO_01	1	99999	1	unknown		safe	party_left_behind would fire: Aerith=465m Barret=465m RedXIII=465m Tifa=465m	start is in level 0001-WORLD, the chapter starts in 4000-MIDGR: needs a level change first (data/hard_groups.tsv); if placed with the chapter start's set-up: no strand
-Chapt_0002_010	2	2010	0	self	high	safe		the step's own set-up leaves no member in a table that unloads here
-Chapt_0002_030	2	2030	0	self	high	safe		the step's own set-up leaves no member in a table that unloads here
-Chapt_0002_050	2	2050	0	self	high	safe		the step's own set-up leaves no member in a table that unloads here
-Chapt_0002_060	2	2060	0	self	high	safe		the step's own set-up leaves no member in a table that unloads here
-Chapt_0002_070	2	2070	0	self	high	safe		the step's own set-up leaves no member in a table that unloads here
+Chapt_0002_010	2	2010	0	self	verified	safe		data/gather.tsv
+Chapt_0002_030	2	2030	0	self	verified	safe		data/gather.tsv
+Chapt_0002_050	2	2050	0	self	verified	safe		data/gather.tsv
+Chapt_0002_060	2	2060	0	self	verified	safe		data/gather.tsv
+Chapt_0002_070	2	2070	0	self	verified	safe		data/gather.tsv
 Chapt_0002_080	2	2080	0	self	high	safe		the step's own set-up leaves no member in a table that unloads here
 Chapt_0002_100	2	2100	0	self	verified	safe		data/gather.tsv
 Chapt_0002_110	2	2110	0	Chapt_0002_100	verified	safe	party_left_behind would fire: Aerith=909m Barret=959m RedXIII=997m Tifa=961m	data/gather.tsv
 Chapt_0002_120	2	2120	0	Chapt_0002_100	verified	safe	party_left_behind would fire: Aerith=1003m Barret=1060m RedXIII=1095m Tifa=1057m	data/gather.tsv
-Chapt_0002_130	2	2130	0	self	medium	safe		the step's own set-up leaves no member in a table that unloads here; watch RedXIII:TargetIcon
-Chapt_0002_135	2	2135	0	self	medium	safe		the step's own set-up leaves no member in a table that unloads here; watch RedXIII:TargetIcon
+Chapt_0002_130	2	2130	0	self	verified	safe		data/gather.tsv
+Chapt_0002_135	2	2135	0	Chapt_0002_100	verified	safe		data/gather.tsv
 Chapt_0002_140	2	2140	0	self	medium	safe		the step's own set-up leaves no member in a table that unloads here; watch RedXIII:TargetIcon
 Chapt_0002_140_Debug	2	2140	1	self	high	safe		the step's own set-up leaves no member in a table that unloads here
 Chapt_0002_140_Debug2	2	2140	1	self	high	safe		the step's own set-up leaves no member in a table that unloads here

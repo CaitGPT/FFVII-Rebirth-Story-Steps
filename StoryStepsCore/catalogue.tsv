@@ -19,17 +19,17 @@ Chapt_0001_710	1	Chapt_Zack_010	1	1510	0001-WORLD	4000-MIDGR	Start_Chapt_0001_71
 Chapt_0001_730	1	Chapt_Zack_010	1	1530	0001-WORLD	4000-MIDGR	Start_Chapt_0001_730	60990.7	-103120.0	13110.3		0	0	0	0				Ch1 Kalm: the balcony		
 Chapt_DEMO_01	1	Chapt_Zack_010	1	99999	0001-WORLD	4000-MIDGR	Start_Chapt_0001_demo	-1077451.0	29384.7	1752.2		0	0	0	1						
 Chapt_0002	0	Chapt_0002	2	2000	0001-WORLD	0001-WORLD	Start_Chapt_0002	61257.6	-104000.3	12279.3	0	1	0	0	0				Ch2 Kalm morning (chapter start)		
-Chapt_0002_010	1	Chapt_0002	2	2010	0001-WORLD	0001-WORLD	Start_Chapt_0002_010	67368.0	-102410.0	11747.3	63	1	1	0	0				Ch2 Kalm: outside the magic bookshop		
-Chapt_0002_030	1	Chapt_0002	2	2030	0001-WORLD	0001-WORLD	Start_Chapt_0002_030	65692.8	-109835.8	13037.1	73	1	1	0	0		probe		Ch2 Kalm: climb the tower		
-Chapt_0002_050	1	Chapt_0002	2	2050	0001-WORLD	0001-WORLD	Start_Chapt_0002_050	67749.7	-111906.0	13491.6	102	1	1	0	0				Ch2 Kalm: escape to the inn		
-Chapt_0002_060	1	Chapt_0002	2	2060	0001-WORLD	0001-WORLD	Start_Chapt_0002_060	68900.0	-98970.0	12155.1	91	1	1	0	0				Ch2 Kalm: avoid the soldiers		
-Chapt_0002_070	1	Chapt_0002	2	2070	0001-WORLD	0001-WORLD	Start_Chapt_0002_070	59281.6	-104536.7	11740.4	20	1	1	0	0				Ch2 Kalm: outside the inn's back door		
+Chapt_0002_010	1	Chapt_0002	2	2010	0001-WORLD	0001-WORLD	Start_Chapt_0002_010	67368.0	-102410.0	11747.3	63	1	1	0	0				Ch2 Kalm: outside the magic bookshop		self
+Chapt_0002_030	1	Chapt_0002	2	2030	0001-WORLD	0001-WORLD	Start_Chapt_0002_030	65692.8	-109835.8	13037.1	73	1	1	0	0		probe		Ch2 Kalm: climb the tower		self
+Chapt_0002_050	1	Chapt_0002	2	2050	0001-WORLD	0001-WORLD	Start_Chapt_0002_050	67749.7	-111906.0	13491.6	102	1	1	0	0				Ch2 Kalm: escape to the inn		self
+Chapt_0002_060	1	Chapt_0002	2	2060	0001-WORLD	0001-WORLD	Start_Chapt_0002_060	68900.0	-98970.0	12155.1	91	1	1	0	0				Ch2 Kalm: avoid the soldiers		self
+Chapt_0002_070	1	Chapt_0002	2	2070	0001-WORLD	0001-WORLD	Start_Chapt_0002_070	59281.6	-104536.7	11740.4	20	1	1	0	0				Ch2 Kalm: outside the inn's back door		self
 Chapt_0002_080	1	Chapt_0002	2	2080	0001-WORLD	0001-WORLD	Start_Chapt_0002_080	59770.1	-103970.5	10934.6	15	1	1	0	0				Ch2 Kalm: underground		
 Chapt_0002_100	1	Chapt_0002	2	2100	0001-WORLD	0001-WORLD	Start_Chapt_0002_100	74690.0	-103260.0	10345.9	135	1	1	0	0				Ch2 world: after escaping Kalm		self
 Chapt_0002_110	1	Chapt_0002	2	2110	0001-WORLD	0001-WORLD	Start_Chapt_0002_110	139575.0	-45744.0	6970.1	976	1	0	0	0				Ch2 world: Chocobo Ranch (first visit)		Chapt_0002_100
 Chapt_0002_120	1	Chapt_0002	2	2120	0001-WORLD	0001-WORLD	Start_Chapt_0002_120	140098.0	-31810.0	5731.4	1069	1	0	0	0				Ch2 world: before the chocobo tracks	main menu locked for up to ~20 s after arrival: the start point is inside the first chocobo sighting (forced walk, camera held; ActionLimit lim_CamLookWalk_OverCinema, 200 m). Seen 2026-11-24, core 0.1.5.	Chapt_0002_100
-Chapt_0002_130	1	Chapt_0002	2	2130	0001-WORLD	0001-WORLD	Start_Chapt_0002_130	147795.0	-46134.0	7329.4	1041	1	0	0	0				Ch2 world: Chocobo Ranch (second visit)		
-Chapt_0002_135	1	Chapt_0002	2	2135	0001-WORLD	0001-WORLD	Start_Chapt_0002_135	147644.8	-46187.0	7330.4	1039	1	0	0	0				Ch2 world: before receiving the chocobo		
+Chapt_0002_130	1	Chapt_0002	2	2130	0001-WORLD	0001-WORLD	Start_Chapt_0002_130	147795.0	-46134.0	7329.4	1041	1	0	0	0				Ch2 world: Chocobo Ranch (second visit)		self
+Chapt_0002_135	1	Chapt_0002	2	2135	0001-WORLD	0001-WORLD	Start_Chapt_0002_135	147644.8	-46187.0	7330.4	1039	1	0	0	0				Ch2 world: before receiving the chocobo		Chapt_0002_100
 Chapt_0002_140	1	Chapt_0002	2	2140	0001-WORLD	0001-WORLD	Start_Chapt_0002_140	140625.0	-46194.0	7050.0	982	1	0	0	0	whistle			Ch2 world: right after quests open		
 Chapt_0002_140_Debug	1	Chapt_0002	2	2140	0001-WORLD	0001-WORLD	Start_Chapt_0002_140_Debug	61777.6	-104290.3	11757.1	6	1	0	0	1	whistle			Ch2 world: quests open, Quest 04 cleared		
 Chapt_0002_140_Debug2	1	Chapt_0002	2	2140	0001-WORLD	0001-WORLD	Start_Chapt_0002_140_Debug	61777.6	-104290.3	11757.1	6	1	0	0	1	whistle			Ch2 world: quests open, Quest 06 released		

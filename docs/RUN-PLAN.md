@@ -11,7 +11,7 @@ Columns: route (`self`, a gather step, `none`, `unknown`), confidence, hard grou
 | Chapter | self | gather | none | unknown | self with a guard note |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 0 | 0 | 0 | 14 | 0 |
-| 2 | 10 | 4 | 0 | 0 | 0 |
+| 2 | 9 | 5 | 0 | 0 | 0 |
 | 3 | 8 | 0 | 0 | 0 | 3 |
 | 4 | 23 | 0 | 0 | 0 | 9 |
 | 5 | 4 | 0 | 0 | 0 | 1 |
@@ -53,21 +53,21 @@ Held back:
 
 ## Chapter 2
 
-14 steps: 10 self, 4 through a gather step, 0 none, 0 unknown. Chapter 2 was checked in the game (010–135); listed for completeness.
+14 steps: 9 self, 5 through a gather step, 0 none, 0 unknown. Chapter 2 was checked in the game (010–135); listed for completeness.
 
 | Step | Label | Route | Confidence | Group and placement | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `Chapt_0002_100` | Ch2 world: after escaping Kalm | self | verified | open world / town | gather step for later steps |
-| `Chapt_0002_010` | Ch2 Kalm: outside the magic bookshop | self | high | open world / town |  |
-| `Chapt_0002_030` | Ch2 Kalm: climb the tower | self | high | interior: teleport in the loaded level (interior section: streaming) |  |
-| `Chapt_0002_050` | Ch2 Kalm: escape to the inn | self | high | interior: teleport in the loaded level (interior section: streaming) | unusual: vehicle? |
-| `Chapt_0002_060` | Ch2 Kalm: avoid the soldiers | self | high | open world / town |  |
-| `Chapt_0002_070` | Ch2 Kalm: outside the inn's back door | self | high | open world / town |  |
+| `Chapt_0002_010` | Ch2 Kalm: outside the magic bookshop | self | verified | open world / town |  |
+| `Chapt_0002_030` | Ch2 Kalm: climb the tower | self | verified | interior: teleport in the loaded level (interior section: streaming) |  |
+| `Chapt_0002_050` | Ch2 Kalm: escape to the inn | self | verified | interior: teleport in the loaded level (interior section: streaming) | unusual: vehicle? |
+| `Chapt_0002_060` | Ch2 Kalm: avoid the soldiers | self | verified | open world / town |  |
+| `Chapt_0002_070` | Ch2 Kalm: outside the inn's back door | self | verified | open world / town |  |
 | `Chapt_0002_080` | Ch2 Kalm: underground | self | high | open world / town |  |
-| `Chapt_0002_130` | Ch2 world: Chocobo Ranch (second visit) | self | medium | open world / town | watch: RedXIII:TargetIcon |
-| `Chapt_0002_135` | Ch2 world: before receiving the chocobo | self | medium | open world / town | watch: RedXIII:TargetIcon |
+| `Chapt_0002_130` | Ch2 world: Chocobo Ranch (second visit) | self | verified | open world / town | watch: RedXIII:TargetIcon |
 | `Chapt_0002_110` | Ch2 world: Chocobo Ranch (first visit) | Chapt_0002_100 | verified | open world / town | guard: Aerith=909m Barret=959m RedXIII=997m Tifa=961m; watch: RedXIII:TargetIcon |
 | `Chapt_0002_120` | Ch2 world: before the chocobo tracks | Chapt_0002_100 | verified | open world / town | guard: Aerith=1003m Barret=1060m RedXIII=1095m Tifa=1057m; main menu locked for up to ~20 s after arrival; watch: RedXIII:TargetIcon |
+| `Chapt_0002_135` | Ch2 world: before receiving the chocobo | Chapt_0002_100 | verified | open world / town | watch: RedXIII:TargetIcon |
 
 Held back:
 

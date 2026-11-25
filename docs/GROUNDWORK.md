@@ -66,6 +66,14 @@ gives `self` for 010–100, 130 and 135, and gives 110 and 120 a strand (Tifa, A
 `1110-KALMT` states, 909–1,095 m back at the Kalm points) with 100 as the route. That is what the game showed. The
 positions it gives for the stranded members (Aerith at (67404, −100979)) are the ones the crash review read live.
 
+**One miss (2026-11-25, the Chapter 2 vetting run, Evidence-20261125b):** the model gives `self` for 135, but its
+own jump from Kalm left the party ~1 km back at the Kalm points (`party_left_behind`); it needs the route via 100,
+like 110 and 120. The model places the party at the Chocobo Farm house points from the step's own set-up
+(`act1210_SetParty_Init`, in `1210-CHOFA`). The likely cause: a set-up action in a location table that isn't loaded
+at the jump doesn't run (110's and 120's are in `1210-CHOFA` and `1200-GRASA` too). Until the model knows that,
+its `self` for a step whose placement comes from such an action is unproven; the vetting tool tries `self` first and
+holds or reroutes on the guard. Listed in `MODEL_MISSES` (`tests/test_groundwork.py`).
+
 **The layout's frame:** 306 of the 307 start points read in the game equal the layout's points plus one fixed offset
 per region (three regions), so the layout's positions are sound; the core resolves start points live anyway.
 

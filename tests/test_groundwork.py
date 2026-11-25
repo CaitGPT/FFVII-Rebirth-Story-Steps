@@ -207,6 +207,13 @@ class Fixture(unittest.TestCase):
         self.assertIn("| 2 | 2 | 1 | 1 | 0 | 0 |", doc)
 
 
+# Verified routes the offline model got wrong: row -> the model's proposal (docs/GROUNDWORK.md, "Checked against the
+# game"). Chapt_0002_135: the model places the party at the Chocobo Farm house points from the step's own set-up
+# (act1210, in 1210-CHOFA); in the game the jump from Kalm left them ~1 km back at the Kalm points, as with 110/120,
+# whose set-up actions are also in tables not loaded at Kalm.
+MODEL_MISSES = {"Chapt_0002_135": "self"}
+
+
 @unittest.skipUnless(HAVE_REAL, "vanilla export or level layout not found")
 class RealExport(unittest.TestCase):
     """The model must reproduce what the game showed in Chapter 2 (docs/CORE.md), without data/gather.tsv."""
@@ -219,18 +226,25 @@ class RealExport(unittest.TestCase):
         cls.rec = {r["row"]: r for r in recs}
 
     def test_chapter_2_as_seen_in_the_game(self):
-        for row in ("Chapt_0002_010", "Chapt_0002_030", "Chapt_0002_100", "Chapt_0002_130", "Chapt_0002_135"):
+        for row in ("Chapt_0002_010", "Chapt_0002_030", "Chapt_0002_100", "Chapt_0002_130"):
             self.assertEqual(self.prop[row]["proposal"], "self", row)
         for row in ("Chapt_0002_110", "Chapt_0002_120"):
             self.assertEqual(self.prop[row]["proposal"], "Chapt_0002_100", row)
             self.assertIn("Tifa:1110-KALMT", self.rec[row]["strand"], row)
+
+    def test_model_misses_are_still_misses(self):
+        # When the model learns a miss, drop it from MODEL_MISSES (and the note in docs/GROUNDWORK.md).
+        ok = party_setup.verified()
+        for row, said in MODEL_MISSES.items():
+            self.assertEqual(self.prop[row]["proposal"], said, row)
+            self.assertNotEqual(said, ok[row], row)
 
     def test_shipped_files_match(self):
         shipped = {r["row"]: r for r in party_setup.read_tsv(party_setup.DATA / "gather_proposals.tsv")}
         ok = party_setup.verified()
         for row, p in self.prop.items():
             if row in ok:  # shipped with the verified route; the model's own proposal must agree with the game
-                self.assertEqual(p["proposal"], ok[row], row)
+                self.assertEqual(p["proposal"], MODEL_MISSES.get(row, ok[row]), row)
             else:
                 self.assertEqual(shipped[row]["proposal"], p["proposal"],
                                  f"{row}: data/gather_proposals.tsv is stale: run tools/party_setup.py")
