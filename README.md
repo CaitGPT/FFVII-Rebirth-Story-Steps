@@ -10,5 +10,7 @@ Work in progress, not released. Version 0.1.0 is built and passes its offline te
 - [docs/CORE.md](docs/CORE.md): what is built, how the mods use it, known gaps, building and testing
 - [docs/RULES.md](docs/RULES.md) and [docs/HANDSHAKE.md](docs/HANDSHAKE.md): the party and Hard rules, the return-pending marker
 - [data/README.md](data/README.md): the data files
+- [docs/GROUNDWORK.md](docs/GROUNDWORK.md) and [docs/RUN-PLAN.md](docs/RUN-PLAN.md): the offline party model, gather
+  proposals, hard groups and the per-chapter plan for the in-game checks
 
 An AI coding agent (Claude, Anthropic) builds and tests it in the game; the channel owner sets the design.
