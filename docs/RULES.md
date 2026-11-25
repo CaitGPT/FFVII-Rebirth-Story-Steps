@@ -51,6 +51,19 @@ now a teleport to the step's start point, which moves only the controlled charac
 Debug=true)` keeps levels, EXP, stats and gil. It does not set the story's party. It is not seen to place the party
 across areas. The chocobo whistle key item is lost.
 
+**Grafts and the stranded-party crash** (the Chapter 2 crash, `CORE.md`) 📖🧪:
+- A graft can't leave a member stranded the way a jump can. It takes the checkpoint's whole placement block (resident
+  0x3C28–0x3DA0), unchanged; the checkpoint is a save the game wrote itself; and the graft is loaded from the title,
+  which rebuilds every location.
+- Boss Rematch's `tools/strand_check.py` reads the stored positions:
+  - Midgardsormr's graft: party 42–55 m from Cloud.
+  - The Turks' graft: Tifa and Aerith 5–6 m away; Barret and Red XIII 137 m away (below, the mine's split party).
+- Characters not in the party sit on one shared parking spot in the game's own saves, so they don't count as
+  stranded.
+- 🧪 Both grafted fights ended in the game's own autosave with no crash.
+- The risk is in **making** a checkpoint with a jump and a teleport, then saving. That path uses the core's gather
+  routes.
+
 ## Difficulty and Hard
 
 **The value** 🧪: `EDifficultyType` takes Easy 0, Normal 1, Hard 2 and Dynamic 3 (`ADVANCE` in the code). The game
@@ -63,9 +76,23 @@ table has a Hard column: a boss's Hard version follows the live value.
 - Writing 2 into 0x30 with the game closed made `IsDifficulty` read Hard on the next start. With a graft loaded,
   Midgardsormr then had 109,114 HP against 9,365 on Easy.
 
-**The live switch** (without a restart): not found yet. The live value isn't stored as the raw bytes of
-`common.sav` 0x2C–0x50. The next step is a differential memory scan while changing Options from Easy to Normal.
-Until it is found, Hard needs the file write and a game restart.
+**The live switch** 📖 (found offline in the Epic 1.005 exe, 2026-11-25; Boss Rematch's
+`tools/live/difficulty_live.py` reads and sets it from outside the game, not tried yet):
+- Every check (`IsDifficulty`, `IsDifficultyHard`) calls one native getter, `GetDifficulty(bool ignoreOverride)`
+  (Epic 1.005 0x140C215E8, found by a unique byte signature):
+  - `G = *global` (0x1491D8560). If `G` is null, it returns Normal.
+  - If `ignoreOverride` is false and `G+0xBCA` is non-zero, it returns the byte at `G+0xBC9`. This is an
+    **override** the game itself uses.
+  - If the byte at 0x147039785 is set, it returns Hard (a forced-Hard flag).
+  - Otherwise it returns the Options value at `[[G+0x100]+0x28]+0x30`, the in-memory copy of `common.sav` 0x30.
+- The override is the switch for a rematch. It lives in memory only:
+  - the player's Options value and `common.sav` are never touched;
+  - a crash or restart drops it;
+  - clearing it brings the player's own value back.
+- Neither field is reflected, so UE4SS Lua can't set it. A mod needs a native helper.
+- The game writes the override in a few places (0x14308D17B, 0x143D69606, 0x143D6A0A2, 0x143C90604). Which feature
+  uses it, and so may change it during a fight, is still to see.
+- Until it is tried, Hard needs the file write and a game restart.
 
 **When Hard is unlocked** (owner, 2026-11-23: "only offer hard when unlocked"):
 - **Rule:** offer Hard only when `stfComn_Release_ChapterSelect` is set in the **player's** save. Easy, Normal and
@@ -78,7 +105,7 @@ Until it is found, Hard needs the file write and a game restart.
   be opened.
 
 **Restoring the player's difficulty:** the return ticket restores `ff7rebirthcommon.sav` byte for byte (🧪, all 28
-files identical after each return). In memory, the rematch's value stays live until the game restarts or the live
-switch sets it back. See `HANDSHAKE.md`, "The return".
+files identical after each return). But the game reads that file before any Lua mod starts (🧪 2026-11-24), so a
+rematch must never write it. Use the in-memory override above, which needs nothing restored.
 
 **For CSP:** take the difficulty from the vanilla menu's own prompt, and never write it.

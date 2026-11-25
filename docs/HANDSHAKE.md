@@ -108,6 +108,11 @@ Boss Rematch's test of the return ticket and marker:
   The account folder needs a directory listing. `io.popen` works but costs about 5 s, and Steam can hold several
   accounts.
 
+**Owner present:** the core's start-up treats Boss Rematch as installed when
+`ue4ss\Mods\BossRematch\enabled.txt` exists. Boss Rematch ships that file (it is also how UE4SS loads the mod).
+Boss Rematch writes the marker in `StoryStepsCore\` when `StoryStepsCore\Scripts\main.lua` exists, and in its
+own folder otherwise. Its menu asks `core:allows("rematch")` and `core:difficulties()` when the core is installed.
+
 ## Outside any marker
 
 - Platform achievements unlocked during a rematch stay unlocked.
