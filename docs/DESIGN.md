@@ -87,3 +87,17 @@ Results are in CSP's report §8. They decided:
   memory, but in a pak that needs the `Action` or `Reward` table, which Junon Colosseum and No Popups replace whole.
 
 What is built, and what is still open: `docs/CORE.md`.
+
+## The shared pak may widen (owner, 2026-11-25: "Yes")
+
+`StoryStepsCore_P` may now edit, besides `Chapter`: **`ChapterReset`, `StoryJump`, `DebugPartyList` and
+`InitialParameter`**. These are the tables no other mod of ours replaces (Junon Colosseum and No Popups replace the
+Resident `Action` and `Reward` tables, which stay out). This opens:
+- the game's own location jump (branch `locjump`, core 0.2.0, `docs/LOCATION-JUMP.md`): cloned `StoryJump`,
+  `ChapterReset` and `Chapter` rows started through the Chapter Select menu, for steps the party set-up strands;
+  merged only after its in-game test;
+- the key-item fixes (`keyitems-report-20261125.md`): the Fake Black Materia through the `ChapterReset` head rows
+  (`DeleteKeyItem_Array` first), and the whistle through a whistle-only `DebugPartyList` + `InitialParameter` preset.
+
+**Rule, checked again before each release:** no other mod of ours replaces any table this pak edits. List the tables
+in every mod pak in `~mods` (and in each release archive) and compare.

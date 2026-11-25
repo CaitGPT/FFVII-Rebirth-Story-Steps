@@ -83,7 +83,7 @@ come from CSP's game turns (CSP report §6 and §8) and Boss Rematch's grafts.
 | Part | Files | Status |
 | --- | --- | --- |
 | Step catalogue | `StoryStepsCore/catalogue.tsv`, built by `tools/build_catalogue.py` from the vanilla export and `data/` | Built. 14 chapters, 374 steps; 9 in a start area with a known start point; 112 developer rows; 5 with the whistle gap |
-| Cleaned steps (the shared pak) | `data/cleaning_rules.json`, `tools/build_pak_spec.py`, `tools/Build-Pak.ps1` → `StoryStepsCore_P` | Built offline: 362 of 407 `Chapter` rows changed, only the `Chapter` table. Loaded in the game on 2026-11-24 (two turns, no problems traced to it) |
+| Cleaned steps (the shared pak; may widen to `ChapterReset`, `StoryJump`, `DebugPartyList`, `InitialParameter`, owner 2026-11-25, see DESIGN.md) | `data/cleaning_rules.json`, `tools/build_pak_spec.py`, `tools/Build-Pak.ps1` → `StoryStepsCore_P` | Built offline: 362 of 407 `Chapter` rows changed, only the `Chapter` table. Loaded in the game on 2026-11-24 (two turns, no problems traced to it) |
 | Jump and place | `Scripts/storysteps/jump.lua` | 0.1.3 worked in the game for the Chapter 7 long jump; 0.1.2 for three Chapter 2 steps and the mine |
 | Rules | `Scripts/storysteps/rules.lua`, `docs/RULES.md`, `data/ownership.json`, `data/save_map.json` | Hard rule and the set-up comparison built; the ownership and save maps are data for the mods' own checks |
 | Handshake | `Scripts/storysteps/handshake.lua`, `Scripts/main.lua`, `docs/HANDSHAKE.md` | Marker reading, start-up action and the live flag built. **Blocking saves, the Load menu and Chapter Select is not built**: the hooks are still to be found in the game |
