@@ -1,7 +1,8 @@
-# Build the shared Story Steps pak (cleaned Chapter step rows) from build\pak\spec.json.
+# Build the shared Story Steps pak from build\pak\spec.json: cleaned Chapter step rows, plus the location-jump rows
+# (Chapter <step>_L clones, StoryJump SSC_LJ_<step>, ChapterReset <step>_L; see tools/location_jump.py).
 #   python tools\build_pak_spec.py --export <vanilla Resident CSV folder>
 #   tools\Build-Pak.ps1 [-Mode Build|Install|Uninstall|Status]
-# Needs the vanilla Chapter.uasset export, DataBuilder and UnrealReZen (outside this repo; paths below are parameters).
+# Needs the vanilla Chapter/StoryJump/ChapterReset .uasset exports, DataBuilder and UnrealReZen (outside this repo; paths below are parameters).
 # The output goes to build\pak\Package (ignored by Git). Game files never enter the repository.
 param(
   [ValidateSet('Build', 'Install', 'Uninstall', 'Status')][string]$Mode = 'Build',
@@ -26,10 +27,12 @@ switch ($Mode) {
     $spec = Join-Path $Work 'spec.json'
     if (-not (Test-Path $spec)) { throw "Run tools\build_pak_spec.py first ($spec missing)" }
     foreach ($d in $Base, $Staging, $Package) { if (Test-Path $d) { Remove-Item $d -Recurse -Force }; New-Item -ItemType Directory $d -Force | Out-Null }
+    # Every table the spec names (Chapter always; StoryJump and ChapterReset with the location-jump rows).
+    $Rels = (Get-Content $spec -Raw | ConvertFrom-Json).tables | ForEach-Object { 'End\Content\' + ($_.asset -replace '/', '\') }
     New-Item -ItemType Directory (Split-Path (Join-Path $Base $Rel)) -Force | Out-Null
-    Copy-Item (Join-Path $VanillaExports $Rel) (Join-Path $Base $Rel)
+    foreach ($r in $Rels) { Copy-Item (Join-Path $VanillaExports $r) (Join-Path $Base $r) }
     & dotnet $DataBuilder build $spec $Base $Staging; if ($LASTEXITCODE) { throw "DataBuilder $LASTEXITCODE" }
-    & dotnet $DataBuilder compare (Join-Path $Base $Rel) (Join-Path $Staging $Rel) | Select-Object -Last 1
+    foreach ($r in $Rels) { & dotnet $DataBuilder compare (Join-Path $Base $r) (Join-Path $Staging $r) | Select-Object -Last 1 }
     Push-Location (Split-Path $UnrealReZen)
     try {
       & $UnrealReZen --content-path $Staging --compression-format Zlib --engine-version GAME_UE4_26 --game-dir $Paks --output-path (Join-Path $Package "$Name.utoc") | Out-Null

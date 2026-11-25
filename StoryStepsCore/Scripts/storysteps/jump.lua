@@ -12,12 +12,17 @@
 --   * GetCurrentLocation_End2 returns the *area* ("1110-KALMT", "1230-MYTHM"), not the level ("0001-WORLD"), so the
 --     level test is whether the step's start point resolves in the loaded world. The area is reported.
 --
+-- The world loading in around the player is hidden by a cover (storysteps/cover.lua): the game's loading screen, or
+-- a camera fade, up before the first ChangeChapter and down once the player is placed and the area has streamed in.
+--
 -- The game is reached only through the adapter `game` (storysteps/game_ue4ss.lua in the game; a fake in the tests):
 --   progress() paused() stable() in_battle() field_control() location() pawn() -> {x,y,z}|nil  pawn_id()
 --   target_point(name) -> {x,y,z}|nil   change_chapter(row) -> ok, err   teleport(x,y,z) -> ok, err
 --   snapshot() -> table   after(ms, fn)   now_ms()   watchdog(ms, done_fn, fire_fn)   log(msg)
 --   party() -> {{name, x, y, z}, ...}|nil (members other than the controlled character)
+--   cover (optional): loading_screen(show, location)  loading_screen_visible()  camera_fade(on, seconds)
 local rules = require("storysteps.rules")
+local cover = require("storysteps.cover")
 
 local jump = {}
 
@@ -47,16 +52,20 @@ jump.DEFAULTS = {
     gather_timeout_ms = 30000,    -- for the gather step's set-up to bring the party
     party_far_cm = 20000,         -- after placement, a party member further than this fails (party_left_behind)
     party_wait_ms = 20000,        -- party members still catching up after a teleport get this long
+    -- The cover (storysteps/cover.lua) adds: cover = "auto" | "loading_screen" | "camera" | "none", and its timings.
 }
+for k, v in pairs(cover.DEFAULTS) do jump.DEFAULTS[k] = v end
 
-local function merged(opts)
+local function merged(opts, defaults)
     local o = {}
-    for k, v in pairs(jump.DEFAULTS) do o[k] = v end
+    for k, v in pairs(defaults or jump.DEFAULTS) do o[k] = v end
     for k, v in pairs(opts or {}) do o[k] = v end
     return o
 end
+jump.merged = merged
 
 local function dist2d(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
+jump.dist2d = dist2d
 
 -- Party members further than max_cm from the player: list of "Name=123m", or nil when the game can't say.
 local function party_far(g, max_cm)
@@ -127,75 +136,106 @@ local function wait_for(g, o, timeout_ms, test, done)
     end
     tick()
 end
+jump.wait_for = wait_for
 
--- Run the jump. on_done(result) is called exactly once with
---   {ok=bool, reason=, detail=, stage=, row=, area=, placed_by="teleport"|"game"|"game_after_teleport",
---    teleport_m=, start_m=, moved_m=, before=, after=,
---    setup_diffs={...}, open={...}}.
--- The checks run first; nothing is changed when they fail. A watchdog reports jump_stalled if a step of the
--- sequence never calls back (a game error inside a callback can't be caught from Lua).
-function jump.run(ctx, row, opts, on_done)
-    local o = merged(opts)
+-- The game is ready after a jump: not paused, field control back, a valid pawn that has stayed the same object for
+-- ready_stable_ms, and at least min_after_jump_ms since the call. A teleport right after the progress counter changed
+-- made the next Chapter Select load crash (three times on 2026-11-24, CSP report §9); a teleport 15 s later did not.
+-- R: the run. done(ready).
+local function wait_ready(R, done, timeout_ms)
+    local g, o = R.g, R.o
+    if R.result.stage ~= "gather" then R.result.stage = "ready" end
+    local jumped_at, last_id, same_since = g.now_ms(), nil, nil
+    wait_for(g, o, timeout_ms or o.ready_timeout_ms, function()
+        local now = g.now_ms()
+        local id = g.pawn_id()
+        if id == nil or g.paused() or not g.field_control() then last_id = nil; return false end
+        if id ~= last_id then last_id, same_since = id, now end
+        return now - same_since >= o.ready_stable_ms and now - jumped_at >= o.min_after_jump_ms
+    end, done)
+end
+jump.wait_ready = wait_ready
+
+-- A run: the shared state of one jump. R.finish() takes the cover down and reports exactly once with
+--   {ok=bool, reason=, detail=, stage=, row=, area=, placed_by=, teleport_m=, start_m=, moved_m=, before=, after=,
+--    setup_diffs={...}, open={...}, cover=, cover_fallback=, cover_hidden_by=, ...}.
+function jump.new_run(ctx, row, o, on_done, info, kind)
     local g = ctx.game
-    local step, reason, detail, info = jump.check(ctx, row, o)
-    local result = {row = row, open = {}, area = info and info.area, stage = "check"}
-    local finished = false
-    local function finish(ok, why, extra)
-        if finished then return end
-        finished = true
+    local R = {g = g, o = o, ctx = ctx, finished = false}
+    R.result = {row = row, open = {}, area = info and info.area, stage = "check"}
+    R.cover = cover.new(g, o, R.result)
+    function R.finish(ok, why, extra)
+        if R.finished then return end
+        R.finished = true
+        R.cover.hide("finished")
+        local result = R.result
         result.ok, result.reason, result.detail = ok, why, extra
-        g.log(string.format("jump %s: %s%s", row, ok and "ok" or ("failed " .. tostring(why)),
+        g.log(string.format("%s %s: %s%s", kind or "jump", row, ok and "ok" or ("failed " .. tostring(why)),
             extra and (" (" .. tostring(extra) .. ")") or ""))
         on_done(result)
     end
-    if not step then return finish(false, reason, detail) end
-    if g.watchdog then
-        g.watchdog(o.stall_ms, function() return finished end,
-            function() finish(false, "jump_stalled", "stage=" .. tostring(result.stage)) end)
-    end
+    return R
+end
 
-    result.stage = "snapshot"
-    result.before = g.snapshot()
-    local from = g.pawn()
-
-    -- Wait until the pawn stands still (z stable between two polls), then compare the set-up.
-    local live -- the start point in the game's current frame (the catalogue's coordinates are only for planning)
-    local function settle()
-        result.stage = "settle"
-        local last_z
-        wait_for(g, o, o.settle_timeout_ms, function()
-            local p = g.pawn()
-            if not p then last_z = nil; return false end
-            local settled = last_z ~= nil and math.abs(p.z - last_z) <= o.settle_dz_cm
-            last_z = p.z
-            return settled
-        end, function(settled)
-            if finished then return end
-            if not settled then return finish(false, "not_settled") end
-            result.stage = "compare"
-            local p = g.pawn()
-            local target = live or g.target_point(step.target_point)
-            if p and target then
-                result.start_m = math.floor(dist2d(p, target) / 100 + 0.5)
-                if from then result.moved_m = math.floor(dist2d(from, p) / 100 + 0.5) end
-                -- After a teleport the game can still place the party itself (seen in the Mythril Mine).
-                if result.placed_by == "teleport" and dist2d(p, target) > o.arrive_cm then
-                    result.placed_by = "game_after_teleport"
-                end
-                -- A position far from the step's start point means the placement went wrong (seen 2026-11-24: a
-                -- teleport to stale coordinates left the player in a black void 7.9 km away).
-                if dist2d(p, target) > o.placed_far_cm then
-                    return finish(false, "placed_far_from_start", tostring(result.start_m) .. " m")
-                end
+-- The placement tail shared by the teleport jump and the location jump: wait until the pawn stands still, check the
+-- live start point, let the area stream in and take the cover down, then compare the set-up, check the party and the
+-- main menu. Uses R.step, R.from (the pawn before), R.live (the start point in the current frame, or nil).
+-- o.key_items = "report" lists key-item differences under open instead of failing (the location jump: Chapter
+-- Select's own reset may change them).
+function jump.settle(R)
+    local g, o, step, result, finish = R.g, R.o, R.step, R.result, R.finish
+    result.stage = "settle"
+    local last_z
+    wait_for(g, o, o.settle_timeout_ms, function()
+        local p = g.pawn()
+        if not p then last_z = nil; return false end
+        local settled = last_z ~= nil and math.abs(p.z - last_z) <= o.settle_dz_cm
+        last_z = p.z
+        return settled
+    end, function(settled)
+        if R.finished then return end
+        if not settled then return finish(false, "not_settled") end
+        result.stage = "compare"
+        local p = g.pawn()
+        local target = R.live or g.target_point(step.target_point)
+        if p and target then
+            result.start_m = math.floor(dist2d(p, target) / 100 + 0.5)
+            if R.from then result.moved_m = math.floor(dist2d(R.from, p) / 100 + 0.5) end
+            -- After a teleport the game can still place the party itself (seen in the Mythril Mine).
+            if result.placed_by == "teleport" and dist2d(p, target) > o.arrive_cm then
+                result.placed_by = "game_after_teleport"
             end
-            -- Some steps start inside a story "action limit" (forced walk, camera held on a point; ActionLimit rows with
-            -- PlayerMoveType and an interest radius) or a segment in which the main menu can't be opened. The way out
-            -- is to play on (start the fight, follow the story) or walk away from the point. Reported, not refused:
-            -- the mod tells the player. Right after placement the menu reads locked for a moment, so it is
+            -- A position far from the step's start point means the placement went wrong (seen 2026-11-24: a
+            -- teleport to stale coordinates left the player in a black void 7.9 km away).
+            if dist2d(p, target) > o.placed_far_cm then
+                return finish(false, "placed_far_from_start", tostring(result.start_m) .. " m")
+            end
+        end
+        -- The area around the start point has streamed in (IsStable held): the cover comes down.
+        result.stage = "reveal"
+        R.cover.reveal(function()
+            if R.finished then return end
+            -- Some steps start inside a story "action limit" (forced walk, camera held on a point; ActionLimit rows
+            -- with PlayerMoveType and an interest radius) or a segment in which the main menu can't be opened. The
+            -- way out is to play on (start the fight, follow the story) or walk away from the point. Reported, not
+            -- refused: the mod tells the player. Right after placement the menu reads locked for a moment, so it is
             -- re-checked for up to menu_check_ms.
             local function compare()
+                result.stage = "compare"
                 result.after = g.snapshot()
-                result.setup_diffs = rules.compare_setup(result.before, result.after, o.ignore_setup_keys)
+                local diffs = rules.compare_setup(result.before, result.after, o.ignore_setup_keys)
+                if o.key_items == "report" then
+                    local kept, keys = {}, {}
+                    for _, d in ipairs(diffs) do
+                        if d:match("^items%.key_") then keys[#keys + 1] = d else kept[#kept + 1] = d end
+                    end
+                    diffs = kept
+                    if #keys > 0 then
+                        result.key_item_changes = keys
+                        result.open[#result.open + 1] = "key_items_changed"
+                    end
+                end
+                result.setup_diffs = diffs
                 if result.placed_by == "teleport" then
                     result.open[#result.open + 1] = "active_party_rejoins_on_first_move"
                 end
@@ -210,7 +250,7 @@ function jump.run(ctx, row, opts, on_done)
                     local f = party_far(g, o.party_far_cm)
                     return f ~= nil and #f == 0
                 end, function(together)
-                    if finished then return end
+                    if R.finished then return end
                     if not together then
                         result.party_far = party_far(g, o.party_far_cm) or {"unknown"}
                         return finish(false, "party_left_behind", table.concat(result.party_far, " "))
@@ -219,91 +259,108 @@ function jump.run(ctx, row, opts, on_done)
                 end)
             end
             if not g.main_menu_enabled then return compare() end
+            result.stage = "menu"
             wait_for(g, o, o.menu_check_ms, function() return g.main_menu_enabled() end, function(enabled)
-                if finished then return end
+                if R.finished then return end
                 result.main_menu = enabled and "enabled" or "locked"
                 if not enabled then result.open[#result.open + 1] = "main_menu_locked" end
                 compare()
             end)
         end)
+    end)
+end
+
+-- Run the jump. on_done(result) is called exactly once (see jump.new_run). The checks run first; nothing is changed
+-- when they fail. A watchdog reports jump_stalled if a step of the sequence never calls back (a game error inside a
+-- callback can't be caught from Lua).
+function jump.run(ctx, row, opts, on_done)
+    local o = merged(opts)
+    local g = ctx.game
+    local step, reason, detail, info = jump.check(ctx, row, o)
+    local R = jump.new_run(ctx, row, o, on_done, info)
+    local result, finish = R.result, R.finish
+    if not step then return finish(false, reason, detail) end
+    R.step = step
+    if g.watchdog then
+        g.watchdog(o.stall_ms, function() return R.finished end,
+            function() finish(false, "jump_stalled", "stage=" .. tostring(result.stage)) end)
     end
 
-    -- The jump replaces the pawn and holds the controls while it applies the step. A teleport right after the
-    -- progress counter changed made the next Chapter Select load crash (three times on 2026-11-24, CSP report §9);
-    -- a teleport 15 s later did not. So wait until the game is ready: not paused, field control back, a valid pawn
-    -- that has stayed the same object for ready_stable_ms, and at least min_after_jump_ms since the jump.
-    local function wait_ready(done)
-        result.stage = "ready"
-        local jumped_at, last_id, same_since = g.now_ms(), nil, nil
-        wait_for(g, o, o.ready_timeout_ms, function()
-            local now = g.now_ms()
-            local id = g.pawn_id()
-            if id == nil or g.paused() or not g.field_control() then last_id = nil; return false end
-            if id ~= last_id then last_id, same_since = id, now end
-            return now - same_since >= o.ready_stable_ms and now - jumped_at >= o.min_after_jump_ms
-        end, done)
-    end
+    result.stage = "snapshot"
+    result.before = g.snapshot()
+    R.from = g.pawn()
 
     local function jump_to_step()
-    from = g.pawn()
-    result.stage = "change_chapter"
-    local ok, err = g.change_chapter(step.row)
-    if not ok then return finish(false, "change_chapter_failed", err) end
-    result.stage = "progress"
-    wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == step.sort end, function(set)
-        if finished then return end
-        if not set then return finish(false, "progress_not_set", tostring(g.progress())) end
-        wait_ready(function(ready)
-            if finished then return end
-            if not ready then return finish(false, "not_ready") end
-            -- Did the game place the party itself (a party switch)?
-            local p = g.pawn()
-            if p and from and dist2d(from, p) >= o.game_moved_cm then
-                result.placed_by = "game"
-                live = g.target_point(step.target_point)
-                return settle()
-            end
-            result.placed_by = "teleport"
-            result.stage = "teleport"
-            -- The game shifts its world origin between regions, so the start point is resolved now, in the
-            -- current frame. The catalogue's x/y/z are in the frame they were read in (2026-11-24, from Junon).
-            live = g.target_point(step.target_point)
-            if not live then return finish(false, "start_point_not_loaded", "at teleport") end
-            local tok, terr = g.teleport(live.x, live.y, live.z + o.lift_cm)
-            if not tok then return finish(false, "teleport_failed", terr) end
-            result.teleport_m = from and math.floor(dist2d(from, live) / 100 + 0.5) or nil
-            settle()
+        R.from = g.pawn()
+        result.stage = "change_chapter"
+        local ok, err = g.change_chapter(step.row)
+        if not ok then return finish(false, "change_chapter_failed", err) end
+        result.stage = "progress"
+        wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == step.sort end, function(set)
+            if R.finished then return end
+            if not set then return finish(false, "progress_not_set", tostring(g.progress())) end
+            wait_ready(R, function(ready)
+                if R.finished then return end
+                if not ready then return finish(false, "not_ready") end
+                -- Did the game place the party itself (a party switch)?
+                local p, from = g.pawn(), R.from
+                if p and from and dist2d(from, p) >= o.game_moved_cm then
+                    result.placed_by = "game"
+                    R.live = g.target_point(step.target_point)
+                    return jump.settle(R)
+                end
+                result.placed_by = "teleport"
+                result.stage = "teleport"
+                -- The game shifts its world origin between regions, so the start point is resolved now, in the
+                -- current frame. The catalogue's x/y/z are in the frame they were read in (2026-11-24, from Junon).
+                R.live = g.target_point(step.target_point)
+                if not R.live then return finish(false, "start_point_not_loaded", "at teleport") end
+                local tok, terr = g.teleport(R.live.x, R.live.y, R.live.z + o.lift_cm)
+                if not tok then return finish(false, "teleport_failed", terr) end
+                result.teleport_m = from and math.floor(dist2d(from, R.live) / 100 + 0.5) or nil
+                jump.settle(R)
+            end)
         end)
-    end)
     end
 
     -- A step whose own party set-up doesn't bring the party (data/gather.tsv) goes through its gather step first:
     -- ChangeChapter to that step (no teleport), wait until the party is with the player, then the step itself.
     -- Seen 2026-11-24: Chapter 2's 110 and 120 through step 100, 0 crashes in 8 trials; without, about half crashed.
-    local gather = info and info.gather
-    if type(gather) ~= "table" or g.progress() == gather.sort then return jump_to_step() end
-    result.gather = gather.row
-    result.stage = "gather"
-    local gok, gerr = g.change_chapter(gather.row)
-    if not gok then return finish(false, "gather_failed", "change_chapter " .. tostring(gerr)) end
-    wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == gather.sort end, function(set)
-        if finished then return end
-        if not set then return finish(false, "gather_failed", "progress " .. tostring(g.progress())) end
-        wait_ready(function(ready)
-            if finished then return end
-            if not ready then return finish(false, "gather_failed", "not ready") end
-            result.stage = "gather_party"
-            wait_for(g, o, o.gather_timeout_ms, function()
-                local f = party_far(g, o.gather_cm)
-                return f ~= nil and #f == 0
-            end, function(gathered)
-                if finished then return end
-                if not gathered then
-                    return finish(false, "gather_failed", table.concat(party_far(g, o.gather_cm) or {"unknown"}, " "))
-                end
-                jump_to_step()
+    local function start()
+        local gather = info and info.gather
+        if type(gather) ~= "table" or g.progress() == gather.sort then return jump_to_step() end
+        result.gather = gather.row
+        result.stage = "gather"
+        local gok, gerr = g.change_chapter(gather.row)
+        if not gok then return finish(false, "gather_failed", "change_chapter " .. tostring(gerr)) end
+        wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == gather.sort end, function(set)
+            if R.finished then return end
+            if not set then return finish(false, "gather_failed", "progress " .. tostring(g.progress())) end
+            wait_ready(R, function(ready)
+                if R.finished then return end
+                if not ready then return finish(false, "gather_failed", "not ready") end
+                result.stage = "gather_party"
+                wait_for(g, o, o.gather_timeout_ms, function()
+                    local f = party_far(g, o.gather_cm)
+                    return f ~= nil and #f == 0
+                end, function(gathered)
+                    if R.finished then return end
+                    if not gathered then
+                        return finish(false, "gather_failed",
+                            table.concat(party_far(g, o.gather_cm) or {"unknown"}, " "))
+                    end
+                    jump_to_step()
+                end)
             end)
         end)
+    end
+
+    -- The cover goes up before anything changes and comes down once the player is placed and the area has streamed
+    -- in (jump.settle), or when the run finishes, whichever is first.
+    result.stage = "cover"
+    R.cover.show(step.location, function()
+        if R.finished then return end
+        start()
     end)
 end
 

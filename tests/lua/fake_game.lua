@@ -69,6 +69,48 @@ function fake.new(over)
         return out
     end
     function g.is_flag(name) return (s.flags or {})[name] == true end
+
+    -- The cover. s.ls_broken: the loading screen never shows; s.ls_pauses: it pauses the game; s.no_cover_api: none.
+    -- g.cover_log records every call with the time; s.ls_visible / s.black are what the player sees.
+    g.cover_log = {}
+    if not s.no_cover_api then
+        function g.loading_screen(show, location)
+            g.cover_log[#g.cover_log + 1] = string.format("%d loading_screen %s %s", g.t, tostring(show), tostring(location))
+            s.ls_visible = show and not s.ls_broken
+            if s.ls_pauses then s.paused = show end
+            return true
+        end
+        function g.loading_screen_visible() return s.ls_visible == true end
+        function g.camera_fade(on, seconds)
+            g.cover_log[#g.cover_log + 1] = string.format("%d camera_fade %s", g.t, tostring(on))
+            s.black = on
+            return true
+        end
+    end
+
+    -- The vanilla Chapter Select menu. s.cs_open, s.cs_rows (cells shown). cs_press runs s.on_press(s, index) or the
+    -- default location jump: after prompt_ms the menu closes and the loading screen is up with no pawn; after load_ms
+    -- the new pawn ("LJ") stands on s.lj_point, progress = s.lj_sorts[index], the party with it.
+    function g.cs_menu_open() return s.cs_open == true end
+    function g.cs_menu_rows() return s.cs_open and s.cs_rows or nil end
+    function g.cs_menu_show_rows(n) s.cs_rows = n; return true end
+    function g.cs_press(index)
+        g.calls[#g.calls + 1] = "press " .. index
+        if s.press_error then return false, s.press_error end
+        if s.on_press then s.on_press(s, index); return true end
+        g.after(s.prompt_ms or 2000, function()
+            s.cs_open = false; s.ls_visible = true; s.pawn = nil
+            g.after(s.load_ms or 5000, function()
+                local pt = s.lj_point or {x = 0, y = 0, z = 0}
+                s.pawn = {x = pt.x, y = pt.y, z = pt.z + 50, id = "LJ"}
+                g.after(300, function() s.pawn.z = pt.z end)
+                s.progress = (s.lj_sorts or {})[index] or s.progress
+                s.ls_visible = false
+                if s.party then for i, m in ipairs(s.party) do m.x, m.y = pt.x + 150 * i, pt.y end end
+            end)
+        end)
+        return true
+    end
     function g.after(ms, fn)
         if s.drop_callbacks then return end -- a callback that dies in the game (uncatchable error)
         g.queue[#g.queue + 1] = {at = g.t + ms, fn = fn}

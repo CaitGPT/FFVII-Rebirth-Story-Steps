@@ -1,4 +1,13 @@
-# Story Steps core: what is built (version 0.1.5, 2026-11-24)
+# Story Steps core: what is built (version 0.2.0, 2026-11-25)
+
+**0.2.0 (offline only, not yet run in the game): the game's own location jump and the cover.** See
+[LOCATION-JUMP.md](LOCATION-JUMP.md) for the findings, the design and the in-game test plan.
+- `core:jump_via_location(step)` presses a per-step StoryJump row in the open vanilla Chapter Select, so the game
+  rebuilds the world, the party and the level behind its loading screen; then it applies the step's own state.
+  It needs no gather route and works for steps on other levels. The shared pak gains three rows per step
+  (Chapter `<step>_L`, ChapterReset `<step>_L`, StoryJump `SSC_LJ_<step>`); still no Action or Reward rows.
+- Every `core:jump` is covered: the game's loading screen (camera fade as the fallback) is up from before the
+  first `ChangeChapter` until the player is placed and the area has streamed in, with a 90 s timeout.
 
 The core passes its offline tests. 0.1.0 ran in the game on 2026-11-24 (02:45–03:04 UTC, evidence
 `D:\FF7RebirthModding\Mods\ChapterSelectPlus\Evidence-20261124b`), and 0.1.1 and 0.1.2 ran on the same day (10:58–12:30 UTC,
@@ -85,6 +94,8 @@ come from CSP's game turns (CSP report §6 and §8) and Boss Rematch's grafts.
 | Step catalogue | `StoryStepsCore/catalogue.tsv`, built by `tools/build_catalogue.py` from the vanilla export and `data/` | Built. 14 chapters, 374 steps; 9 in a start area with a known start point; 112 developer rows; 5 with the whistle gap |
 | Cleaned steps (the shared pak) | `data/cleaning_rules.json`, `tools/build_pak_spec.py`, `tools/Build-Pak.ps1` → `StoryStepsCore_P` | Built offline: 362 of 407 `Chapter` rows changed, only the `Chapter` table. Loaded in the game on 2026-11-24 (two turns, no problems traced to it) |
 | Jump and place | `Scripts/storysteps/jump.lua` | 0.1.3 worked in the game for the Chapter 7 long jump; 0.1.2 for three Chapter 2 steps and the mine |
+| Location jump | `Scripts/storysteps/locjump.lua`, `tools/location_jump.py`, catalogue columns `lj_row`, `lj_index`, `lj_flag` | 0.2.0, offline tests only; pak rows built and checked against the catalogue |
+| Cover | `Scripts/storysteps/cover.lua` | 0.2.0, offline tests only |
 | Rules | `Scripts/storysteps/rules.lua`, `docs/RULES.md`, `data/ownership.json`, `data/save_map.json` | Hard rule and the set-up comparison built; the ownership and save maps are data for the mods' own checks |
 | Handshake | `Scripts/storysteps/handshake.lua`, `Scripts/main.lua`, `docs/HANDSHAKE.md` | Marker reading, start-up action and the live flag built. **Blocking saves, the Load menu and Chapter Select is not built**: the hooks are still to be found in the game |
 | One copy runs | `Scripts/main.lua` | Built: a copy that finds an equal or newer `StoryStepsCore.Version` stays passive. Shared variables seen working across mods |
@@ -224,7 +235,8 @@ start-up; the adapter now asks them only once a player pawn exists.
   reset list. Find what applies group 999; if Chapter Select does, our jumps get the reset after the vanilla chapter
   reset. `Chapter.AddKeyItem_Array` and `DeleteKeyItem_Array` are empty on every row.
 
-- **Hide the world loading in (owner's request, 2026-11-24, to do after the crash fix):** fade to black, or better
+- **Hide the world loading in (owner's request, 2026-11-24): built in 0.2.0 (`cover.lua`), not yet seen in the
+  game.** The request was: fade to black, or better
   the game's own loading screen as vanilla Chapter Select and fast travel use, before the jump and teleport; fade back
   in only once the area has streamed in around the start point and the ready-wait has passed; a timeout so a stall
   never leaves a black screen. Look first for the game's transition widget, else `PlayerCameraManager`
@@ -235,13 +247,14 @@ start-up; the adapter now asks them only once a player pawn exists.
 ```
 python -m pip install lupa
 python tools/build_catalogue.py --export <vanilla Resident CSV folder>
-python tools/build_pak_spec.py --export <vanilla Resident CSV folder>
+python tools/build_pak_spec.py --export <vanilla Resident CSV folder>   # --no-location-jump: Chapter only
 powershell -File tools/Build-Pak.ps1            # DataBuilder + UnrealReZen; output in build/pak/Package
+                                                # tables: Chapter, StoryJump, ChapterReset
 python tests/run_tests.py
 ```
 
 `tests/run_tests.py` compiles every Lua file with Lua 5.4, runs `tests/lua/core_test.lua` (catalogue, handshake, rules,
-jump with a fake game and clock, API) and the Python tool tests. The tool tests use synthetic fixtures, plus checks
+jump, cover and location jump with a fake game and clock, API) and the Python tool tests. The tool tests use synthetic fixtures, plus checks
 against the real export when it's present (skipped otherwise): the cleaning of `Chapt_0002_030` must equal the row
 proven in the game, no step may keep a preset or a listed action, world-state actions must be kept, and the shipped
 catalogue must not be stale.

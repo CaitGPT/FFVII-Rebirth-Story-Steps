@@ -5,7 +5,8 @@ local util = require("storysteps.util")
 local catalogue = {}
 catalogue.__index = catalogue
 
-local NUMBERS = {type = true, chapter_no = true, sort = true, x = true, y = true, z = true, start_dist_m = true}
+local NUMBERS = {type = true, chapter_no = true, sort = true, x = true, y = true, z = true, start_dist_m = true,
+    lj_index = true}
 local FLAGS = {same_level = true, in_start_area = true, boss = true, dev = true}
 
 -- Parse the TSV text. Lines starting with # are comments; the first other line is the header.

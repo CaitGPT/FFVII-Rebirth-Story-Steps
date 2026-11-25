@@ -2,7 +2,7 @@
 
     python tools/build_catalogue.py --export <vanilla Resident CSV folder> [--out StoryStepsCore/catalogue.tsv]
 
-Inputs: Chapter.csv and StoryJump.csv from the vanilla export (outside this repo), and from data/: step_labels.tsv
+Inputs: Chapter.csv, StoryJump.csv and ChapterReset.csv from the vanilla export (outside this repo), and from data/: step_labels.tsv
 (Boss Rematch's English labels), targetpoints.tsv (start points read in the game), cleaning_rules.json (known gaps) and
 vetting.tsv. One line per Chapter row of Type 0 (a chapter start) or Type 1 (a step). No game text is copied: labels are
 our own translations, the rest are identifiers and numbers.
@@ -17,8 +17,10 @@ from pathlib import Path
 
 try:
     from tools.export import by_name, read_table
+    from tools import location_jump
 except ImportError:  # run as a script
     from export import by_name, read_table
+    import location_jump
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -27,7 +29,8 @@ START_AREA_M = 300.0  # a step this close to its chapter's start point, on the s
 DEV_NOTES = {"debug", "unconnected", "do-not-run"}
 DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
 COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "location", "start_location", "target_point", "x", "y", "z",
-           "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note", "gather"]
+           "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note", "gather",
+           "lj_row", "lj_index", "lj_flag"]
 
 
 def read_tsv(path: Path) -> list[list[str]]:
@@ -59,6 +62,9 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
     gather_file = data / "gather.tsv"
     gather = ({r[0]: r[1] for r in read_tsv(gather_file) if len(r) > 2 and r[2] == "verified"}
               if gather_file.exists() else {})
+
+    # The game's own location jump (tools/location_jump.py): the Chapter clone, its menu index and a check flag.
+    lj = {p["step"]: p for p in location_jump.plan(export)}
 
     out = []
     for r in chapter:
@@ -93,6 +99,9 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
             "boss": int("boss" in note.split()), "dev": int(dev), "gap": ",".join(gaps),
             "csp": vetting.get((r["Name"], "csp"), ""), "br": vetting.get((r["Name"], "br"), ""),
             "label": label, "note": notes.get(r["Name"], ""), "gather": gather.get(r["Name"], ""),
+            "lj_row": lj[r["Name"]]["row"] if r["Name"] in lj else "",
+            "lj_index": lj[r["Name"]]["menu_index"] if r["Name"] in lj else "",
+            "lj_flag": lj[r["Name"]]["flag"] if r["Name"] in lj else "",
         })
     out.sort(key=lambda x: (x["chapter_no"], int(x["type"]), x["sort"], x["row"]))
     return out

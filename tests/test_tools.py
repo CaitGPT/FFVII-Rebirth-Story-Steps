@@ -37,6 +37,11 @@ def write_fixture(folder: Path) -> None:
         w = csv.writer(f)
         w.writerow(["Index", "Name", "ChapterID", "LocationId"])
         w.writerow(["0", "STORY_JUMP_Ch02", "Chapt_0002", "0001-WORLD"])
+    with open(folder / "ChapterReset.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Index", "Name", "NextID"])
+        # The chain head, and a chain position named like a step (why the location jump uses `_L` clones).
+        w.writerows([["0", "Chapt_0002", "Chapt_0002_2"], ["1", "Chapt_0002_030", "Chapt_0002_031"]])
     data = folder / "data"
     data.mkdir()
     (data / "step_labels.tsv").write_text("# c\nChapt_0002_030\tlabel 030\t\nChapt_0002_900\tlate\tdebug\n", encoding="utf-8")
@@ -73,6 +78,31 @@ class Fixture(unittest.TestCase):
         self.assertNotIn("Chapt_0002_900", rows)  # nothing to change: preset already None, nothing dropped
         self.assertNotIn("Chapt_0002", rows)  # chapter rows are never touched
         self.assertIn(["Chapt_0002_030", "actCmn_CardDeckInit_0", "resets the Queen's Blood deck"], report)
+
+    def test_location_jump_rows(self):
+        spec, _ = build_pak_spec.build(self.dir, build_pak_spec.load_rules())
+        tables = {t["asset"].rsplit("/", 1)[-1]: t["rows"] for t in spec["tables"]}
+        chapter = {r["name"]: r for r in tables["Chapter.uasset"]}
+        self.assertEqual(chapter["Chapt_0002_030_L"]["cloneFrom"], "Chapt_0002_030")
+        self.assertEqual(chapter["Chapt_0002_030_L"]["set"], chapter["Chapt_0002_030"]["set"], "cleaned like its step")
+        self.assertEqual(chapter["Chapt_0002_900_L"]["set"], {})
+        jumps = tables["StoryJump.uasset"]
+        self.assertEqual([j["name"] for j in jumps],
+                         ["SSC_LJ_Chapt_0002_030", "SSC_LJ_Chapt_0002_140", "SSC_LJ_Chapt_0002_900"])
+        self.assertEqual(jumps[0], {"name": "SSC_LJ_Chapt_0002_030", "cloneFrom": "STORY_JUMP_Ch02",
+                                    "set": {"ChapterID": "Chapt_0002_030_L", "LocationId": "0001-WORLD"}})
+        self.assertEqual(tables["ChapterReset.uasset"][0],
+                         {"name": "Chapt_0002_030_L", "cloneFrom": "Chapt_0002", "set": {}})
+        cat = {r["row"]: r for r in build_catalogue.build(self.dir, self.dir / "data")}
+        s = cat["Chapt_0002_030"]
+        self.assertEqual((s["lj_row"], s["lj_index"], s["lj_flag"]), ("Chapt_0002_030_L", 1, "flagA"))
+        self.assertEqual(cat["Chapt_0002_140"]["lj_index"], 2)  # appended after the 1 vanilla row, in sort order
+        self.assertEqual(cat["Chapt_0002"]["lj_index"], "")  # chapter rows go through the vanilla row
+
+    def test_without_location_jump_only_chapter_is_touched(self):
+        spec, _ = build_pak_spec.build(self.dir, build_pak_spec.load_rules(), with_location_jump=False)
+        self.assertEqual([t["asset"] for t in spec["tables"]], [build_pak_spec.ASSET])
+        self.assertFalse(any(r["name"].endswith("_L") for r in spec["tables"][0]["rows"]))
 
     def test_catalogue_fields(self):
         rows = {r["row"]: r for r in build_catalogue.build(self.dir, self.dir / "data")}
@@ -126,6 +156,15 @@ class RealExport(unittest.TestCase):
         spec, report = build_pak_spec.build(EXPORT, build_pak_spec.load_rules())
         removed = {r[1] for r in report}
         self.assertFalse(any("_asc" in a or "_STF_" in a or "SetParty" in a for a in removed))
+
+    def test_location_jump_indices_follow_the_vanilla_rows(self):
+        from tools import location_jump
+        plan = location_jump.plan(EXPORT)
+        vanilla = len(read_table(EXPORT / "StoryJump.csv"))
+        self.assertEqual([p["menu_index"] for p in plan], list(range(vanilla, vanilla + len(plan))))
+        self.assertTrue(all(p["location"] for p in plan))
+        steps = {r["Name"] for r in read_table(EXPORT / "Chapter.csv") if r["Type"] == "1"}
+        self.assertLessEqual({p["step"] for p in plan}, steps)
 
     def test_catalogue_matches_the_shipped_file(self):
         rows = build_catalogue.build(EXPORT)

@@ -7,6 +7,7 @@ local M = {}
 
 local FIELD_API = "/Script/EndGame.Default__EndFieldAPI"
 local MENU_API = "/Script/EndGame.Default__EndMenuBPAPI"
+local MENU_UI_API = "/Script/EndGame.Default__EndMenuAPI" -- ShowLoadingScreen / HideLoadingScreen (static UFunctions)
 local DB_API = "/Script/EndDataBase.Default__EndDataBaseDataBaseAPI"
 local SYSTEM_API = "/Script/EndGame.Default__EndSystemAPI"
 local STATICS = "/Script/Engine.Default__GameplayStatics"
@@ -165,6 +166,79 @@ function M.new(log)
         local db = cdo(DB_API)
         return (db and safe(function() return db:IsStoryFlag(FName(name)) end)) == true
     end
+    -- The cover (storysteps/cover.lua). Not yet called in the game: the cover checks itself after showing.
+    -- The game's loading screen: UEndMenuAPI.ShowLoadingScreen(WorldContextObject, LocationId, ShowLocationTip).
+    function g.loading_screen(show, location)
+        local m = cdo(MENU_UI_API)
+        if not m then return false, "menu_api_missing" end
+        local ok, err
+        if show then
+            local p, pc = pawn_actor()
+            local world = pc or p
+            if not valid(world) then return false, "no_world_context" end
+            ok, err = pcall(function() m:ShowLoadingScreen(world, FName(location or "None"), false) end)
+        else
+            ok, err = pcall(function() m:HideLoadingScreen() end)
+        end
+        return ok, ok and nil or tostring(err)
+    end
+    function g.loading_screen_visible()
+        for _, w in ipairs(safe(FindAllOf, "EndLoadingScreen") or {}) do
+            if valid(w) and safe(function() return w:IsInViewport() end) == true
+                and safe(function() return w:IsVisible() end) == true then
+                return true
+            end
+        end
+        return false
+    end
+    -- A black camera fade, held until faded back (PlayerCameraManager.StartCameraFade; audio left alone).
+    function g.camera_fade(on, seconds)
+        local pc = safe(FindFirstOf, "PlayerController")
+        local cm = valid(pc) and safe(function() return pc.PlayerCameraManager end) or nil
+        if not valid(cm) then return false, "no_camera_manager" end
+        local black = {R = 0, G = 0, B = 0, A = 1}
+        local ok, err = pcall(function()
+            if on then cm:StartCameraFade(0.0, 1.0, seconds, black, false, true)
+            else cm:StartCameraFade(1.0, 0.0, seconds, black, false, false) end
+        end)
+        return ok, ok and nil or tostring(err)
+    end
+
+    -- The vanilla Chapter Select menu (the location jump, storysteps/locjump.lua). Its list widget is "ChapterList"
+    -- (a UEndVirtualScrollBox; name read in the exe), and its ItemCount is the number of StoryJump rows when the menu
+    -- opens.
+    local function cs_menu()
+        for _, m in ipairs(safe(FindAllOf, "EndChapterSelectMenu") or {}) do
+            if valid(m) and safe(function() return m:IsInViewport() end) == true then return m end
+        end
+        return nil
+    end
+    local function cs_list(m)
+        local l = safe(function() return m:GetWidgetFromName(FName("ChapterList")) end)
+        if valid(l) then return l end
+        return nil
+    end
+    function g.cs_menu_open() return cs_menu() ~= nil end
+    function g.cs_menu_rows()
+        local m = cs_menu()
+        local l = m and cs_list(m)
+        return l and safe(function() return l.ItemCount end) or nil
+    end
+    -- Show only the first n cells (the pak's rows stay pressable by index).
+    function g.cs_menu_show_rows(n)
+        local m = cs_menu()
+        local l = m and cs_list(m)
+        if not l then return false, "no_chapter_list" end
+        local ok, err = pcall(function() l:SetItemCount(n) end)
+        return ok, ok and nil or tostring(err)
+    end
+    function g.cs_press(index)
+        local m = cs_menu()
+        if not m then return false, "chapter_select_closed" end
+        local ok, err = pcall(function() m:OnChapterListPressedItem(index) end)
+        return ok, ok and nil or tostring(err)
+    end
+
     function g.after(ms, fn)
         ExecuteWithDelay(ms, function() ExecuteInGameThread(fn) end)
     end

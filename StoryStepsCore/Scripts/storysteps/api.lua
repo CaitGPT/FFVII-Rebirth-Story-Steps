@@ -4,7 +4,8 @@
 --   package.path = core_dir .. "Scripts\\?.lua;" .. package.path
 --   local core = require("storysteps.api").open{log = my_log, min_version = "0.1.0"}
 --   if not core then ... end            -- missing or too old: say so, offer nothing
---   core:jump(row, opts, function(result) ... end)
+--   core:jump(row, opts, function(result) ... end)              -- ChangeChapter and a teleport, behind a cover
+--   core:jump_via_location(row, opts, function(result) ... end) -- the game's own location jump (Chapter Select open)
 --
 -- The running StoryStepsCore mod (Scripts/main.lua) does the shared start-up duties; this library does the rest.
 local util = require("storysteps.util")
@@ -12,10 +13,11 @@ local catalogue = require("storysteps.catalogue")
 local handshake = require("storysteps.handshake")
 local rules = require("storysteps.rules")
 local jump = require("storysteps.jump")
+local locjump = require("storysteps.locjump")
 
 local api = {}
 api.__index = api
-api.VERSION = "0.1.6"
+api.VERSION = "0.2.0"
 api.PAK = "StoryStepsCore_P"
 
 -- The core's folder: two levels above this file (StoryStepsCore\Scripts\storysteps\api.lua).
@@ -72,7 +74,8 @@ function api:difficulties()
 end
 
 function api:context()
-    return {catalogue = self.catalogue, game = self.game, marker = self:marker(), pak_installed = self:pak_installed()}
+    return {catalogue = self.catalogue, game = self.game, marker = self:marker(), pak_installed = self:pak_installed(),
+        rows_total = self.rows_total}
 end
 
 function api:check(row, opts)
@@ -81,6 +84,36 @@ end
 
 function api:jump(row, opts, on_done)
     return jump.run(self:context(), row, opts, on_done)
+end
+
+-- The game's own location jump (storysteps/locjump.lua, docs/LOCATION-JUMP.md). Needs the vanilla Chapter Select
+-- menu open; the player answers its prompts.
+function api:check_location(row, opts)
+    return locjump.check(self:context(), row, opts)
+end
+
+function api:jump_via_location(row, opts, on_done)
+    self.location_run = locjump.run(self:context(), row, opts, on_done)
+    return self.location_run
+end
+
+-- End a location jump still waiting on the vanilla prompts (the player backed out to the menu). Reported to its
+-- on_done as location_jump_cancelled; does nothing once the jump has begun.
+function api:cancel_location_jump()
+    if self.location_run then self.location_run.cancel() end
+end
+
+-- The menu shows one cell per StoryJump row, the pak's ones included. Call when Chapter Select opens: it records how
+-- many rows the menu has (the check uses it) and shows only the vanilla chapters. Returns total, shown or nil, err.
+function api:hide_location_rows()
+    local g = self.game
+    if not (g.cs_menu_open and g.cs_menu_open()) then return nil, "chapter_select_closed" end
+    local total = g.cs_menu_rows()
+    if not total then return nil, "no_chapter_list" end
+    if total > locjump.VANILLA_ROWS then self.rows_total = total end
+    local ok, err = g.cs_menu_show_rows(locjump.VANILLA_ROWS)
+    if not ok then return nil, err end
+    return self.rows_total or total, locjump.VANILLA_ROWS
 end
 
 return api

@@ -3,7 +3,7 @@
     python -m pip install lupa
     python tests/run_tests.py
 
-1. Compiles every Lua file in StoryStepsCore with Lua 5.4 (the version UE4SS uses).
+1. Compiles every Lua file in StoryStepsCore and tests/game (the game-turn probes) with Lua 5.4 (UE4SS's version).
 2. Runs tests/lua/core_test.lua against the shipped catalogue, with a fake game.
 3. Runs the Python tool tests (tests/test_tools.py).
 """
@@ -22,7 +22,7 @@ def lua_tests() -> int:
     lua = lua54.LuaRuntime(unpack_returned_tuples=True)
     check = lua.eval("function(src, name) local f, e = load(src, name); return f ~= nil, e end")
     failures = 0
-    for script in sorted(SCRIPTS.rglob("*.lua")):
+    for script in sorted(SCRIPTS.rglob("*.lua")) + sorted((TESTS / "game").glob("*.lua")):
         ok, error = check(script.read_text(encoding="utf-8"), "@" + script.name)
         if not ok:
             print(f"syntax error: {error}")

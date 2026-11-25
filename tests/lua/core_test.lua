@@ -358,6 +358,203 @@ test("jump: party members catching up within party_wait_ms are fine", function()
     end)
 end)
 
+-- The cover (storysteps/cover.lua): the world loading in is hidden ----------------------------------------------------
+local function seen_at_teleport(g)
+    local seen = {}
+    local prev = g.state.on_teleport
+    g.state.on_teleport = function(s) seen.ls, seen.black = s.ls_visible, s.black; if prev then prev(s) end end
+    return seen
+end
+test("cover: the game's loading screen is up from before the jump until placed, then down", function()
+    local g = fake.new({target_sort = 2030})
+    local seen = seen_at_teleport(g)
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.cover, "loading_screen"); eq(r.cover_hidden_by, "placed")
+    eq(seen.ls, true, "loading screen up at the teleport"); eq(g.state.ls_visible, false, "down at the end")
+    assert(g.cover_log[1]:find("loading_screen true 0001-WORLD", 1, true), g.cover_log[1])
+end)
+test("cover: a loading screen that pauses the game falls back to a camera fade", function()
+    local g = fake.new({target_sort = 2030, ls_pauses = true})
+    local seen = seen_at_teleport(g)
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.cover, "camera")
+    eq(r.cover_fallback, "loading_screen_pauses_game"); eq(g.state.paused, false, "unpaused again")
+    eq(seen.black, true, "black at the teleport"); eq(g.state.black, false, "faded back")
+end)
+test("cover: a loading screen that never shows falls back to a camera fade; 'none' shows nothing", function()
+    local g = fake.new({target_sort = 2030, ls_broken = true})
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.cover, "camera"); eq(r.cover_fallback, "loading_screen_not_shown"); eq(g.state.black, false)
+    g = fake.new({target_sort = 2030})
+    r = run(g, ctx(g), "Chapt_0002_030", {cover = "none"})
+    eq(r.ok, true); eq(r.cover, nil); eq(#g.cover_log, 0)
+    g = fake.new({target_sort = 2030, no_cover_api = true})
+    r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "no cover api: still jumps"); eq(r.cover, nil)
+end)
+test("cover: a failed jump takes it down", function()
+    local g = fake.new({target_sort = 2030, teleport_ok = false})
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.reason, "teleport_failed"); eq(r.cover_hidden_by, "finished"); eq(g.state.ls_visible, false)
+end)
+test("cover: a stall never leaves it up (cover_max_ms)", function()
+    local g = fake.new({target_sort = 2030})
+    g.state.on_jump = function(s) s.control = false end -- the ready-wait hangs until ready_timeout_ms
+    local hidden_at
+    local orig = g.loading_screen
+    g.loading_screen = function(show, loc) if not show then hidden_at = g.t end; return orig(show, loc) end
+    local r = run(g, ctx(g), "Chapt_0002_030", {cover_max_ms = 20000})
+    eq(r.reason, "not_ready"); eq(r.cover_hidden_by, "timeout")
+    assert(hidden_at and hidden_at <= 20000 + 1000, "hidden by the timeout: " .. tostring(hidden_at))
+    local found = false
+    for _, v in ipairs(r.open) do found = found or v == "cover_timeout" end
+    eq(found, true, "open lists cover_timeout")
+end)
+test("cover: it comes down only once the area has streamed in (IsStable held)", function()
+    local g = fake.new({target_sort = 2030})
+    local stable_at, hidden_at
+    g.state.on_teleport = function(s)
+        s.stable = false
+        g.after(3000, function() s.stable = true; stable_at = g.t end)
+    end
+    local orig = g.loading_screen
+    g.loading_screen = function(show, loc) if not show then hidden_at = g.t end; return orig(show, loc) end
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")")
+    assert(hidden_at >= stable_at + 1500, string.format("hidden %s, stable %s", hidden_at, stable_at))
+end)
+
+-- The location jump (storysteps/locjump.lua) ------------------------------------------------------------------------
+local locjump = require("storysteps.locjump")
+local function lj_game(row, over)
+    local step = cat:get(row)
+    local state = {cs_open = true, cs_rows = 388, target_sort = step.sort,
+        lj_sorts = {[step.lj_index] = step.sort}, lj_point = {x = step.x or 0, y = step.y or 0, z = step.z or 0}}
+    for k, v in pairs(over or {}) do state[k] = v end
+    return fake.new(state), step
+end
+local function lj_run(g, c, row, opts)
+    local out
+    locjump.run(c, row, opts or {}, function(r) out = r end)
+    g.run(900000)
+    return out
+end
+test("location jump: presses the step's row, waits for the new world, applies the step, no teleport", function()
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    eq(g.calls[1], "press 37"); eq(g.calls[2], "change_chapter Chapt_0002_120"); eq(#g.calls, 2, "no teleport")
+    eq(r.placed_by, "location_jump"); eq(r.jump_seen_by, "pawn"); eq(r.step_state, "applied")
+    eq(r.step_flag, true); eq(r.start_m, 0); eq(r.cover, "loading_screen"); eq(#r.open, 0)
+    eq(g.state.ls_visible, false, "nothing left on screen")
+end)
+test("location jump: any level, no gather route or loaded start point needed (Gold Saucer)", function()
+    local g = lj_game("Chapt_0008_540", {progress = 2000})
+    local r = lj_run(g, ctx(g), "Chapt_0008_540")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")"); eq(g.calls[1], "press 151")
+end)
+test("location jump: refusals change nothing", function()
+    local cases = {
+        {{}, {marker = handshake.parse("format=1\nstate=pending\n")}, "Chapt_0002_120", "return_pending"},
+        {{}, {pak_installed = false}, "Chapt_0002_120", "pak_missing"},
+        {{}, {}, "Chapt_0002", "not_a_step"},
+        {{}, {}, "Chapt_0002_140", "known_gap"},
+        {{cs_open = false}, {}, "Chapt_0002_120", "chapter_select_closed"},
+        {{cs_rows = 14}, {}, "Chapt_0002_120", "pak_without_location_rows"},
+    }
+    for _, c in ipairs(cases) do
+        local g = lj_game("Chapt_0002_120", c[1])
+        local r = lj_run(g, ctx(g, c[2]), c[3])
+        eq(r.ok, false, c[4]); eq(r.reason, c[4], c[3]); eq(#g.calls, 0, c[4] .. " calls")
+    end
+    local rec = cat:get("Chapt_0002_120")
+    local old = rec.lj_index
+    rec.lj_index = nil
+    local g = lj_game("Chapt_0002_030")
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    rec.lj_index = old
+    eq(r.reason, "no_location_jump_row")
+end)
+test("location jump: rows hidden by the mod still count (rows_total from api:hide_location_rows)", function()
+    local g = lj_game("Chapt_0002_120", {cs_rows = 14})
+    local r = lj_run(g, ctx(g, {rows_total = 388}), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")")
+end)
+test("location jump: the player backing out of the prompts is location_jump_cancelled", function()
+    local g = lj_game("Chapt_0002_120")
+    g.state.on_press = function(s) g.after(1500, function() s.cs_open = false end) end
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.reason, "location_jump_cancelled"); eq(#g.calls, 1, "only the press")
+    g = lj_game("Chapt_0002_120")
+    g.state.on_press = function() end -- the menu stays open and nothing happens
+    r = lj_run(g, ctx(g), "Chapt_0002_120", {start_timeout_ms = 20000})
+    eq(r.reason, "location_jump_not_seen")
+    -- the caller ends the wait (the player backed out to the menu); after the jump has begun, cancel does nothing
+    g = lj_game("Chapt_0002_120")
+    g.state.on_press = function() end
+    local run_ = locjump.run(ctx(g), "Chapt_0002_120", {}, function(x) r = x end)
+    g.after(3000, function() run_.cancel() end)
+    g.run(900000)
+    eq(r.reason, "location_jump_cancelled"); eq(r.detail, "by the caller")
+    g = lj_game("Chapt_0002_120")
+    run_ = locjump.run(ctx(g), "Chapt_0002_120", {}, function(x) r = x end)
+    g.after(9000, function() run_.cancel() end) -- the default press has begun the jump by then
+    g.run(900000)
+    eq(r.ok, true, "a late cancel is ignored (" .. tostring(r.reason) .. ")")
+end)
+test("location jump: landing on another row's step is wrong_row_jumped, and nothing is applied", function()
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.lj_sorts = {[step.lj_index] = 2130}
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.reason, "wrong_row_jumped"); eq(#g.calls, 1, "no change_chapter")
+end)
+test("location jump: an unset check flag and changed key items are reported, not failures", function()
+    local g = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s) s.snapshot.items.key_ChocoboWhistle = 1 end
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")"); eq(r.step_flag, false)
+    local open = table.concat(r.open, ",")
+    assert(open:find("step_flag_not_set", 1, true) and open:find("key_items_changed", 1, true), open)
+    eq(r.key_item_changes[1], "items.key_ChocoboWhistle 0 -> 1")
+end)
+test("location jump: levels changed by it still fail (setup_changed), party left behind too", function()
+    local g = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s) s.snapshot.members.Cloud.Level = 15 end
+    eq(lj_run(g, ctx(g), "Chapt_0002_120").reason, "setup_changed")
+    g = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s) s.party = {{name = "Tifa", x = 0, y = 0, z = 0}} end
+    eq(lj_run(g, ctx(g), "Chapt_0002_120").reason, "party_left_behind")
+end)
+test("location jump: apply_step=false places only (for the probe that compares)", function()
+    local g = lj_game("Chapt_0002_120")
+    local r = lj_run(g, ctx(g), "Chapt_0002_120", {apply_step = false})
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.step_state, "skipped"); eq(#g.calls, 1)
+end)
+test("location jump: a refused press and a dead callback chain are reported", function()
+    local g = lj_game("Chapt_0002_120", {press_error = "boom"})
+    eq(lj_run(g, ctx(g), "Chapt_0002_120").reason, "press_failed")
+    g = lj_game("Chapt_0002_120")
+    g.state.on_press = function(s) s.drop_callbacks = true end
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.reason, "jump_stalled"); eq(r.detail, "stage=prompts")
+end)
+test("api: hide_location_rows shows the 14 chapters and remembers the total for the check", function()
+    local files = {["X\\catalogue.tsv"] = CATALOGUE_TEXT}
+    local g = lj_game("Chapt_0002_120")
+    g.state.catalogue = {by_tp = TP}
+    local core = api.open{dir = "X\\", game = g, read_file = function(p) return files[p] end,
+        file_exists = function(p) return p == api.pak_paths("X\\")[1] end}
+    local total, shown = core:hide_location_rows()
+    eq(total, 388); eq(shown, 14); eq(g.state.cs_rows, 14)
+    local step, why = core:check_location("Chapt_0002_120")
+    eq(why, nil, "check passes with the rows hidden"); eq(step.lj_index, 37)
+    local r
+    core:jump_via_location("Chapt_0002_120", nil, function(x) r = x end)
+    g.run(900000)
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")")
+end)
+
 -- api -------------------------------------------------------------------------------------------------------------
 test("api: opens with an injected game and finds pak and marker", function()
     local files = {["X\\catalogue.tsv"] = CATALOGUE_TEXT}
