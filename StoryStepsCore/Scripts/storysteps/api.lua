@@ -118,7 +118,8 @@ end
 
 -- Show n cells of the menu's list and redraw them (Chapter Select Plus's steps page, which remaps the cells to a
 -- chapter's step rows; n = 14 returns to the chapters). Records the full row count first, as hide_location_rows does.
-function api:show_cells(n)
+-- select: the cell to highlight afterwards (the panel follows), or nil.
+function api:show_cells(n, select)
     local g = self.game
     if not (g.cs_menu_open and g.cs_menu_open()) then return nil, "chapter_select_closed" end
     local total = g.cs_menu_rows()
@@ -126,6 +127,7 @@ function api:show_cells(n)
     if not g.cs_menu_redraw then return nil, "no_redraw" end
     local ok, err = g.cs_menu_redraw(n)
     if not ok then return nil, err end
+    if select and g.cs_menu_select then g.cs_menu_select(select) end
     return n
 end
 

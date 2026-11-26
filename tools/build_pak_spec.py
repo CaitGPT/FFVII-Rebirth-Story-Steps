@@ -28,8 +28,9 @@ ASSET = "DataObject/Resident/Chapter.uasset"
 # can't grant key items, but the core's ChangeChapter(step, Debug=true) applies the row's debug party preset. So the
 # whistle steps get a preset of their own that only gives the whistle: a DebugPartyList row naming one new
 # InitialParameter group, whose one row is a copy of the "give everything" group's whistle row. No mod of ours
-# replaces DebugPartyList or InitialParameter (owner, 2026-11-25). To check in the game: the whistle comes back and
-# nothing else changes.
+# replaces DebugPartyList or InitialParameter (owner, 2026-11-25).
+# DEAD END (2026-11-26, Evidence-20261126b W140): applying the preset reset the whole profile: gil 6,746 -> 0 and every
+# member's stats to base values (the setup object resets before it gives). Off by default; kept for the record.
 WHISTLE_PRESET = "SSC_Whistle"
 WHISTLE_GROUP = 9100
 WHISTLE_FLAG = "stfComn_Release_ChocoboMount"
@@ -59,7 +60,7 @@ def clean_row(row: dict, rules: dict) -> tuple[dict, list[tuple[str, str]]]:
 
 
 def build(export: Path, rules: dict, with_location_jump: bool = True,
-          with_whistle: bool = True) -> tuple[dict, list[list[str]]]:
+          with_whistle: bool = False) -> tuple[dict, list[list[str]]]:
     rows, report = [], []
     for row in read_table(export / "Chapter.csv"):
         if row["Type"] != "1":
@@ -93,10 +94,10 @@ def main() -> None:
     p.add_argument("--export", type=Path, required=True)
     p.add_argument("--out", type=Path, default=ROOT / "build" / "pak")
     p.add_argument("--no-location-jump", action="store_true", help="only the cleaned Chapter rows (core 0.1.6 pak)")
-    p.add_argument("--no-whistle", action="store_true", help="without the whistle preset")
+    p.add_argument("--whistle", action="store_true", help="with the whistle preset (dead end: it resets the profile)")
     a = p.parse_args()
     spec, report = build(a.export, load_rules(), with_location_jump=not a.no_location_jump,
-                         with_whistle=not a.no_whistle)
+                         with_whistle=a.whistle)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "spec.json").write_text(json.dumps(spec, indent=1), encoding="utf-8")
     (a.out / "cleaning-report.tsv").write_text(

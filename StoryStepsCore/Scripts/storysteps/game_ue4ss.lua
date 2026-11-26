@@ -293,6 +293,14 @@ function M.new(log)
         local ok, err = pcall(function() l:SetItemCount(n); l:RefreshItems() end)
         return ok, ok and nil or tostring(err)
     end
+    -- Move the highlight to cell i, with the callback, so the panel follows (seen working 2026-11-26).
+    function g.cs_menu_select(i)
+        local m = cs_menu()
+        local l = m and cs_list(m)
+        if not l then return false, "no_chapter_list" end
+        local ok, err = pcall(function() l:SetSelectedIndex(0, i, false, true, nil) end)
+        return ok, ok and nil or tostring(err)
+    end
     function g.cs_press(index)
         local m = cs_menu()
         if not m then return false, "chapter_select_closed" end

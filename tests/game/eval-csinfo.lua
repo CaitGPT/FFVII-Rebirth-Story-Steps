@@ -54,6 +54,14 @@ elseif w[1] == "keep" then
     if list then list:SetItemCount(#keep); list:RefreshItems() end
     return "CSI kept " .. #keep .. " first=" .. tostring(keep[1])
 end
+if w[1] == "select" then
+    -- select <i>: move the list's highlight to cell i, with the callback (the panel follows)
+    local i = tonumber(w[2]) or 0
+    log("CSI select " .. i)
+    list:SetSelectedIndex(0, i, false, true, nil)
+    log("CSI selected")
+    return "CSI select " .. i .. " now=" .. tostring(list:GetSelectedIndex(0))
+end
 if w[1] == "remap" or w[1] == "unmap" then
     -- remap <offset> <count>: while mapped, cell i of the list is drawn, highlighted and pressed as row offset+i
     -- (pre-hooks set the CellIndex parameter); SetItemCount(count), RefreshItems(). unmap: undo, 14 cells.
