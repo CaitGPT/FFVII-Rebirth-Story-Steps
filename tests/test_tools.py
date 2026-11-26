@@ -165,11 +165,13 @@ class RealExport(unittest.TestCase):
         self.assertTrue(all(p["location"] for p in plan))
         from tools import extra_steps
         steps = {r["Name"] for r in read_table(EXPORT / "Chapter.csv") if r["Type"] == "1"}
-        extras = {e["row"] for e in extra_steps.load()}
-        self.assertLessEqual({p["step"] for p in plan} - extras, steps)
-        # Our own steps come last, so the vanilla steps' indexes don't move.
-        self.assertEqual([p["step"] for p in plan if p["step"] in extras], [p["step"] for p in plan[-len(extras):]]
-                         if extras else [])
+        extras = {e["row"]: e["slot_of"] for e in extra_steps.load()}
+        self.assertLessEqual({p["step"] for p in plan} - set(extras), steps)
+        # Our own steps take a developer row's slot: that row is left out, and the menu stays within the rows the game
+        # handles (a 389th crashed it).
+        planned = {p["step"] for p in plan}
+        self.assertTrue(set(extras) <= planned and not set(extras.values()) & planned)
+        self.assertLessEqual(vanilla + len(plan), location_jump.MAX_JUMP_ROWS)
 
     def test_catalogue_matches_the_shipped_file(self):
         rows = build_catalogue.build(EXPORT)

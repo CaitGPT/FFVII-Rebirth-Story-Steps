@@ -36,6 +36,7 @@ JUMP_PREFIX = "SSC_LJ_"
 CHAPTER_ASSET = "DataObject/Resident/Chapter.uasset"
 JUMP_ASSET = "DataObject/Resident/StoryJump.uasset"
 RESET_ASSET = "DataObject/Resident/ChapterReset.uasset"
+MAX_JUMP_ROWS = 388  # 14 vanilla + 374: the most seen working; a 389th row crashed (see plan)
 
 
 def plan(export: Path) -> list[dict]:
@@ -54,10 +55,14 @@ def plan(export: Path) -> list[dict]:
         if re.search(r"Ch(\d+)$", j["Name"]):
             by_chapter[j["ChapterID"]] = j
     out = []
-    # Our own steps (data/extra_steps.tsv) come after the vanilla ones, so the vanilla steps' menu indexes stay put.
-    extras = extra_steps.rows(chapter)
+    # Our own steps (data/extra_steps.tsv) take the slot of a developer row (`slot_of`): that row gets no location-jump
+    # rows and the step takes its menu index, so no other step's index moves and the table sizes stay the same. A
+    # 389th StoryJump row crashed the game on its location jump (2026-11-26, three times, ff7rebirth_+257b31f, even
+    # as a plain copy of a working step), so the menu holds at most MAX_JUMP_ROWS rows.
+    extras = {r["_extra"]["slot_of"]: r for r in extra_steps.rows(chapter)}
     vanilla = sorted((r for r in chapter if r["Type"] == "1"), key=lambda r: (int(r["SortValue"] or 0), r["Name"]))
-    for r in vanilla + extras:
+    for r in vanilla:
+        r = extras.pop(r["Name"], r)
         parent = r["RefMainChapterID"]
         j = by_chapter.get(parent)
         point = r["debugTargetPointName"]
@@ -87,6 +92,10 @@ def plan(export: Path) -> list[dict]:
             }
             rec["gives"] = give
         out.append(rec)
+    if extras:
+        raise ValueError(f"extra steps whose slot_of row has no location-jump slot: {sorted(extras)}")
+    if len(jumps) + len(out) > MAX_JUMP_ROWS:
+        raise ValueError(f"{len(jumps) + len(out)} StoryJump rows; the game crashes past {MAX_JUMP_ROWS}")
     # The cell and the right-hand panel show the step's own name, summary and picture (tools/story_names.py),
     # where the Story tables name it; otherwise the chapter's, as the cloned row has.
     names = {}

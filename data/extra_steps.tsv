@@ -4,6 +4,8 @@
 # official step current. Only the location jump (Chapter Select's path) can start them: they have no Chapter row of
 # their own name. The name must not be a vanilla Chapter row; it may be a ChapterReset chain link (the pak names its
 # rows <row>_L).
-# Columns: row, clone_from, sort, target_point, add_flags (space separated), story_row, label, why.
-row	clone_from	sort	target_point	add_flags	story_row	label	why
-Chapt_0002_105	Chapt_0002_100	2100	Area_1000_PlaceIcon_03_WarpPoint	stfStory1000_EASTC_Ch02_Step010_990 stfStory1000_EASTC_Ch02_Step020	1000_EASTC_Ch02_Step020	Ch2 world: Abandoned Dock (fast travel arrival)	Official step "Abandoned Dock" between On Our Way (Chapt_0002_100) and Bill's Chocobo Ranch (Chapt_0002_110, whose own flags complete it). Start: the dock's fast travel arrival point (Hub Area_1000_PlaceIcon_03, text hub_place_1000_03). Progress stays 2100, as at On Our Way.
+# slot_of: a developer row whose location-jump slot (menu index) the step takes; that row is left out. The game crashed
+# on a 389th StoryJump row (2026-11-26), so our steps can't add rows.
+# Columns: row, clone_from, slot_of, sort, target_point, add_flags (space separated), story_row, label, why.
+row	clone_from	slot_of	sort	target_point	add_flags	story_row	label	why
+Chapt_0002_105	Chapt_0002_100	Chapt_0002_140_Debug2	2100	Area_1000_PlaceIcon_03_WarpPoint	stfStory1000_EASTC_Ch02_Step010_990 stfStory1000_EASTC_Ch02_Step020	1000_EASTC_Ch02_Step020	Ch2 world: Abandoned Dock	Official step "Abandoned Dock" between On Our Way (Chapt_0002_100) and Bill's Chocobo Ranch (Chapt_0002_110, whose own flags complete it). Start: the dock's fast travel arrival point (Hub Area_1000_PlaceIcon_03, text hub_place_1000_03); the game's target-point registry resolves it in the Chapter 2 world (probe 2026-11-26, Evidence-20261126e). Fallback if it doesn't land: the story's own lie-low point obl1000_Point_Story_WaitingArea, 35 m away. Slot: Chapt_0002_140_Debug2, a developer variant of Through the Swamplands. Progress stays 2100, as at On Our Way.

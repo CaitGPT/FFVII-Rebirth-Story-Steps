@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
-COLUMNS = ("row", "clone_from", "sort", "target_point", "add_flags", "story_row", "label", "why")
+COLUMNS = ("row", "clone_from", "slot_of", "sort", "target_point", "add_flags", "story_row", "label", "why")
 
 
 def load(data: Path = DATA) -> list[dict]:
@@ -38,8 +38,10 @@ def rows(chapter: list[dict], data: Path = DATA) -> list[dict]:
         if e["row"] in by:
             raise ValueError(f"extra step {e['row']} is already a vanilla Chapter row")
         src = by.get(e["clone_from"])
-        if src is None:
-            continue  # an export without the source row (the test fixtures): no extra step
+        if src is None or e["slot_of"] not in by:
+            continue  # an export without the source or slot row (the test fixtures): no extra step
+        if "debug" not in e["slot_of"].lower():
+            raise ValueError(f"extra step {e['row']}: slot_of {e['slot_of']} must be a developer row")
         flags = list(src["DebugStoryFlag_Array"])
         flags += [f for f in e["add_flags"].split() if f not in flags]
         r = dict(src)
