@@ -24,6 +24,18 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 ASSET = "DataObject/Resident/Chapter.uasset"
 
+# The chocobo whistle (known gap "whistle"): Chapter 2's reset removes it and a step jump doesn't give it back. Lua
+# can't grant key items, but the core's ChangeChapter(step, Debug=true) applies the row's debug party preset. So the
+# whistle steps get a preset of their own that only gives the whistle: a DebugPartyList row naming one new
+# InitialParameter group, whose one row is a copy of the "give everything" group's whistle row. No mod of ours
+# replaces DebugPartyList or InitialParameter (owner, 2026-11-25). To check in the game: the whistle comes back and
+# nothing else changes.
+WHISTLE_PRESET = "SSC_Whistle"
+WHISTLE_GROUP = 9100
+WHISTLE_FLAG = "stfComn_Release_ChocoboMount"
+PRESET_ASSET = "DataObject/Resident/DebugPartyList.uasset"
+INIT_ASSET = "DataObject/Resident/InitialParameter.uasset"
+
 
 def load_rules(path: Path | None = None) -> dict:
     rules = json.loads((path or ROOT / "data" / "cleaning_rules.json").read_text(encoding="utf-8"))
@@ -46,19 +58,28 @@ def clean_row(row: dict, rules: dict) -> tuple[dict, list[tuple[str, str]]]:
     return change, dropped
 
 
-def build(export: Path, rules: dict, with_location_jump: bool = True) -> tuple[dict, list[list[str]]]:
+def build(export: Path, rules: dict, with_location_jump: bool = True,
+          with_whistle: bool = True) -> tuple[dict, list[list[str]]]:
     rows, report = [], []
     for row in read_table(export / "Chapter.csv"):
         if row["Type"] != "1":
             continue
         change, dropped = clean_row(row, rules)
+        if with_whistle and row["RefMainChapterID"] == "Chapt_0002" and WHISTLE_FLAG in row["DebugStoryFlag_Array"]:
+            change["DebugPartyListID"] = WHISTLE_PRESET
+            report.append([row["Name"], "DebugPartyListID=" + WHISTLE_PRESET, "whistle preset (the whistle gap)"])
         if change:
             rows.append({"name": row["Name"], "set": change})
         for action, why in dropped:
             report.append([row["Name"], action, why])
-        if "DebugPartyListID" in change:
+        if change.get("DebugPartyListID") == "None":
             report.append([row["Name"], "DebugPartyListID=" + row["DebugPartyListID"], "debug party preset cleared"])
     tables = [{"asset": ASSET, "rows": rows}]
+    if with_whistle:
+        tables += [{"asset": PRESET_ASSET, "rows": [{"name": WHISTLE_PRESET, "cloneFrom": "DEBUG_GROUP_Shiva",
+                                                     "set": {"InitParamGroupID_Array": [WHISTLE_GROUP]}}]},
+                   {"asset": INIT_ASSET, "rows": [{"name": f"InitParam_{WHISTLE_GROUP}_0",
+                                                   "cloneFrom": "InitParam_999_1057", "set": {}}]}]
     if with_location_jump:
         clones, jumps, resets = location_jump.spec_tables(export, {r["name"]: r["set"] for r in rows})
         rows.extend(clones)
@@ -72,8 +93,10 @@ def main() -> None:
     p.add_argument("--export", type=Path, required=True)
     p.add_argument("--out", type=Path, default=ROOT / "build" / "pak")
     p.add_argument("--no-location-jump", action="store_true", help="only the cleaned Chapter rows (core 0.1.6 pak)")
+    p.add_argument("--no-whistle", action="store_true", help="without the whistle preset")
     a = p.parse_args()
-    spec, report = build(a.export, load_rules(), with_location_jump=not a.no_location_jump)
+    spec, report = build(a.export, load_rules(), with_location_jump=not a.no_location_jump,
+                         with_whistle=not a.no_whistle)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "spec.json").write_text(json.dumps(spec, indent=1), encoding="utf-8")
     (a.out / "cleaning-report.tsv").write_text(
