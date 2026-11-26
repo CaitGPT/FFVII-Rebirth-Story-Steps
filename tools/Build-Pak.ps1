@@ -26,6 +26,9 @@ switch ($Mode) {
   'Build' {
     $spec = Join-Path $Work 'spec.json'
     if (-not (Test-Path $spec)) { throw "Run tools\build_pak_spec.py first ($spec missing)" }
+    # UnrealReZen reads the game's Paks folder (--game-dir), our installed pak included: a build made then came out
+    # twice the size (2026-11-26). Build with ours uninstalled.
+    if (Triplet $ModsDir | Where-Object { Test-Path $_ }) { throw "Our pak is installed: run -Mode Uninstall first, then Build, then Install." }
     foreach ($d in $Base, $Staging, $Package) { if (Test-Path $d) { Remove-Item $d -Recurse -Force }; New-Item -ItemType Directory $d -Force | Out-Null }
     # Every table the spec names (Chapter always; StoryJump and ChapterReset with the location-jump rows).
     $Rels = (Get-Content $spec -Raw | ConvertFrom-Json).tables | ForEach-Object { 'End\Content\' + ($_.asset -replace '/', '\') }
