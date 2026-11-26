@@ -66,8 +66,11 @@ def load(root: Path) -> tuple[dict, dict, dict, dict, dict, dict]:
     return story, act, acg, asc, asc_br, enter
 
 
-def current_story_rows(root: Path) -> dict[str, list[str]]:
-    """Chapter row -> its current Story steps and sub-steps (Story row names), by StoryIndex."""
+def current_story_rows(root: Path, objects: bool = True) -> dict[str, list[str]]:
+    """Chapter row -> its current Story steps and sub-steps (Story row names), by StoryIndex.
+
+    objects=False reads only the row's own debug actions and flags (the state a jump arrives in); objects=True adds
+    the flags its scene objects raise when they enter a state, which can happen later in the step."""
     story, act, acg, asc, asc_br, enter = load(root)
     flag2story: dict[str, list[str]] = {}
     for n, r in story.items():
@@ -90,7 +93,7 @@ def current_story_rows(root: Path) -> dict[str, list[str]]:
         flags = set(_between(h, row, "DebugStoryFlag_Array", "RaiseStoryFlag_Array"))
         for a in _between(h, row, "DebugActionIdList_Array", "DebugStoryFlag_Array"):
             flags |= set(expand(a, set()))
-        for tok in _between(h, row, "ObjectIDList_Array", "AttributeNameList_Array"):
+        for tok in (_between(h, row, "ObjectIDList_Array", "AttributeNameList_Array") if objects else []):
             for br in asc_br.get(tok, []):
                 for sc in asc.get(br, []):
                     for a in enter.get(sc, []):
@@ -117,11 +120,16 @@ def plan(root: Path, rows_in_order: list[str]) -> dict[str, dict]:
     """For each Chapter row (in the order the menu shows them): {story_row, title_id, desc_id, image}. The step's own
     Story row, or, where an earlier row of the same chapter already shows that step and this row has exactly one
     current sub-step, the sub-step's. Rows with no current step are left out."""
+    # The step the jump arrives in, by the row's own debug flags; the scene objects' flags only where those name
+    # none. Seen 2026-11-26 (Evidence-20261126d): at Chapt_0004_050 and 060 the game showed the objective of the
+    # row's own flags (Step080, Step093); with the objects' flags the page named the next step (Step090, Step095).
     cur = current_story_rows(root)
+    arrival = current_story_rows(root, objects=False)
     story = cur.pop("__story__")  # type: ignore[arg-type]
+    arrival.pop("__story__", None)
     out, shown = {}, set()
     for row in rows_in_order:
-        active = cur.get(row) or []
+        active = arrival.get(row) or cur.get(row) or []
         steps = [n for n in active if story[n]["StoryType"] == "2"]
         subs = [n for n in active if story[n]["StoryType"] == "4"]
         pick = steps[0] if steps else (subs[0] if subs else None)
