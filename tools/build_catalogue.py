@@ -42,7 +42,7 @@ def read_tsv(path: Path) -> list[list[str]]:
     return out
 
 
-def build(export: Path, data: Path = DATA) -> list[dict]:
+def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> list[dict]:
     chapter = read_table(export / "Chapter.csv")
     rows = by_name(chapter)
     jumps = read_table(export / "StoryJump.csv")
@@ -66,7 +66,9 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
     # Party members the step's own set-up places away from its start, confirmed in the game (data/elsewhere.tsv: row,
     # members "Barret=528 RedXIII=528" in metres from the start, status, evidence); the core's guard lets them be.
     elsewhere_file = data / "elsewhere.tsv"
-    elsewhere = ({r[0]: r[1] for r in read_tsv(elsewhere_file) if len(r) > 2 and r[2] == "verified"}
+    # A vetting turn (--trial-elsewhere) also takes "proposed" rows, so the jump that verifies them gets past the guard.
+    kept = ("verified", "proposed") if trial_elsewhere else ("verified",)
+    elsewhere = ({r[0]: r[1] for r in read_tsv(elsewhere_file) if len(r) > 2 and r[2] in kept}
                  if elsewhere_file.exists() else {})
 
     # Where the step's own party set-up puts the party (data/party_setup.tsv, tools/party_setup.py): its first named
@@ -150,8 +152,10 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--export", type=Path, required=True)
     p.add_argument("--out", type=Path, default=ROOT / "StoryStepsCore" / "catalogue.tsv")
+    p.add_argument("--trial-elsewhere", action="store_true",
+                   help="also take data/elsewhere.tsv's proposed rows (a vetting turn's catalogue only; never ship it)")
     a = p.parse_args()
-    rows = build(a.export)
+    rows = build(a.export, trial_elsewhere=a.trial_elsewhere)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     write(rows, a.out)
     steps = [r for r in rows if r["type"] == "1"]
