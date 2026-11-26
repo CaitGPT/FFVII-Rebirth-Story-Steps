@@ -285,12 +285,30 @@ function M.new(log)
         local ok, err = pcall(function() l:SetItemCount(n) end)
         return ok, ok and nil or tostring(err)
     end
-    -- Show n cells and redraw them (Chapter Select Plus's steps page remaps which row each cell draws).
-    function g.cs_menu_redraw(n)
+    -- Show n cells and redraw them (Chapter Select Plus's steps page remaps which row each cell draws). With more
+    -- cells than fit (visible), the list keeps the height of `visible` rows and scrolls: its DesiredCount (the rows
+    -- the box sizes itself to) is held there, else the box grew past the screen (owner, 2026-11-26). Back at `visible`
+    -- cells or fewer, the menu's own DesiredCount returns.
+    local desired_orig = {}
+    function g.cs_menu_redraw(n, visible)
         local m = cs_menu()
         local l = m and cs_list(m)
         if not l then return false, "no_chapter_list" end
-        local ok, err = pcall(function() l:SetItemCount(n); l:RefreshItems() end)
+        local key = full_name(l)
+        if desired_orig[key] == nil then
+            desired_orig[key] = safe(function() return l.DesiredCount end) or false
+            log(string.format("chapter list: DesiredCount=%s ItemCount=%s MaxScrollOffset=%s ScrollBarVisibility=%s",
+                tostring(desired_orig[key]), tostring(safe(function() return l.ItemCount end)),
+                tostring(safe(function() return l:GetMaxScrollOffset() end)),
+                tostring(safe(function() return l.ScrollBarVisibility end))))
+        end
+        local want = nil
+        if visible and n > visible then want = visible
+        elseif desired_orig[key] then want = desired_orig[key] end
+        local ok, err = pcall(function()
+            if want then l:SetDesiredCount(want) end
+            l:SetItemCount(n); l:RefreshItems()
+        end)
         return ok, ok and nil or tostring(err)
     end
     -- Move the highlight to cell i, with the callback, so the panel follows (seen working 2026-11-26).

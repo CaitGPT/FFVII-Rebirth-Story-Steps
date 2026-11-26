@@ -626,6 +626,7 @@ test("api: show_cells (the steps page) remembers the total and the check still p
     local core = api.open{dir = "X\\", game = g, read_file = function(p) return files[p] end,
         file_exists = function(p) return p == api.pak_paths("X\\")[1] end}
     eq(core:show_cells(5), 5); eq(g.state.cs_rows, 5); eq(g.state.cs_redraws, 1)
+    eq(g.state.cs_visible, 14, "the list keeps the 14 chapters' height; more cells scroll")
     local _, why = core:check_location("Chapt_0002_120")
     eq(why, nil, "the full count was recorded before the page showed 5 cells")
 end)

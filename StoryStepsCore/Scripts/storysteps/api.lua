@@ -125,7 +125,7 @@ function api:show_cells(n, select)
     local total = g.cs_menu_rows()
     if total and total > locjump.VANILLA_ROWS and not self.rows_total then self.rows_total = total end
     if not g.cs_menu_redraw then return nil, "no_redraw" end
-    local ok, err = g.cs_menu_redraw(n)
+    local ok, err = g.cs_menu_redraw(n, locjump.VANILLA_ROWS) -- more cells than that scroll (owner, 2026-11-26)
     if not ok then return nil, err end
     if select and g.cs_menu_select then g.cs_menu_select(select) end
     return n
