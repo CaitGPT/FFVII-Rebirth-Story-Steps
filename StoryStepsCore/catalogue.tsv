@@ -37,8 +37,8 @@ Chapt_0002_180	1	Chapt_0002	2	2180	0001-WORLD	0001-WORLD	Start_Chapt_0002_180	81
 Chapt_0002_190	1	Chapt_0002	2	2190	0001-WORLD	0001-WORLD	Start_Chapt_0002_190	58032.0	45933.0	2368.8	1500	1	0	0	0	whistle			Ch2 world: before the Mythril Mine entrance			Chapt_0002_190_L	44	stfStory1000_EASTC_Ch02_EXTRA030	
 Chapt_DEMO_02	1	Chapt_0002	2	99999	0001-WORLD	0001-WORLD	Start_Chapt_DEMO_02	73360.0	-103270.0	10394.4	121	1	0	0	1							Chapt_DEMO_02_L	386	stf_RedXIII_Used_ChainAction_4	
 Chapt_0003	0	Chapt_0003	3	3000	0001-WORLD	0001-WORLD	Start_Chapt_0003	56321.9	47232.5	2450.0	0	1	0	0	0				Ch3 Mythril Mine (chapter start)						
-Chapt_0003_020	1	Chapt_0003	3	3020	0001-WORLD	0001-WORLD	Start_Chapt_0003_020	38637.7	55016.7	2879.2	193	1	1	0	0				Ch3 Mythril Mine: Cloud's part			Chapt_0003_020_L	45		
-Chapt_0003_030	1	Chapt_0003	3	3030	0001-WORLD	0001-WORLD	Start_Chapt_0003_030	16935.4	78319.9	-101.1	502	1	0	0	0				Ch3 Mythril Mine: before the central plaza			Chapt_0003_030_L	46		
+Chapt_0003_020	1	Chapt_0003	3	3020	0001-WORLD	0001-WORLD	Start_Chapt_0003_020	38637.7	55016.7	2879.2	193	1	1	0	0				Ch3 Mythril Mine: Cloud's part		self	Chapt_0003_020_L	45		Barret=529 RedXIII=529
+Chapt_0003_030	1	Chapt_0003	3	3030	0001-WORLD	0001-WORLD	Start_Chapt_0003_030	16935.4	78319.9	-101.1	502	1	0	0	0				Ch3 Mythril Mine: before the central plaza		self	Chapt_0003_030_L	46		Barret=247 RedXIII=247
 Chapt_0003_040	1	Chapt_0003	3	3040	0001-WORLD	0001-WORLD	Start_Chapt_0003_040	9107.7	96602.1	3082.0	683	1	0	1	0			probe	Ch3 Mythril Mine: before the Turks		self	Chapt_0003_040_L	47		
 Chapt_0003_050	1	Chapt_0003	3	3050	0001-WORLD	0001-WORLD	Start_Chapt_0003_050	12895.9	99675.9	-9234.8	681	1	0	0	0				Ch3 Mythril Mine: Barret's part			Chapt_0003_050_L	48		
 Chapt_0003_060	1	Chapt_0003	3	3060	0001-WORLD	0001-WORLD	Start_Chapt_0003_060	38981.6	90882.9	967.1	470	1	0	0	0				Ch3 Mythril Mine: rail switch			Chapt_0003_060_L	49		

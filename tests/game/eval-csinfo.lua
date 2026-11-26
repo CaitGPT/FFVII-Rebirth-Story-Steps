@@ -54,4 +54,25 @@ elseif w[1] == "keep" then
     if list then list:SetItemCount(#keep); list:RefreshItems() end
     return "CSI kept " .. #keep .. " first=" .. tostring(keep[1])
 end
+if w[1] == "remap" or w[1] == "unmap" then
+    -- remap <offset> <count>: while mapped, cell i of the list is drawn, highlighted and pressed as row offset+i
+    -- (pre-hooks set the CellIndex parameter); SetItemCount(count), RefreshItems(). unmap: undo, 14 cells.
+    local M = "/Script/EndGame.EndChapterSelectMenu:"
+    _G.CSI_HOOKS = _G.CSI_HOOKS or {}
+    for name, ids in pairs(_G.CSI_HOOKS) do pcall(UnregisterHook, M .. name, ids[1], ids[2]) end
+    _G.CSI_HOOKS = {}
+    local off, count = tonumber(w[2]) or 0, tonumber(w[3]) or 14
+    if w[1] == "remap" then
+        _G.CSI_OFFSET = off
+        local function shift(p) local v = p:get(); if v < 1000 then p:set(v + _G.CSI_OFFSET) end end
+        local a1, b1 = RegisterHook(M .. "OnChapterListSetupItem", function(_, _, cell) shift(cell) end)
+        local a2, b2 = RegisterHook(M .. "OnChapterListSelectedIndexChanged", function(_, cell) shift(cell) end)
+        _G.CSI_HOOKS = {OnChapterListSetupItem = {a1, b1}, OnChapterListSelectedIndexChanged = {a2, b2}}
+        log("CSI hooks " .. tostring(a1) .. "," .. tostring(a2))
+    else
+        count = 14
+    end
+    if list then list:SetItemCount(count); list:RefreshItems() end
+    return "CSI " .. w[1] .. " offset=" .. off .. " count=" .. count
+end
 return "CSI unknown " .. tostring(w[1])

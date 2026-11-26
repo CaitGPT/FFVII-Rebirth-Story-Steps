@@ -3,3 +3,5 @@
 # party guard (docs/CORE.md) then lets those members be at that distance (within elsewhere_tol_m / elsewhere_tol_pct).
 # A row is verified once a jump to the step, a save and a Chapter Select afterwards ran without a crash.
 row	members	status	evidence
+Chapt_0003_020	Barret=529 RedXIII=529	verified	2026-11-26 Evidence-20261126 P020: location jump, guard ok (Aerith, Tifa 1-2 m; Barret, Red XIII 529 m at the mine), then a test save (21 s) and a Chapter Select to Chapter 3, no crash
+Chapt_0003_030	Barret=247 RedXIII=247	verified	2026-11-26 Evidence-20261126 P030: location jump, guard ok (Barret, Red XIII 247 m), then a test save (33 s) and a Chapter Select to Chapter 3, no crash

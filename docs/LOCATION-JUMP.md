@@ -198,3 +198,26 @@ CSP keeps them visible and scrolls instead).
   checks the first three and falls back. A camera fade surviving a pawn replacement, and `IsStable` as the
   streamed-in signal, are assumptions.
 - The cancel heuristic (30 s with the menu closed and nothing loading) and the 5-minute prompt wait.
+
+## Game turn 2 (2026-11-26, evidence `Evidence-20261126`)
+
+| Step | Result | Notes |
+|---|---|---|
+| Chapt_0002_030 (from Chapter Select Plus) | ok | 1 m from the start, party together, main menu enabled |
+| Chapt_0003_020 | ok with the party-split allowance | Barret, Red XIII 529 m (where the story puts them); test save + Chapter Select after: no crash |
+| Chapt_0003_030 | ok with the party-split allowance | Barret, Red XIII 247 m; test save + Chapter Select after: no crash |
+| Chapt_0003_050 | placed_far_from_start 102 m | party together; main menu locked at the arrival (no menu, pause or window opened) |
+| Chapt_0003_060 | placed_far_from_start 294 m | party together, progress 3060, main menu opens; the step apply moved Cloud 8 m |
+| Chapt_0003_070-090 | not run | deferred (the redesign came first) |
+
+- **Party-split allowance (jump.lua):** members named in the step's `elsewhere` (catalogue column, from verified rows
+  in `data/elsewhere.tsv`) pass the guard at their expected distance from the start (75 m or 15 %). The result names
+  them (`party_elsewhere`, open item `party_placed_elsewhere_by_story`). 020 and 030 are verified.
+- **Stale story state:** after 020, 030, 050 and 060 the HUD objective read "Shadowy Figures", a step 010 sub-step
+  (`$str1230_MYTHM_Ch03_Step010_s010`). The Story tables expect "Where They Lead" (020-040) and "Escape the Depths"
+  (050-060). The apply doesn't raise all of the step's `stfStory1230_*` flags, or leaves earlier ones set. Read
+  those flags after a jump next turn.
+- **Interiors (050, 060):** the location jump lands away from the start point the core resolves. Compare the
+  StoryJump row's target point with the step's `debugTargetPointName` and the live point before more rounds.
+- **The pak must be built with the location rows** (`build_pak_spec.py` without `--no-location-jump`): the first
+  start of this turn had 14 rows, and Chapter Select Plus refused with "pak_without_location_rows" as designed.
