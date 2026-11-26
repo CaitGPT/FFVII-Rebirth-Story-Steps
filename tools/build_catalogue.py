@@ -30,7 +30,7 @@ DEV_NOTES = {"debug", "unconnected", "do-not-run"}
 DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
 COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "location", "start_location", "target_point", "x", "y", "z",
            "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note", "gather",
-           "lj_row", "lj_index", "lj_flag", "elsewhere"]
+           "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id"]
 
 
 def read_tsv(path: Path) -> list[list[str]]:
@@ -107,6 +107,8 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
             "lj_row": lj[r["Name"]]["row"] if r["Name"] in lj else "",
             "lj_index": lj[r["Name"]]["menu_index"] if r["Name"] in lj else "",
             "lj_flag": lj[r["Name"]]["flag"] if r["Name"] in lj else "",
+            "story_row": lj[r["Name"]]["story_row"] if r["Name"] in lj else "",
+            "title_id": lj[r["Name"]]["title_id"] if r["Name"] in lj else "",
         })
     out.sort(key=lambda x: (x["chapter_no"], int(x["type"]), x["sort"], x["row"]))
     return out

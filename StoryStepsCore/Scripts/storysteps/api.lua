@@ -17,7 +17,7 @@ local locjump = require("storysteps.locjump")
 
 local api = {}
 api.__index = api
-api.VERSION = "0.2.0"
+api.VERSION = "0.3.0"
 api.PAK = "StoryStepsCore_P"
 
 -- The core's folder: two levels above this file (StoryStepsCore\Scripts\storysteps\api.lua).
@@ -114,6 +114,19 @@ function api:hide_location_rows()
     local ok, err = g.cs_menu_show_rows(locjump.VANILLA_ROWS)
     if not ok then return nil, err end
     return self.rows_total or total, locjump.VANILLA_ROWS
+end
+
+-- Show n cells of the menu's list and redraw them (Chapter Select Plus's steps page, which remaps the cells to a
+-- chapter's step rows; n = 14 returns to the chapters). Records the full row count first, as hide_location_rows does.
+function api:show_cells(n)
+    local g = self.game
+    if not (g.cs_menu_open and g.cs_menu_open()) then return nil, "chapter_select_closed" end
+    local total = g.cs_menu_rows()
+    if total and total > locjump.VANILLA_ROWS and not self.rows_total then self.rows_total = total end
+    if not g.cs_menu_redraw then return nil, "no_redraw" end
+    local ok, err = g.cs_menu_redraw(n)
+    if not ok then return nil, err end
+    return n
 end
 
 return api

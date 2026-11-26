@@ -25,8 +25,10 @@ from pathlib import Path
 
 try:
     from tools.export import by_name, read_table
+    from tools import story_names
 except ImportError:  # run as a script
     from export import by_name, read_table
+    import story_names
 
 SUFFIX = "_L"
 JUMP_PREFIX = "SSC_LJ_"
@@ -63,6 +65,15 @@ def plan(export: Path) -> list[dict]:
             "jump_from": j["Name"], "location": r["ShowFilterLocationId"] or j["LocationId"],
             "menu_index": len(jumps) + len(out), "flag": check_flag(r, rows.get(parent)),
         })
+    # The cell and the right-hand panel show the step's own name, summary and picture (tools/story_names.py),
+    # where the Story tables name it; otherwise the chapter's, as the cloned row has.
+    names = {}
+    if (export.parent / "Resident" / "StoryResident.csv").exists() and export.name == "Resident":
+        names = story_names.plan(export.parent, [p["step"] for p in out])
+    for p in out:
+        n = names.get(p["step"], {})
+        p.update({"story_row": n.get("story_row", ""), "title_id": n.get("title_id", ""),
+                  "desc_id": n.get("desc_id", ""), "image": n.get("image", "")})
     return out
 
 
@@ -82,7 +93,9 @@ def spec_tables(export: Path, cleaned: dict[str, dict]) -> tuple[list[dict], lis
     chapter_rows, jump_rows, reset_rows = [], [], []
     for p in plan(export):
         chapter_rows.append({"name": p["row"], "cloneFrom": p["step"], "set": dict(cleaned.get(p["step"], {}))})
-        jump_rows.append({"name": p["jump_row"], "cloneFrom": p["jump_from"],
-                          "set": {"ChapterID": p["row"], "LocationId": p["location"]}})
+        shown = {"ChapterID": p["row"], "LocationId": p["location"]}
+        if p.get("title_id"):
+            shown.update({"TitleTextID": p["title_id"], "ChapterInfo": p["desc_id"], "BillboardImage": p["image"]})
+        jump_rows.append({"name": p["jump_row"], "cloneFrom": p["jump_from"], "set": shown})
         reset_rows.append({"name": p["row"], "cloneFrom": p["chapter"], "set": {}})
     return chapter_rows, jump_rows, reset_rows

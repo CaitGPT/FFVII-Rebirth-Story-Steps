@@ -285,6 +285,14 @@ function M.new(log)
         local ok, err = pcall(function() l:SetItemCount(n) end)
         return ok, ok and nil or tostring(err)
     end
+    -- Show n cells and redraw them (Chapter Select Plus's steps page remaps which row each cell draws).
+    function g.cs_menu_redraw(n)
+        local m = cs_menu()
+        local l = m and cs_list(m)
+        if not l then return false, "no_chapter_list" end
+        local ok, err = pcall(function() l:SetItemCount(n); l:RefreshItems() end)
+        return ok, ok and nil or tostring(err)
+    end
     function g.cs_press(index)
         local m = cs_menu()
         if not m then return false, "chapter_select_closed" end

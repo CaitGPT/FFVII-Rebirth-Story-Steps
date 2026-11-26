@@ -94,6 +94,7 @@ function fake.new(over)
     function g.cs_menu_open() return s.cs_open == true end
     function g.cs_menu_rows() return s.cs_open and s.cs_rows or nil end
     function g.cs_menu_show_rows(n) s.cs_rows = n; return true end
+    function g.cs_menu_redraw(n) s.cs_rows = n; s.cs_redraws = (s.cs_redraws or 0) + 1; return true end
     function g.cs_press(index)
         g.calls[#g.calls + 1] = "press " .. index
         if s.press_error then return false, s.press_error end

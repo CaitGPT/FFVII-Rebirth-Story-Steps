@@ -492,6 +492,14 @@ test("location jump: presses the step's row, waits for the new world, applies th
     eq(r.step_flag, true); eq(r.start_m, 0); eq(r.cover, "loading_screen"); eq(#r.open, 0)
     eq(g.state.ls_visible, false, "nothing left on screen")
 end)
+test("location jump: pressed=true (the player pressed the row) watches and applies without pressing", function()
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+    g.cs_press(step.lj_index); g.calls = {} -- the player's press, as the menu would make it
+    local r = lj_run(g, ctx(g), "Chapt_0002_120", {pressed = true})
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    eq(g.calls[1], "change_chapter Chapt_0002_120", "no press of its own"); eq(r.pressed_by, "player")
+end)
 test("location jump: any level, no gather route or loaded start point needed (Gold Saucer)", function()
     local g = lj_game("Chapt_0008_540", {progress = 2000})
     local r = lj_run(g, ctx(g), "Chapt_0008_540")
@@ -581,6 +589,16 @@ test("location jump: a refused press and a dead callback chain are reported", fu
     g.state.on_press = function(s) s.drop_callbacks = true end
     local r = lj_run(g, ctx(g), "Chapt_0002_120")
     eq(r.reason, "jump_stalled"); eq(r.detail, "stage=prompts")
+end)
+test("api: show_cells (the steps page) remembers the total and the check still passes", function()
+    local files = {["X\\catalogue.tsv"] = CATALOGUE_TEXT}
+    local g = lj_game("Chapt_0002_120")
+    g.state.catalogue = {by_tp = TP}
+    local core = api.open{dir = "X\\", game = g, read_file = function(p) return files[p] end,
+        file_exists = function(p) return p == api.pak_paths("X\\")[1] end}
+    eq(core:show_cells(5), 5); eq(g.state.cs_rows, 5); eq(g.state.cs_redraws, 1)
+    local _, why = core:check_location("Chapt_0002_120")
+    eq(why, nil, "the full count was recorded before the page showed 5 cells")
 end)
 test("api: hide_location_rows shows the 14 chapters and remembers the total for the check", function()
     local files = {["X\\catalogue.tsv"] = CATALOGUE_TEXT}

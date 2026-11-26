@@ -95,8 +95,14 @@ function locjump.run(ctx, row, opts, on_done)
     local pawn0 = g.pawn_id()
 
     result.stage = "press"
-    local ok, err = g.cs_press(step.lj_index)
-    if not ok then finish(false, "press_failed", err); return R end
+    -- opts.pressed: the player already pressed the step's row in the menu (Chapter Select Plus's steps page draws
+    -- the step rows in the vanilla list); the core only watches the jump and applies the step.
+    if o.pressed then
+        result.pressed_by = "player"
+    else
+        local ok, err = g.cs_press(step.lj_index)
+        if not ok then finish(false, "press_failed", err); return R end
+    end
     -- The caller may end the wait while the prompts are open (the player backed out to the menu): R.cancel().
     function R.cancel()
         if result.stage == "prompts" then finish(false, "location_jump_cancelled", "by the caller") end
