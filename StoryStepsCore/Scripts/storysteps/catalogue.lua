@@ -5,7 +5,7 @@ local util = require("storysteps.util")
 local catalogue = {}
 catalogue.__index = catalogue
 
-local NUMBERS = {type = true, chapter_no = true, sort = true, x = true, y = true, z = true, start_dist_m = true,
+local NUMBERS = {type = true, chapter_no = true, sort = true, progress = true, x = true, y = true, z = true, start_dist_m = true,
     lj_index = true}
 local FLAGS = {same_level = true, in_start_area = true, boss = true, dev = true}
 
@@ -31,6 +31,10 @@ function catalogue.parse(text)
                     end
                     r[name] = v
                 end
+                -- progress: the chapter progress the game reports at the step (the rswChapterProgress value its row sets). It is not
+                -- always the sort: the six Chapter 12 date-partner versions all report 12130 (2026-11-26). Catalogues
+                -- without the column fall back to the sort.
+                r.progress = r.progress or r.sort
                 self.rows[#self.rows + 1] = r
                 self.by_row[r.row] = r
                 if r.type == 0 then self.chapters[r.chapter] = r end

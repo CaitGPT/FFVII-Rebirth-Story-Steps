@@ -492,6 +492,16 @@ test("location jump: presses the step's row, waits for the new world, applies th
     eq(r.step_flag, true); eq(r.start_m, 0); eq(r.cover, "loading_screen"); eq(#r.open, 0)
     eq(g.state.ls_visible, false, "nothing left on screen")
 end)
+test("location jump: checks the progress the game reports, not the sort (the Chapter 12 date partners)", function()
+    -- The six versions of Chapter 12's colosseum step sort 12130-12135 but all report progress 12130 (2026-11-26:
+    -- 130 and 133 were refused as wrong_row_jumped).
+    local step = cat:get("Chapt_0012_133")
+    eq(step.sort, 12133); eq(step.progress, 12130)
+    local g = lj_game("Chapt_0012_133", {target_sort = 12130, lj_sorts = {[step.lj_index] = 12130}})
+    local r = lj_run(g, ctx(g), "Chapt_0012_133")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    eq(r.step_state, "applied")
+end)
 test("location jump: a landing at the step's party set-up point is placed (Mythril Mine 050/060), elsewhere fails", function()
     local function attempt(setup_point, dx)
         local g, step = lj_game("Chapt_0002_120")

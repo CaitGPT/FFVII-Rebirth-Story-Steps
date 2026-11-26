@@ -29,9 +29,18 @@ UNLOADED = (-400000.0, -200000.0, 0.0)  # what the game returns for a point in a
 START_AREA_M = 300.0  # a step this close to its chapter's start point, on the same level, is "in the start area"
 DEV_NOTES = {"debug", "unconnected", "do-not-run"}
 DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
-COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "location", "start_location", "target_point", "x", "y", "z",
+COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "progress", "location", "start_location", "target_point", "x", "y", "z",
            "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note", "gather",
            "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id", "setup_point", "lj_gap"]
+
+
+def progress_of(r: dict) -> int:
+    """The chapter progress a Chapter row sets (its rswChapterProgress resident work value), else its sort."""
+    ids, values = r.get("ResidentWorkIDList_Array") or [], r.get("ResidentWorkValueList_Array") or []
+    for name, value in zip(ids, values):
+        if name == "rswChapterProgress" and str(value).strip().lstrip("-").isdigit():
+            return int(value)
+    return int(r["SortValue"] or 0)
 
 
 def read_tsv(path: Path) -> list[list[str]]:
@@ -116,7 +125,11 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
                 gaps.append(gap["id"])
         out.append({
             "row": r["Name"], "type": r["Type"], "chapter": parent, "chapter_no": chapter_no[parent],
-            "sort": int(r["SortValue"] or 0), "location": r["ShowFilterLocationId"] or start_location[parent],
+            "sort": int(r["SortValue"] or 0),
+            # The progress the game reports at the row (GetChapterProgress): the rswChapterProgress value the row sets,
+            # not always the sort. The six Chapter 12 date-partner versions sort 12130-12135 and all report 12130 (2026-11-26); Chapter
+            # 13's start sorts 13009 and reports 13000.
+            "progress": progress_of(r), "location": r["ShowFilterLocationId"] or start_location[parent],
             "start_location": start_location[parent], "target_point": point,
             "x": f"{here[0]:.1f}" if here else "", "y": f"{here[1]:.1f}" if here else "",
             "z": f"{here[2]:.1f}" if here else "",

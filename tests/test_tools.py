@@ -195,6 +195,16 @@ class RealExport(unittest.TestCase):
             group = next(a for a in acts if a.startswith("acg2350_DEBUG_ch12_asc13"))
             self.assertLess(off, acts.index(group), name)
 
+    def test_catalogue_progress_is_the_games_not_the_sort(self):
+        # The game reports the rswChapterProgress value a step's row sets; the six Chapter 12 date-partner versions sort
+        # 12130-12135 but all report 12130 (seen 2026-11-26). Most rows have both equal.
+        from tools import build_catalogue
+        rows = {r["row"]: r for r in build_catalogue.build(EXPORT)}
+        for i in range(6):
+            self.assertEqual(rows[f"Chapt_0012_13{i}"]["progress"], 12130)
+        self.assertEqual(rows["Chapt_0012_133"]["sort"], 12133)
+        self.assertEqual(rows["Chapt_0004_540"]["progress"], 4540)
+
     def test_row_fix_starts_chapter_4_steps_080_and_090(self):
         # Chapt_0004_040 completes Step075 without starting Step080; Chapt_0004_090 sets no story at all.
         from tools import build_pak_spec

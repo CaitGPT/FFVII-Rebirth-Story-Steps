@@ -121,7 +121,7 @@ function locjump.run(ctx, row, opts, on_done)
         if id == nil or id ~= pawn0 then result.jump_seen_by = "pawn"; return true end
         if g.loading_screen_visible and g.loading_screen_visible() then result.jump_seen_by = "loading"; return true end
         local p = g.progress()
-        if p ~= result.progress_before and p == step.sort then result.jump_seen_by = "progress"; return true end
+        if p ~= result.progress_before and p == step.progress then result.jump_seen_by = "progress"; return true end
         -- Cancelled: the menu has closed and nothing is happening.
         if not g.cs_menu_open() then
             local now = g.now_ms()
@@ -154,9 +154,9 @@ function locjump.run(ctx, row, opts, on_done)
                 if not ready then return finish(false, "not_ready", "after the location jump") end
                 result.placed_by = "location_jump"
                 local p = g.progress()
-                if p ~= step.sort then
+                if p ~= step.progress then
                     -- Another row was jumped to: the pak and the catalogue disagree on the menu index.
-                    return finish(false, "wrong_row_jumped", "progress " .. tostring(p) .. ", expected " .. step.sort)
+                    return finish(false, "wrong_row_jumped", "progress " .. tostring(p) .. ", expected " .. step.progress)
                 end
                 R.from = g.pawn()
                 R.live = g.target_point(step.target_point)
@@ -181,7 +181,7 @@ function locjump.run(ctx, row, opts, on_done)
                             result.step_flag = g.is_flag(step.lj_flag)
                             if not result.step_flag then result.open[#result.open + 1] = "step_flag_not_set" end
                         end
-                        if g.progress() ~= step.sort then
+                        if g.progress() ~= step.progress then
                             return finish(false, "progress_changed", "progress " .. tostring(g.progress()))
                         end
                         R.live = g.target_point(step.target_point) or R.live

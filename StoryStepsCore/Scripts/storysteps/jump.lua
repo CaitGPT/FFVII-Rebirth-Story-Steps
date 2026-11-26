@@ -141,7 +141,7 @@ function jump.check(ctx, row, opts)
     if not g.field_control() then return nil, "no_field_control", nil, info end
     local progress = g.progress()
     if progress == nil then return nil, "progress_unknown", nil, info end
-    if progress == step.sort then return nil, "already_at_step", nil, info end
+    if progress == step.progress then return nil, "already_at_step", nil, info end
     if o.require_same_chapter and math.floor(progress / 1000) ~= step.chapter_no then
         return nil, "wrong_chapter", tostring(progress), info
     end
@@ -348,7 +348,7 @@ function jump.run(ctx, row, opts, on_done)
         local ok, err = g.change_chapter(step.row)
         if not ok then return finish(false, "change_chapter_failed", err) end
         result.stage = "progress"
-        wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == step.sort end, function(set)
+        wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == step.progress end, function(set)
             if R.finished then return end
             if not set then return finish(false, "progress_not_set", tostring(g.progress())) end
             wait_ready(R, function(ready)
@@ -380,12 +380,12 @@ function jump.run(ctx, row, opts, on_done)
     -- Seen 2026-11-24: Chapter 2's 110 and 120 through step 100, 0 crashes in 8 trials; without, about half crashed.
     local function start()
         local gather = info and info.gather
-        if type(gather) ~= "table" or g.progress() == gather.sort then return jump_to_step() end
+        if type(gather) ~= "table" or g.progress() == gather.progress then return jump_to_step() end
         result.gather = gather.row
         result.stage = "gather"
         local gok, gerr = g.change_chapter(gather.row)
         if not gok then return finish(false, "gather_failed", "change_chapter " .. tostring(gerr)) end
-        wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == gather.sort end, function(set)
+        wait_for(g, o, o.progress_timeout_ms, function() return g.progress() == gather.progress end, function(set)
             if R.finished then return end
             if not set then return finish(false, "gather_failed", "progress " .. tostring(g.progress())) end
             wait_ready(R, function(ready)
