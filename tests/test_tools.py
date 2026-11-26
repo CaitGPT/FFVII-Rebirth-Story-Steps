@@ -174,6 +174,16 @@ class RealExport(unittest.TestCase):
         self.assertTrue(set(extras) <= planned and not set(extras.values()) & planned)
         self.assertLessEqual(vanilla + len(plan), location_jump.MAX_JUMP_ROWS)
 
+    def test_row_fix_bottomswell_before_the_fight(self):
+        # Chapt_0004_080's developer row runs Step055's completion (the boss already beaten); its fix doesn't.
+        from tools import build_pak_spec
+        rules = build_pak_spec.load_rules()
+        row = next(r for r in read_table(EXPORT / "Chapter.csv") if r["Name"] == "Chapt_0004_080")
+        change, _ = build_pak_spec.clean_row(row, rules)
+        self.assertNotIn("acg1310_DEBUG_ch04_asc080", change["DebugActionIdList_Array"])
+        self.assertNotIn("act1310_STF_Chapt_0004_030", change["DebugActionIdList_Array"])
+        self.assertIn("stfStory1310_JNONV_Ch04_Step050_010", change["DebugStoryFlag_Array"])
+
     def test_every_row_the_core_applies_exists(self):
         # The location jump applies ChangeChapter(<step>) after arrival and the teleport path jumps to <step>: each
         # offered step's own row must be a vanilla Chapter row or one the pak adds (the Abandoned Dock crash).

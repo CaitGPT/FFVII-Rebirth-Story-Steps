@@ -16,10 +16,11 @@ from pathlib import Path
 
 try:
     from tools.export import read_table
-    from tools import location_jump
+    from tools import location_jump, row_fixes
 except ImportError:
     from export import read_table
     import location_jump
+    import row_fixes
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET = "DataObject/Resident/Chapter.uasset"
@@ -56,6 +57,14 @@ def clean_row(row: dict, rules: dict) -> tuple[dict, list[tuple[str, str]]]:
             change[field] = value
     if dropped:
         change["DebugActionIdList_Array"] = kept
+    # Per-row corrections where the developers' row doesn't match its place in the story (data/cleaning_rules.json
+    # row_fixes; tools/row_fixes.py).
+    flags = list(row.get("DebugStoryFlag_Array") or [])
+    fixed_actions, fixed_flags = row_fixes.apply(rules, row.get("Name", ""), kept, flags)
+    if fixed_actions != kept:
+        change["DebugActionIdList_Array"] = fixed_actions
+    if fixed_flags != flags:
+        change["DebugStoryFlag_Array"] = fixed_flags
     return change, dropped
 
 

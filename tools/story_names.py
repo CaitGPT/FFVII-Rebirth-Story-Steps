@@ -19,6 +19,11 @@ import csv
 import re
 from pathlib import Path
 
+try:
+    from tools import row_fixes
+except ImportError:  # run as a script
+    import row_fixes
+
 csv.field_size_limit(1 << 30)
 STORY_COLUMNS = ("ItemName", "Description", "ImageName", "ParentID", "StoryIndex", "StoryType", "StoryProgressFlagID",
                  "CompleteStatus")
@@ -85,13 +90,16 @@ def current_story_rows(root: Path, objects: bool = True) -> dict[str, list[str]]
             return [f for x in acg[name] for f in expand(x, seen)]
         return list(act.get(name, []))
 
+    fixes = row_fixes.load()
     out = {}
     for h, row in _rows(root / "Resident" / "Chapter.csv"):
         name = row[1]
         if not re.match(r"^Chapt_\d{4}_", name):
             continue
-        flags = set(_between(h, row, "DebugStoryFlag_Array", "RaiseStoryFlag_Array"))
-        for a in _between(h, row, "DebugActionIdList_Array", "DebugStoryFlag_Array"):
+        acts, dflags = row_fixes.apply(fixes, name, _between(h, row, "DebugActionIdList_Array", "DebugStoryFlag_Array"),
+                                       _between(h, row, "DebugStoryFlag_Array", "RaiseStoryFlag_Array"))
+        flags = set(dflags)
+        for a in acts:
             flags |= set(expand(a, set()))
         for tok in (_between(h, row, "ObjectIDList_Array", "AttributeNameList_Array") if objects else []):
             for br in asc_br.get(tok, []):
