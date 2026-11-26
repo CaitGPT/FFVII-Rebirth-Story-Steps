@@ -116,7 +116,7 @@ def current_story_rows(root: Path, objects: bool = True) -> dict[str, list[str]]
     return out
 
 
-def plan(root: Path, rows_in_order: list[str]) -> dict[str, dict]:
+def plan(root: Path, rows_in_order: list[str], overrides: dict[str, str] | None = None) -> dict[str, dict]:
     """For each Chapter row (in the order the menu shows them): {story_row, title_id, desc_id, image}. The step's own
     Story row, or, where an earlier row of the same chapter already shows that step and this row has exactly one
     current sub-step, the sub-step's. Rows with no current step are left out."""
@@ -133,6 +133,8 @@ def plan(root: Path, rows_in_order: list[str]) -> dict[str, dict]:
         steps = [n for n in active if story[n]["StoryType"] == "2"]
         subs = [n for n in active if story[n]["StoryType"] == "4"]
         pick = steps[0] if steps else (subs[0] if subs else None)
+        if overrides and row in overrides:
+            pick = overrides[row]  # our own steps (data/extra_steps.tsv) name their Story row
         if pick is None:
             continue
         chapter = row[:10]

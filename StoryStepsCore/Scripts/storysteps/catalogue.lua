@@ -24,7 +24,7 @@ function catalogue.parse(text)
                     local v = cells[i] or ""
                     if NUMBERS[name] then v = tonumber(v)
                     elseif FLAGS[name] then v = (v == "1")
-                    elseif name == "gap" then
+                    elseif name == "gap" or name == "lj_gap" then
                         local gaps = {}
                         for g in v:gmatch("[^,]+") do gaps[#gaps + 1] = g end
                         v = gaps

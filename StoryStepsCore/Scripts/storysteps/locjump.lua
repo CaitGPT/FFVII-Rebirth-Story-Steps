@@ -56,7 +56,10 @@ function locjump.check(ctx, row, opts)
     if not step then return nil, "unknown_step", nil, info end
     if step.type ~= 1 then return nil, "not_a_step", nil, info end
     if step.dev and not o.allow_dev then return nil, "dev_step", nil, info end
-    if #step.gap > 0 and not o.allow_gaps then return nil, "known_gap", table.concat(step.gap, ","), info end
+    -- The location jump's own gaps (lj_gap; an older catalogue without the column: gap). Its ChapterReset clone gives
+    -- the chocobo whistle back, so that gap doesn't hold here.
+    local gaps = step.lj_gap or step.gap
+    if #gaps > 0 and not o.allow_gaps then return nil, "known_gap", table.concat(gaps, ","), info end
     if not step.lj_index or step.lj_row == "" then return nil, "no_location_jump_row", nil, info end
     local g = ctx.game
     if not g.cs_menu_open or not g.cs_menu_open() then return nil, "chapter_select_closed", nil, info end

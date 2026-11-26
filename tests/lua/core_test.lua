@@ -531,7 +531,6 @@ test("location jump: refusals change nothing", function()
         {{}, {marker = handshake.parse("format=1\nstate=pending\n")}, "Chapt_0002_120", "return_pending"},
         {{}, {pak_installed = false}, "Chapt_0002_120", "pak_missing"},
         {{}, {}, "Chapt_0002", "not_a_step"},
-        {{}, {}, "Chapt_0002_140", "known_gap"},
         {{cs_open = false}, {}, "Chapt_0002_120", "chapter_select_closed"},
         {{cs_rows = 14}, {}, "Chapt_0002_120", "pak_without_location_rows"},
     }
@@ -540,7 +539,16 @@ test("location jump: refusals change nothing", function()
         local r = lj_run(g, ctx(g, c[2]), c[3])
         eq(r.ok, false, c[4]); eq(r.reason, c[4], c[3]); eq(#g.calls, 0, c[4] .. " calls")
     end
+    -- A gap that holds on the location path (lj_gap) is refused; the whistle doesn't hold there (its ChapterReset clone
+    -- gives the whistle back), though the teleport path keeps it (gap).
+    local w = cat:get("Chapt_0002_140")
+    eq(w.gap[1], "whistle", "teleport path gap"); eq(#w.lj_gap, 0, "no location-path gap")
     local rec = cat:get("Chapt_0002_120")
+    rec.lj_gap = {"test"}
+    local gg = lj_game("Chapt_0002_120")
+    local rg = lj_run(gg, ctx(gg), "Chapt_0002_120")
+    rec.lj_gap = {}
+    eq(rg.reason, "known_gap"); eq(#gg.calls, 0, "known_gap calls")
     local old = rec.lj_index
     rec.lj_index = nil
     local g = lj_game("Chapt_0002_030")

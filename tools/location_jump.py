@@ -25,9 +25,10 @@ from pathlib import Path
 
 try:
     from tools.export import by_name, read_table
-    from tools import story_names
+    from tools import extra_steps, story_names
 except ImportError:  # run as a script
     from export import by_name, read_table
+    import extra_steps
     import story_names
 
 SUFFIX = "_L"
@@ -45,13 +46,18 @@ def plan(export: Path) -> list[dict]:
     chapter = read_table(export / "Chapter.csv")
     rows = by_name(chapter)
     jumps = read_table(export / "StoryJump.csv")
-    resets = {r["Name"] for r in read_table(export / "ChapterReset.csv")}
+    reset_rows = {r["Name"]: r for r in read_table(export / "ChapterReset.csv")}
+    resets = set(reset_rows)
+    gives = reset_gives()
     by_chapter = {}
     for j in jumps:
         if re.search(r"Ch(\d+)$", j["Name"]):
             by_chapter[j["ChapterID"]] = j
     out = []
-    for r in sorted((r for r in chapter if r["Type"] == "1"), key=lambda r: (int(r["SortValue"] or 0), r["Name"])):
+    # Our own steps (data/extra_steps.tsv) come after the vanilla ones, so the vanilla steps' menu indexes stay put.
+    extras = extra_steps.rows(chapter)
+    vanilla = sorted((r for r in chapter if r["Type"] == "1"), key=lambda r: (int(r["SortValue"] or 0), r["Name"]))
+    for r in vanilla + extras:
         parent = r["RefMainChapterID"]
         j = by_chapter.get(parent)
         point = r["debugTargetPointName"]
@@ -60,20 +66,51 @@ def plan(export: Path) -> list[dict]:
         name = r["Name"] + SUFFIX
         if name in rows or name in resets:
             raise ValueError(f"{name} already exists in the vanilla tables")
-        out.append({
+        rec = {
             "step": r["Name"], "row": name, "jump_row": JUMP_PREFIX + r["Name"], "chapter": parent,
             "jump_from": j["Name"], "location": r["ShowFilterLocationId"] or j["LocationId"],
             "menu_index": len(jumps) + len(out), "flag": check_flag(r, rows.get(parent)),
-        })
+        }
+        if "_extra" in r:
+            rec.update({"clone_from": r["_extra"]["clone_from"], "extra_set": r["_set"],
+                        "story_override": r["_extra"]["story_row"]})
+        # Key items the chapter's reset removes but the step must hold (the chocobo whistle): the clone of the reset
+        # gives them back, as later chapters' resets do (Chapt_0003's ResetItemID_Array).
+        give = [item for flag, items in gives.get(parent, {}).items() if flag in r["DebugStoryFlag_Array"]
+                for item in items]
+        head = reset_rows[parent]
+        if give and "Item_Array" in head:  # (the test fixtures' ChapterReset has no item lists)
+            rec["reset_set"] = {
+                "Item_Array": [i for i in head["Item_Array"] if i not in give],
+                "ResetItemID_Array": list(head["ResetItemID_Array"]) + give,
+                "ResetItemCount_Array": list(head["ResetItemCount_Array"]) + ["1"] * len(give),
+            }
+            rec["gives"] = give
+        out.append(rec)
     # The cell and the right-hand panel show the step's own name, summary and picture (tools/story_names.py),
     # where the Story tables name it; otherwise the chapter's, as the cloned row has.
     names = {}
     if (export.parent / "Resident" / "StoryResident.csv").exists() and export.name == "Resident":
-        names = story_names.plan(export.parent, [p["step"] for p in out])
+        names = story_names.plan(export.parent, [p["step"] for p in out],
+                                 overrides={p["step"]: p["story_override"] for p in out if p.get("story_override")})
     for p in out:
         n = names.get(p["step"], {})
         p.update({"story_row": n.get("story_row", ""), "title_id": n.get("title_id", ""),
                   "desc_id": n.get("desc_id", ""), "image": n.get("image", "")})
+    return out
+
+
+def reset_gives(path: Path | None = None) -> dict[str, dict[str, list[str]]]:
+    """chapter -> {story flag -> key items}: from data/cleaning_rules.json's known gaps with `location_reset_gives`
+    (a step whose debug flags carry the flag gets the items from its own ChapterReset clone)."""
+    import json
+    rules = json.loads((path or Path(__file__).resolve().parents[1] / "data" / "cleaning_rules.json")
+                       .read_text(encoding="utf-8"))
+    out: dict[str, dict[str, list[str]]] = {}
+    for gap in rules.get("known_gaps", []):
+        if gap.get("location_reset_gives"):
+            for c in gap.get("chapters", []):
+                out.setdefault(c, {})[gap["steps_with_flag"]] = list(gap["location_reset_gives"])
     return out
 
 
@@ -92,10 +129,12 @@ def spec_tables(export: Path, cleaned: dict[str, dict]) -> tuple[list[dict], lis
     block the cleaning gave it (the clone gets the same, so it is cleaned too)."""
     chapter_rows, jump_rows, reset_rows = [], [], []
     for p in plan(export):
-        chapter_rows.append({"name": p["row"], "cloneFrom": p["step"], "set": dict(cleaned.get(p["step"], {}))})
+        src = p.get("clone_from", p["step"])
+        chapter_rows.append({"name": p["row"], "cloneFrom": src,
+                             "set": {**cleaned.get(src, {}), **p.get("extra_set", {})}})
         shown = {"ChapterID": p["row"], "LocationId": p["location"]}
         if p.get("title_id"):
             shown.update({"TitleTextID": p["title_id"], "ChapterInfo": p["desc_id"], "BillboardImage": p["image"]})
         jump_rows.append({"name": p["jump_row"], "cloneFrom": p["jump_from"], "set": shown})
-        reset_rows.append({"name": p["row"], "cloneFrom": p["chapter"], "set": {}})
+        reset_rows.append({"name": p["row"], "cloneFrom": p["chapter"], "set": dict(p.get("reset_set", {}))})
     return chapter_rows, jump_rows, reset_rows

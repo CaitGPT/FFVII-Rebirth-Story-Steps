@@ -17,9 +17,10 @@ from pathlib import Path
 
 try:
     from tools.export import by_name, read_table
-    from tools import location_jump
+    from tools import extra_steps, location_jump
 except ImportError:  # run as a script
     from export import by_name, read_table
+    import extra_steps
     import location_jump
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +31,7 @@ DEV_NOTES = {"debug", "unconnected", "do-not-run"}
 DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
 COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "location", "start_location", "target_point", "x", "y", "z",
            "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note", "gather",
-           "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id", "setup_point"]
+           "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id", "setup_point", "lj_gap"]
 
 
 def read_tsv(path: Path) -> list[list[str]]:
@@ -88,7 +89,10 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
     lj = {p["step"]: p for p in location_jump.plan(export)}
 
     out = []
-    for r in chapter:
+    extras = extra_steps.rows(chapter, data)
+    for e in extras:
+        labels.setdefault(e["Name"], (e["_extra"]["label"], ""))
+    for r in chapter + extras:
         if r["Type"] not in ("0", "1"):
             continue
         is_step = r["Type"] == "1"
@@ -126,6 +130,9 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
             "story_row": lj[r["Name"]]["story_row"] if r["Name"] in lj else "",
             "title_id": lj[r["Name"]]["title_id"] if r["Name"] in lj else "",
             "setup_point": setup_points.get(r["Name"], ""),
+            # Gaps that still hold on the location jump: those its ChapterReset clone doesn't fix (the whistle).
+            "lj_gap": ",".join(g for g in gaps if not (r["Name"] in lj and next(
+                (x for x in rules.get("known_gaps", []) if x["id"] == g), {}).get("location_reset_gives"))),
         })
     out.sort(key=lambda x: (x["chapter_no"], int(x["type"]), x["sort"], x["row"]))
     return out

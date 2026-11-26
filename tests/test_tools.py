@@ -163,8 +163,13 @@ class RealExport(unittest.TestCase):
         vanilla = len(read_table(EXPORT / "StoryJump.csv"))
         self.assertEqual([p["menu_index"] for p in plan], list(range(vanilla, vanilla + len(plan))))
         self.assertTrue(all(p["location"] for p in plan))
+        from tools import extra_steps
         steps = {r["Name"] for r in read_table(EXPORT / "Chapter.csv") if r["Type"] == "1"}
-        self.assertLessEqual({p["step"] for p in plan}, steps)
+        extras = {e["row"] for e in extra_steps.load()}
+        self.assertLessEqual({p["step"] for p in plan} - extras, steps)
+        # Our own steps come last, so the vanilla steps' indexes don't move.
+        self.assertEqual([p["step"] for p in plan if p["step"] in extras], [p["step"] for p in plan[-len(extras):]]
+                         if extras else [])
 
     def test_catalogue_matches_the_shipped_file(self):
         rows = build_catalogue.build(EXPORT)
