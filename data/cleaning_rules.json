@@ -228,6 +228,24 @@
     "stfStory1310_JNONV_Ch04_Step090_010"
    ],
    "why": "The developer row (Side Junon, for quest checks) runs only Side Junon quest actions: none of Chapter 4's story so far, so the arrival has no Main Scenario objective (2026-11-26, Evidence-20261126d). Adds the story flags the earlier rows' actions raise (act1310_STF_Chapt_0004_010-050) and Step080's end and Step090's start, as the game's scg1310_StoryManager_Step090_010 does. Flags, not actions: the row starts in 1300-JUNOA, where the 1310 actions may not be loaded."
+  },
+  "Chapt_0004_510": {
+   "add_flags": [
+    "stfStory1310_JNONV_Ch04_Step055_010",
+    "stfStory1310_JNONV_Ch04_Step055_990",
+    "stfStory1310_JNONV_Ch04_Step070_s10_010",
+    "stfStory1310_JNONV_Ch04_Step070_s10_990",
+    "stfStory1310_JNONV_Ch04_Step075_010",
+    "stfStory1310_JNONV_Ch04_Step075_990",
+    "stfStory1310_JNONV_Ch04_Step093_010",
+    "stfStory1310_JNONV_Ch04_Step093_990",
+    "stfStory1310_JNONV_Ch04_Step095_010",
+    "stfStory1310_JNONV_Ch04_Step095_990",
+    "stfStory1310_JNONV_Ch04_Step100_010",
+    "stfStory1310_JNONV_Ch04_Step100_990",
+    "stfStory1350_Ch04_Step510"
+   ],
+   "why": "The developer row's act1350_Story_Ch04_STF_On_1/_2 complete Chapter 4's steps 010-090 but skip 055, 070's sub-step and 075, and its act1350_STF_Chapt_0004_510 sets no flags: no step is active on arrival (the HUD kept Step020's title; the harness read none, 2026-11-26, Evidence-20261126h; found by the harness-fixes session). Normal play sets Step100_990 and stfStory1350_Ch04_Step510 together (act1310_STF_Ch04_0100_end). Adds the skipped steps, 093-100, and Step510's start."
   }
  }
 }
