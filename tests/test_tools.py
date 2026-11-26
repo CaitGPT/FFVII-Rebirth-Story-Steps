@@ -174,6 +174,17 @@ class RealExport(unittest.TestCase):
         self.assertTrue(set(extras) <= planned and not set(extras.values()) & planned)
         self.assertLessEqual(vanilla + len(plan), location_jump.MAX_JUMP_ROWS)
 
+    def test_every_row_the_core_applies_exists(self):
+        # The location jump applies ChangeChapter(<step>) after arrival and the teleport path jumps to <step>: each
+        # offered step's own row must be a vanilla Chapter row or one the pak adds (the Abandoned Dock crash).
+        from tools import location_jump
+        clones, _, _ = location_jump.spec_tables(EXPORT, {})
+        names = {r["Name"] for r in read_table(EXPORT / "Chapter.csv")} | {c["name"] for c in clones}
+        rows = build_catalogue.build(EXPORT)
+        missing = [r["row"] for r in rows if r["type"] == "1" and r["row"] not in names]
+        self.assertEqual(missing, [])
+        self.assertTrue(all(r["lj_row"] in names for r in rows if r["lj_row"]))
+
     def test_chapter_clones_have_their_own_unique_index(self):
         from tools import location_jump
         clones, _, _ = location_jump.spec_tables(EXPORT, {})
