@@ -52,6 +52,10 @@ jump.DEFAULTS = {
     gather_timeout_ms = 30000,    -- for the gather step's set-up to bring the party
     party_far_cm = 20000,         -- after placement, a party member further than this fails (party_left_behind)
     party_wait_ms = 20000,        -- party members still catching up after a teleport get this long
+    -- Members the step's own set-up places elsewhere (catalogue column elsewhere, verified in the game: data/
+    -- elsewhere.tsv) pass the guard at their expected distance from the start, within these.
+    elsewhere_tol_m = 75,
+    elsewhere_tol_pct = 15,
     -- The cover (storysteps/cover.lua) adds: cover = "auto" | "loading_screen" | "camera" | "none", and its timings.
 }
 for k, v in pairs(cover.DEFAULTS) do jump.DEFAULTS[k] = v end
@@ -67,15 +71,35 @@ jump.merged = merged
 local function dist2d(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) end
 jump.dist2d = dist2d
 
--- Party members further than max_cm from the player: list of "Name=123m", or nil when the game can't say.
-local function party_far(g, max_cm)
+-- The members a step's own set-up places away from its start (the story splits the party): {Name = metres from the
+-- start}, from text "Barret=528 RedXIII=528" (the catalogue's elsewhere column, or opts.elsewhere when vetting).
+local function parse_elsewhere(text)
+    local out = {}
+    for name, m in tostring(text or ""):gmatch("([%w_]+)=(%d+)") do out[name] = tonumber(m) end
+    return out
+end
+jump.parse_elsewhere = parse_elsewhere
+
+-- Party members further than max_cm from the player: list of "Name=123m", or nil when the game can't say. A member
+-- named in elsewhere ({Name = metres}) is allowed far when standing where the story put them: their distance within
+-- tol_m or tol_pct of the expected one. Allowed members are added to allowed (a list of "Name=123m") when given.
+local function party_far(g, max_cm, elsewhere, tol_m, tol_pct, allowed)
     if not g.party then return {} end
     local p, members = g.pawn(), g.party()
     if not p or not members then return nil end
     local far = {}
     for _, m in ipairs(members) do
         local d = dist2d(p, m)
-        if d > max_cm then far[#far + 1] = string.format("%s=%dm", tostring(m.name), math.floor(d / 100 + 0.5)) end
+        if d > max_cm then
+            local text = string.format("%s=%dm", tostring(m.name), math.floor(d / 100 + 0.5))
+            local want = elsewhere and elsewhere[tostring(m.name)]
+            local tol = want and math.max(tol_m or 0, want * (tol_pct or 0) / 100)
+            if want and math.abs(d / 100 - want) <= tol then
+                if allowed then allowed[#allowed + 1] = text end
+            else
+                far[#far + 1] = text
+            end
+        end
     end
     return far
 end
@@ -246,13 +270,20 @@ function jump.settle(R)
                 -- party_wait_ms). A party left in the area the player came from crashes the next save or Chapter
                 -- Select once that area unloads, so this is a failure, never a note.
                 result.stage = "party"
+                local elsewhere = parse_elsewhere(o.elsewhere or (step and step.elsewhere))
                 wait_for(g, o, o.party_wait_ms, function()
-                    local f = party_far(g, o.party_far_cm)
+                    local f = party_far(g, o.party_far_cm, elsewhere, o.elsewhere_tol_m, o.elsewhere_tol_pct)
                     return f ~= nil and #f == 0
                 end, function(together)
                     if R.finished then return end
+                    local allowed = {}
+                    local f = party_far(g, o.party_far_cm, elsewhere, o.elsewhere_tol_m, o.elsewhere_tol_pct, allowed)
+                    if #allowed > 0 then
+                        result.party_elsewhere = allowed
+                        result.open[#result.open + 1] = "party_placed_elsewhere_by_story"
+                    end
                     if not together then
-                        result.party_far = party_far(g, o.party_far_cm) or {"unknown"}
+                        result.party_far = f or {"unknown"}
                         return finish(false, "party_left_behind", table.concat(result.party_far, " "))
                     end
                     finish(true)

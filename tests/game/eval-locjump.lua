@@ -28,9 +28,16 @@ for i = 3, #words do
     end
 end
 local g = core.game
+-- rows_total=<n>: the menu's full row count when another mod (Chapter Select Plus) already hid the location rows
+-- before this probe could count them (development only).
+if opts.rows_total then core.rows_total = opts.rows_total; opts.rows_total = nil end
 if verb == "rows" then
     return string.format("LJ rows open=%s rows=%s progress=%s pawn_id=%s loading_screen=%s", tostring(g.cs_menu_open()),
         tostring(g.cs_menu_rows()), tostring(g.progress()), tostring(g.pawn_id()), tostring(g.loading_screen_visible()))
+elseif verb == "sel" then
+    local i, addr = g.cs_menu_selected()
+    return string.format("LJ sel open=%s selected=%s menu=%s rows=%s", tostring(g.cs_menu_open()), tostring(i),
+        addr and string.format("%X", addr) or "nil", tostring(g.cs_menu_rows()))
 elseif verb == "hide" then
     local total, shown = core:hide_location_rows()
     return "LJ hide total=" .. tostring(total) .. " shown=" .. tostring(shown) .. " rows now=" .. tostring(g.cs_menu_rows())

@@ -270,6 +270,13 @@ function M.new(log)
         local l = m and cs_list(m)
         return l and safe(function() return l.ItemCount end) or nil
     end
+    -- The highlighted cell (0-based), the menu object's address (to tell a new menu from the old one), or nil.
+    function g.cs_menu_selected()
+        local m = cs_menu()
+        local l = m and cs_list(m)
+        if not l then return nil end
+        return safe(function() return l:GetSelectedIndex(0) end), safe(function() return m:GetAddress() end)
+    end
     -- Show only the first n cells (the pak's rows stay pressable by index).
     function g.cs_menu_show_rows(n)
         local m = cs_menu()

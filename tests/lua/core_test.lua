@@ -347,6 +347,24 @@ test("jump: the party left 1 km behind fails the jump (party_left_behind)", func
         assert(r.detail:find("RedXIII=", 1, true), "names the members: " .. tostring(r.detail))
     end)
 end)
+test("jump: members the story places elsewhere pass at their expected distance, nobody else", function()
+    with_gather("Chapt_0002_030", "self", function()
+        local function attempt(bx, opts)
+            local g = fake.new({target_sort = 2030, party = {}})
+            g.state.on_teleport = function(s)
+                s.party = {{name = "Barret", x = s.pawn.x + bx, y = s.pawn.y, z = s.pawn.z},
+                    {name = "Tifa", x = s.pawn.x + 300, y = s.pawn.y, z = s.pawn.z}}
+            end
+            opts.allow_unverified_gather, opts.party_wait_ms = false, 1000
+            return run(g, ctx(g), "Chapt_0002_030", opts)
+        end
+        local r = attempt(52800, {elsewhere = "Barret=528"})
+        eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+        eq(r.party_elsewhere[1], "Barret=528m")
+        eq(attempt(90000, {elsewhere = "Barret=528"}).reason, "party_left_behind", "not where the story put him")
+        eq(attempt(52800, {}).reason, "party_left_behind", "no allowance without the step's elsewhere")
+    end)
+end)
 test("jump: party members catching up within party_wait_ms are fine", function()
     with_gather("Chapt_0002_030", "self", function()
         local g = fake.new({target_sort = 2030, party = {{name = "Tifa", x = 0, y = 0, z = 0}}})

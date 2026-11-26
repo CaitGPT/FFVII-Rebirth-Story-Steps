@@ -30,7 +30,7 @@ DEV_NOTES = {"debug", "unconnected", "do-not-run"}
 DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
 COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "location", "start_location", "target_point", "x", "y", "z",
            "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note", "gather",
-           "lj_row", "lj_index", "lj_flag"]
+           "lj_row", "lj_index", "lj_flag", "elsewhere"]
 
 
 def read_tsv(path: Path) -> list[list[str]]:
@@ -62,6 +62,11 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
     gather_file = data / "gather.tsv"
     gather = ({r[0]: r[1] for r in read_tsv(gather_file) if len(r) > 2 and r[2] == "verified"}
               if gather_file.exists() else {})
+    # Party members the step's own set-up places away from its start, confirmed in the game (data/elsewhere.tsv: row,
+    # members "Barret=528 RedXIII=528" in metres from the start, status, evidence); the core's guard lets them be.
+    elsewhere_file = data / "elsewhere.tsv"
+    elsewhere = ({r[0]: r[1] for r in read_tsv(elsewhere_file) if len(r) > 2 and r[2] == "verified"}
+                 if elsewhere_file.exists() else {})
 
     # The game's own location jump (tools/location_jump.py): the Chapter clone, its menu index and a check flag.
     lj = {p["step"]: p for p in location_jump.plan(export)}
@@ -98,7 +103,7 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
             "in_start_area": int(is_step and same_level and dist is not None and dist <= START_AREA_M and not dev),
             "boss": int("boss" in note.split()), "dev": int(dev), "gap": ",".join(gaps),
             "csp": vetting.get((r["Name"], "csp"), ""), "br": vetting.get((r["Name"], "br"), ""),
-            "label": label, "note": notes.get(r["Name"], ""), "gather": gather.get(r["Name"], ""),
+            "label": label, "note": notes.get(r["Name"], ""), "gather": gather.get(r["Name"], ""), "elsewhere": elsewhere.get(r["Name"], ""),
             "lj_row": lj[r["Name"]]["row"] if r["Name"] in lj else "",
             "lj_index": lj[r["Name"]]["menu_index"] if r["Name"] in lj else "",
             "lj_flag": lj[r["Name"]]["flag"] if r["Name"] in lj else "",
