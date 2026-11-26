@@ -184,6 +184,17 @@ class RealExport(unittest.TestCase):
         self.assertNotIn("act1310_STF_Chapt_0004_030", change["DebugActionIdList_Array"])
         self.assertIn("stfStory1310_JNONV_Ch04_Step050_010", change["DebugStoryFlag_Array"])
 
+    def test_row_fix_clears_the_chapter_12_date_partner_first(self):
+        # Each Chapter 12 date row sets one partner flag and never clears the others: the fix clears them all first.
+        from tools import build_pak_spec
+        rules = build_pak_spec.load_rules()
+        rows = {r["Name"]: r for r in read_table(EXPORT / "Chapter.csv")}
+        for name in [f"Chapt_0012_13{i}" for i in range(6)] + [f"Chapt_0012_138debug{i}" for i in (1, 2, 3)]:
+            acts = build_pak_spec.clean_row(rows[name], rules)[0]["DebugActionIdList_Array"]
+            off = acts.index("act2350_setFlag_datePartner_ch12_allOFF")
+            group = next(a for a in acts if a.startswith("acg2350_DEBUG_ch12_asc13"))
+            self.assertLess(off, acts.index(group), name)
+
     def test_every_row_the_core_applies_exists(self):
         # The location jump applies ChangeChapter(<step>) after arrival and the teleport path jumps to <step>: each
         # offered step's own row must be a vanilla Chapter row or one the pak adds (the Abandoned Dock crash).

@@ -103,6 +103,87 @@
     "stfStory1310_JNONV_Ch04_Step050_010"
    ],
    "why": "The developers' boss-check row runs act1310_STF_Chapt_0004_030 (Step050 and Step055 done, Step060 current): Bottomswell already beaten, so scn1310_Mob_BossBattleBefore (Step020_010 set, Step055_990 not) is off and the jetty cutscene EV_JUNOE_8010 stalls on its first shot (2026-11-26, Evidence-20261126f; Boss Rematch three times). Fixed: the group's actions without act_030, plus Step040 done and Step050 (Trouble Brewing, the fight) current. Party: the row's act1310_PartySet_010 (party_Ch04_010) leaves Yuffie at status 3 (absent), so no Yuffie (opy0001_Yuffie) is spawned for the boat (act1310_YuffieBoat_Attach) and the cutscene waits for her (owner spotted the empty boat, 2026-11-26); party_Ch04_020 (act1310_PartySet_020, the story's set before the boss) has her at 2."
+  },
+  "Chapt_0012_130": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc130": [
+     "act2350_setFlag_datePartner_ch12_allOFF",
+     "acg2350_DEBUG_ch12_asc130"
+    ]
+   },
+   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+  },
+  "Chapt_0012_131": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc131": [
+     "act2350_setFlag_datePartner_ch12_allOFF",
+     "acg2350_DEBUG_ch12_asc131"
+    ]
+   },
+   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+  },
+  "Chapt_0012_132": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc132": [
+     "act2350_setFlag_datePartner_ch12_allOFF",
+     "acg2350_DEBUG_ch12_asc132"
+    ]
+   },
+   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+  },
+  "Chapt_0012_133": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc133": [
+     "act2350_setFlag_datePartner_ch12_allOFF",
+     "acg2350_DEBUG_ch12_asc133"
+    ]
+   },
+   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+  },
+  "Chapt_0012_134": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc134": [
+     "act2350_setFlag_datePartner_ch12_allOFF",
+     "acg2350_DEBUG_ch12_asc134"
+    ]
+   },
+   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+  },
+  "Chapt_0012_135": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc135": [
+     "act2350_setFlag_datePartner_ch12_allOFF",
+     "acg2350_DEBUG_ch12_asc135"
+    ]
+   },
+   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+  },
+  "Chapt_0012_138debug1": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc130_bossAps": [
+     "act2350_setFlag_datePartner_ch12_allOFF",
+     "acg2350_DEBUG_ch12_asc130_bossAps"
+    ]
+   },
+   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+  },
+  "Chapt_0012_138debug2": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc130_bossTurks": [
+     "act2350_setFlag_datePartner_ch12_allOFF",
+     "acg2350_DEBUG_ch12_asc130_bossTurks"
+    ]
+   },
+   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+  },
+  "Chapt_0012_138debug3": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc130_bossRufus": [
+     "act2350_setFlag_datePartner_ch12_allOFF",
+     "acg2350_DEBUG_ch12_asc130_bossRufus"
+    ]
+   },
+   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
   }
  }
 }
