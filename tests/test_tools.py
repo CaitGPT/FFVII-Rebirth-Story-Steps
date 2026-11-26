@@ -195,6 +195,19 @@ class RealExport(unittest.TestCase):
             group = next(a for a in acts if a.startswith("acg2350_DEBUG_ch12_asc13"))
             self.assertLess(off, acts.index(group), name)
 
+    def test_row_fix_starts_chapter_4_steps_080_and_090(self):
+        # Chapt_0004_040 completes Step075 without starting Step080; Chapt_0004_090 sets no story at all.
+        from tools import build_pak_spec
+        rules = build_pak_spec.load_rules()
+        rows = {r["Name"]: r for r in read_table(EXPORT / "Chapter.csv")}
+        flags40 = build_pak_spec.clean_row(rows["Chapt_0004_040"], rules)[0]["DebugStoryFlag_Array"]
+        self.assertIn("stfStory1310_JNONV_Ch04_Step080_010", flags40)
+        flags90 = build_pak_spec.clean_row(rows["Chapt_0004_090"], rules)[0]["DebugStoryFlag_Array"]
+        for f in ("stfStory1310_JNONV_Ch04_Step075_990", "stfStory1310_JNONV_Ch04_Step080_990",
+                  "stfStory1310_JNONV_Ch04_Step090_010"):
+            self.assertIn(f, flags90)
+        self.assertNotIn("stfStory1310_JNONV_Ch04_Step090_990", flags90)
+
     def test_every_row_the_core_applies_exists(self):
         # The location jump applies ChangeChapter(<step>) after arrival and the teleport path jumps to <step>: each
         # offered step's own row must be a vanilla Chapter row or one the pak adds (the Abandoned Dock crash).

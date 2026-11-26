@@ -184,6 +184,50 @@
     ]
    },
    "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+  },
+  "Chapt_0004_040": {
+   "add_flags": [
+    "stfStory1310_JNONV_Ch04_Step080_010"
+   ],
+   "why": "The developer row completes Step075 (act1310_STF_Chapt_0004_040 raises Step075_990) but never starts Step080 (Roche's call); the game's own story sets both together (scg1310_StoryManager_Step080_010: act1310_STF_Ch04_0075_end + act1310_STF_Ch04_0080). Without it the arrival has no Main Scenario objective (2026-11-26, Evidence-20261126d)."
+  },
+  "Chapt_0004_090": {
+   "add_flags": [
+    "stfArea1200_ChocoboStop_Open_03",
+    "stfStory1310_JNONV_Ch04_Parent",
+    "stfStory1310_JNONV_Ch04_Step010_010",
+    "stfStory1310_JNONV_Ch04_Step010_020",
+    "stfStory1310_JNONV_Ch04_Step010_990",
+    "stfStory1310_JNONV_Ch04_Step020_010",
+    "stfArea1300_Hub_Open_02",
+    "stfStory_Ch04_QuestBoard",
+    "stfStory_Quest07_Valid",
+    "stfArea1000_Place_Visited_15",
+    "stfStory1310_JNONV_Ch04_Step020_990",
+    "stfStory1310_JNONV_Ch04_Step030_010",
+    "stfStory1310_JNONV_Ch04_Step030_990",
+    "stfStory1310_JNONV_Ch04_Step040_010",
+    "stfStory1310_JNONV_Ch04_SearchVillage_End",
+    "stfStory1310_JNONV_Ch04_Step040_990",
+    "stfStory1310_JNONV_Ch04_Step050_010",
+    "stfStory1310_JNONV_Ch04_Step050_990",
+    "stfStory1310_JNONV_Ch04_Step055_010",
+    "stfStory1310_JNONV_Ch04_Step055_990",
+    "stfStory1310_JNONV_Ch04_Step060_010",
+    "stfStory1310_JNONV_Ch04_Step060_990",
+    "stfStory1310_JNONV_Ch04_Step070_010",
+    "stfStory1310_JNONV_Ch04_Step070_s10_010",
+    "stfStory1310_JNONV_Ch04_Step070_s10_990",
+    "stfStory1310_JNONV_Ch04_Step070_990",
+    "stfStory1310_JNONV_Ch04_Step075_010",
+    "stfStory1310_JNONV_Ch04_Step075_990",
+    "stfStory1310_JNONV_Ch04_Step080_010",
+    "stfStory_Quest08_Valid",
+    "stfStory_Quest11_Valid",
+    "stfStory1310_JNONV_Ch04_Step080_990",
+    "stfStory1310_JNONV_Ch04_Step090_010"
+   ],
+   "why": "The developer row (Side Junon, for quest checks) runs only Side Junon quest actions: none of Chapter 4's story so far, so the arrival has no Main Scenario objective (2026-11-26, Evidence-20261126d). Adds the story flags the earlier rows' actions raise (act1310_STF_Chapt_0004_010-050) and Step080's end and Step090's start, as the game's scg1310_StoryManager_Step090_010 does. Flags, not actions: the row starts in 1300-JUNOA, where the 1310 actions may not be loaded."
   }
  }
 }
