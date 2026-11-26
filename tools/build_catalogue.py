@@ -30,7 +30,7 @@ DEV_NOTES = {"debug", "unconnected", "do-not-run"}
 DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
 COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "location", "start_location", "target_point", "x", "y", "z",
            "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note", "gather",
-           "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id"]
+           "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id", "setup_point"]
 
 
 def read_tsv(path: Path) -> list[list[str]]:
@@ -67,6 +67,22 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
     elsewhere_file = data / "elsewhere.tsv"
     elsewhere = ({r[0]: r[1] for r in read_tsv(elsewhere_file) if len(r) > 2 and r[2] == "verified"}
                  if elsewhere_file.exists() else {})
+
+    # Where the step's own party set-up puts the party (data/party_setup.tsv, tools/party_setup.py): its first named
+    # point and that point's distance from the step's start point, "point@metres". The game starts such steps there
+    # (seen 2026-11-26: Chapter 3 050 at the Cave points, 102 m; 060 at the Bank points, 294 m), so the core accepts a
+    # landing there.
+    setup_points = {}
+    ps = data / "party_setup.tsv"
+    if ps.exists():
+        prow = [r for r in read_tsv(ps)]
+        head = prow[0] if prow and prow[0][0] == "row" else None
+        if head and "placement" in head:
+            i = head.index("placement")
+            for r in prow[1:]:
+                m = re.search(r"=[\w-]+:(\w+)\((\d+)m\)", r[i] if len(r) > i else "")
+                if m:
+                    setup_points[r[0]] = f"{m.group(1)}@{m.group(2)}"
 
     # The game's own location jump (tools/location_jump.py): the Chapter clone, its menu index and a check flag.
     lj = {p["step"]: p for p in location_jump.plan(export)}
@@ -109,6 +125,7 @@ def build(export: Path, data: Path = DATA) -> list[dict]:
             "lj_flag": lj[r["Name"]]["flag"] if r["Name"] in lj else "",
             "story_row": lj[r["Name"]]["story_row"] if r["Name"] in lj else "",
             "title_id": lj[r["Name"]]["title_id"] if r["Name"] in lj else "",
+            "setup_point": setup_points.get(r["Name"], ""),
         })
     out.sort(key=lambda x: (x["chapter_no"], int(x["type"]), x["sort"], x["row"]))
     return out

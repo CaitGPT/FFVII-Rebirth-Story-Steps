@@ -56,6 +56,10 @@ jump.DEFAULTS = {
     -- elsewhere.tsv) pass the guard at their expected distance from the start, within these.
     elsewhere_tol_m = 75,
     elsewhere_tol_pct = 15,
+    -- A landing at the step's party set-up point (catalogue setup_point) counts as placed when the point resolves
+    -- and the player is within placed_far_cm of it, or, unresolved, at its distance from the start within these.
+    setup_tol_m = 30,
+    setup_tol_pct = 15,
     -- The cover (storysteps/cover.lua) adds: cover = "auto" | "loading_screen" | "camera" | "none", and its timings.
 }
 for k, v in pairs(cover.DEFAULTS) do jump.DEFAULTS[k] = v end
@@ -231,8 +235,25 @@ function jump.settle(R)
             end
             -- A position far from the step's start point means the placement went wrong (seen 2026-11-24: a
             -- teleport to stale coordinates left the player in a black void 7.9 km away).
+            -- Unless the step's own party set-up put the party at its point (catalogue setup_point, "point@metres"):
+            -- the game starts such steps there (2026-11-26, Chapter 3 050 at the Cave points, 060 at the Bank).
+            -- Not for steps whose set-up point is where members wait apart (elsewhere): that isn't the player's.
             if dist2d(p, target) > o.placed_far_cm then
-                return finish(false, "placed_far_from_start", tostring(result.start_m) .. " m")
+                local point, metres = tostring(step.setup_point or ""):match("^([%w_]+)@(%d+)$")
+                local accepted = false
+                if point and (step.elsewhere or "") == "" then
+                    local live = g.target_point(point)
+                    if live and dist2d(p, live) <= o.placed_far_cm then
+                        accepted, result.placed_at = true, "party_setup_point"
+                    elseif not live and math.abs(result.start_m - tonumber(metres))
+                        <= math.max(o.setup_tol_m, tonumber(metres) * o.setup_tol_pct / 100) then
+                        accepted, result.placed_at = true, "party_setup_distance"
+                    end
+                end
+                if not accepted then
+                    return finish(false, "placed_far_from_start", tostring(result.start_m) .. " m")
+                end
+                result.open[#result.open + 1] = "placed_by_party_setup"
             end
         end
         -- The area around the start point has streamed in (IsStable held): the cover comes down.

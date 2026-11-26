@@ -26,7 +26,10 @@ function fake.new(over)
         if s.unloaded_points then return nil end
         local r = s.catalogue and s.catalogue.by_tp and s.catalogue.by_tp[name]
         local f = s.frame or {x = 0, y = 0}
-        if not r then return {x = 0, y = 0, z = 0} end
+        if not r then
+            if s.unknown_points_nil then return nil end -- as the game: an unloaded or unknown point
+            return {x = 0, y = 0, z = 0}
+        end
         return {x = r.x + f.x, y = r.y + f.y, z = r.z}
     end
     function g.snapshot()

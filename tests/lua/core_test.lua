@@ -492,6 +492,27 @@ test("location jump: presses the step's row, waits for the new world, applies th
     eq(r.step_flag, true); eq(r.start_m, 0); eq(r.cover, "loading_screen"); eq(#r.open, 0)
     eq(g.state.ls_visible, false, "nothing left on screen")
 end)
+test("location jump: a landing at the step's party set-up point is placed (Mythril Mine 050/060), elsewhere fails", function()
+    local function attempt(setup_point, dx)
+        local g, step = lj_game("Chapt_0002_120")
+        g.state.lj_point = {x = (step.x or 0) + dx, y = step.y or 0, z = step.z or 0}
+        g.state.catalogue, g.state.unknown_points_nil = {by_tp = TP}, true
+        local old = step.setup_point
+        step.setup_point = setup_point
+        local ok, r = pcall(lj_run, g, ctx(g), "Chapt_0002_120")
+        step.setup_point = old
+        assert(ok, r)
+        return r
+    end
+    local r = attempt("obl_Point_Bank@285", 28500)
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    eq(r.placed_at, "party_setup_distance")
+    local noted = false
+    for _, x in ipairs(r.open) do if x == "placed_by_party_setup" then noted = true end end
+    eq(noted, true, "noted in open")
+    eq(attempt("obl_Point_Bank@100", 28500).reason, "placed_far_from_start", "not the set-up point's distance")
+    eq(attempt("", 28500).reason, "placed_far_from_start", "no set-up point")
+end)
 test("location jump: pressed=true (the player pressed the row) watches and applies without pressing", function()
     local g, step = lj_game("Chapt_0002_120")
     g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end

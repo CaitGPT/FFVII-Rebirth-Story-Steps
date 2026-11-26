@@ -50,6 +50,15 @@ elseif verb == "jump" then
     if not step then return "LJ jump refused " .. tostring(why) end
     core:jump_via_location(row, opts, function(r) log("LJ result " .. dump(r)) end)
     return "LJ jump pressed row " .. tostring(step.lj_index) .. " for " .. row .. ": answer the prompts"
+elseif verb == "flags" then
+    -- flags <id> [<id> ...]: the story flags as the game has them (EndDataBaseAPI.IsStoryFlag)
+    local db = StaticFindObject("/Script/EndGame.Default__EndDataBaseAPI")
+    local out = {}
+    for i = 2, #words do
+        local okf, v = pcall(function() return db:IsStoryFlag(FName(words[i])) end)
+        out[#out + 1] = words[i] .. "=" .. (okf and tostring(v) or "err")
+    end
+    return "LJ flags progress=" .. tostring(g.progress()) .. " " .. table.concat(out, " ")
 elseif verb == "cancel" then
     core:cancel_location_jump()
     return "LJ cancel requested"
