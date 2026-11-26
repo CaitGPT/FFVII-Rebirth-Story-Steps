@@ -84,8 +84,9 @@ class Fixture(unittest.TestCase):
         tables = {t["asset"].rsplit("/", 1)[-1]: t["rows"] for t in spec["tables"]}
         chapter = {r["name"]: r for r in tables["Chapter.uasset"]}
         self.assertEqual(chapter["Chapt_0002_030_L"]["cloneFrom"], "Chapt_0002_030")
-        self.assertEqual(chapter["Chapt_0002_030_L"]["set"], chapter["Chapt_0002_030"]["set"], "cleaned like its step")
-        self.assertEqual(chapter["Chapt_0002_900_L"]["set"], {})
+        clone = {k: v for k, v in chapter["Chapt_0002_030_L"]["set"].items() if k != "UniqueIndex"}
+        self.assertEqual(clone, chapter["Chapt_0002_030"]["set"], "cleaned like its step (with its own UniqueIndex)")
+        self.assertEqual(set(chapter["Chapt_0002_900_L"]["set"]), {"UniqueIndex"})
         jumps = tables["StoryJump.uasset"]
         self.assertEqual([j["name"] for j in jumps],
                          ["SSC_LJ_Chapt_0002_030", "SSC_LJ_Chapt_0002_140", "SSC_LJ_Chapt_0002_900"])
@@ -172,6 +173,13 @@ class RealExport(unittest.TestCase):
         planned = {p["step"] for p in plan}
         self.assertTrue(set(extras) <= planned and not set(extras.values()) & planned)
         self.assertLessEqual(vanilla + len(plan), location_jump.MAX_JUMP_ROWS)
+
+    def test_chapter_clones_have_their_own_unique_index(self):
+        from tools import location_jump
+        clones, _, _ = location_jump.spec_tables(EXPORT, {})
+        vanilla = [int(r["UniqueIndex"]) for r in read_table(EXPORT / "Chapter.csv") if r.get("UniqueIndex")]
+        mine = [c["set"]["UniqueIndex"] for c in clones]
+        self.assertEqual(len(set(vanilla + mine)), len(vanilla) + len(mine))
 
     def test_catalogue_matches_the_shipped_file(self):
         rows = build_catalogue.build(EXPORT)

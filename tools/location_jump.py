@@ -21,6 +21,7 @@ No other mod of ours edits StoryJump or ChapterReset; none edits Chapter.
 from __future__ import annotations
 
 import re
+import zlib
 from pathlib import Path
 
 try:
@@ -137,10 +138,23 @@ def spec_tables(export: Path, cleaned: dict[str, dict]) -> tuple[list[dict], lis
     """The Chapter clone rows, the StoryJump rows and the ChapterReset rows. `cleaned` maps a step to the `set`
     block the cleaning gave it (the clone gets the same, so it is cleaned too)."""
     chapter_rows, jump_rows, reset_rows = [], [], []
+    # Each Chapter clone gets its own UniqueIndex: vanilla's are all distinct, and a clone kept its source's (offline
+    # review 2026-11-26, D:\AgentWork\story-steps-core-notes\core-pak-hang-2026-11-26.md: a candidate cause of a
+    # save-load hang; Abandoned Dock, a second clone of Chapt_0002_100, made a third copy and crashed its jump).
+    used = {int(r["UniqueIndex"]) for r in read_table(export / "Chapter.csv") if r.get("UniqueIndex")}
+
+    def fresh_index(name: str) -> int:
+        v = zlib.crc32(name.encode("ascii")) & 0x7FFFFFFF
+        while v in used or v == 0:
+            v = (v + 1) & 0x7FFFFFFF
+        used.add(v)
+        return v
+
     for p in plan(export):
         src = p.get("clone_from", p["step"])
         chapter_rows.append({"name": p["row"], "cloneFrom": src,
-                             "set": {**cleaned.get(src, {}), **p.get("extra_set", {})}})
+                             "set": {**cleaned.get(src, {}), **p.get("extra_set", {}),
+                                     "UniqueIndex": fresh_index(p["row"])}})
         shown = {"ChapterID": p["row"], "LocationId": p["location"]}
         if p.get("title_id"):
             shown.update({"TitleTextID": p["title_id"], "ChapterInfo": p["desc_id"], "BillboardImage": p["image"]})
