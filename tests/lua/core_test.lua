@@ -651,6 +651,16 @@ test("location jump: refusals change nothing", function()
     rec.lj_index = old
     eq(r.reason, "no_location_jump_row")
 end)
+test("location jump: rows the core hid before the list drew still count (StoryStepsCore.LocationRows)", function()
+    local g = lj_game("Chapt_0002_120", {cs_rows = 14})
+    local c = ctx(g)
+    c.rows_total = nil
+    local a = setmetatable({catalogue = cat, game = g, shared_get = function(name)
+        return name == "StoryStepsCore.LocationRows" and 388 or nil end}, {__index = api})
+    eq(a:shared_rows_total(), 388)
+    a.shared_get = function() return nil end
+    eq(a:shared_rows_total(), nil)
+end)
 test("location jump: rows hidden by the mod still count (rows_total from api:hide_location_rows)", function()
     local g = lj_game("Chapt_0002_120", {cs_rows = 14})
     local r = lj_run(g, ctx(g, {rows_total = 388}), "Chapt_0002_120")

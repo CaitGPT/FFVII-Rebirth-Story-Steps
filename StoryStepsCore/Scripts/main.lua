@@ -54,3 +54,22 @@ local pak = false
 for _, p in ipairs(api.pak_paths(DIR)) do pak = pak or util.read_file(p) ~= nil end
 shared_set("StoryStepsCore.PakInstalled", pak)
 if not pak then log("the shared pak " .. api.PAK .. " is not installed: step jumps are refused") end
+
+-- The pak's location rows in the vanilla Chapter Select list: hidden before the list draws its first cell, for every
+-- mod that ships the core (Boss Rematch alone too). A post-hook on the System menu's left-menu press, which creates
+-- the Chapter Select menu and fills its list inside the call; the full row count is published for the location jump's
+-- check (StoryStepsCore.LocationRows), since the list then reports 14. Owner-noticed 2026-11-27: without it the list
+-- drew all rows past the screen ("Chapter 10 ..."), and Chapter Select Plus's own hide came 1 s late.
+if pak then
+    local game = require("storysteps.game_ue4ss").new(log)
+    local hooked, err = pcall(RegisterHook, "/Script/EndGame.EndMainSystemMenu:OnLeftMenuPressedItem", function()
+        local ok, total = pcall(game.cs_menu_hide_early, 14)
+        if ok and total then
+            shared_set("StoryStepsCore.LocationRows", total)
+            log("chapter select: location rows hidden before drawing (" .. tostring(total) .. " -> 14)")
+        elseif not ok then
+            log("chapter select: early hide failed: " .. tostring(total))
+        end
+    end)
+    if not hooked then log("chapter select: no early hide (hook failed: " .. tostring(err) .. ")") end
+end

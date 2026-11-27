@@ -284,6 +284,19 @@ function M.new(log)
         if not l then return nil end
         return safe(function() return l:GetSelectedIndex(0) end), safe(function() return m:GetAddress() end)
     end
+    -- Right after the System menu's "Chapter Selection" press the new menu has read every StoryJump row (ItemCount =
+    -- 14 + the pak's location rows) but Slate hasn't built a cell yet (read in the exe, 2026-11-27: NativeConstruct
+    -- runs inside the press, SetItemCount + RefreshItems, cells come later). Repeating the game's own pair with 14
+    -- then keeps the location rows from ever being drawn. Returns the full row count when it hid them, else nil.
+    function g.cs_menu_hide_early(n)
+        local m = cs_menu()
+        local l = m and cs_list(m)
+        if not l then return nil end
+        local total = safe(function() return l.ItemCount end)
+        if type(total) ~= "number" or total <= n then return nil end
+        local ok = pcall(function() l:SetItemCount(n); l:RefreshItems() end)
+        return ok and total or nil
+    end
     -- Show only the first n cells (the pak's rows stay pressable by index).
     function g.cs_menu_show_rows(n)
         local m = cs_menu()

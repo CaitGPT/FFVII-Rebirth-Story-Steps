@@ -73,9 +73,17 @@ function api:difficulties()
     return rules.difficulties(self.game.is_flag)
 end
 
+-- The menu's full row count when the core hid the location rows before the list drew (main.lua publishes it as
+-- StoryStepsCore.LocationRows); nil when unknown.
+function api:shared_rows_total()
+    if self.shared_get then return self.shared_get("StoryStepsCore.LocationRows") end
+    local ok, v = pcall(function() return ModRef:GetSharedVariable("StoryStepsCore.LocationRows") end)
+    return ok and type(v) == "number" and v > 0 and v or nil
+end
+
 function api:context()
     return {catalogue = self.catalogue, game = self.game, marker = self:marker(), pak_installed = self:pak_installed(),
-        rows_total = self.rows_total}
+        rows_total = self.rows_total or self:shared_rows_total()}
 end
 
 function api:check(row, opts)
