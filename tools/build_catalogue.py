@@ -84,6 +84,9 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
     # point and that point's distance from the step's start point, "point@metres". The game starts such steps there
     # (seen 2026-11-26: Chapter 3 050 at the Cave points, 102 m; 060 at the Bank points, 294 m), so the core accepts a
     # landing there.
+    # A solo set-up (act..._SetParty_YuffieSolo / _CloudSolo) gives the player that one member: its point, or none when
+    # the set-up doesn't place them (seen 2026-11-27: Junon 610 starts Yuffie at her point 39 m away; the first named
+    # point was Aerith's, 9 m, and for the CloudSolo steps 630-680 it would have excused Cloud at Aerith's point).
     setup_points = {}
     ps = data / "party_setup.tsv"
     if ps.exists():
@@ -91,8 +94,12 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
         head = prow[0] if prow and prow[0][0] == "row" else None
         if head and "placement" in head:
             i = head.index("placement")
+            a = head.index("party_action") if "party_action" in head else None
             for r in prow[1:]:
-                m = re.search(r"=[\w-]+:(\w+)\((\d+)m\)", r[i] if len(r) > i else "")
+                placement = r[i] if len(r) > i else ""
+                solo = re.search(r"_SetParty_([A-Za-z]+?)Solo$", r[a] if a is not None and len(r) > a else "")
+                who = rf"\b{solo.group(1)}" if solo else ""
+                m = re.search(who + r"=[\w-]+:(\w+)\((\d+)m\)", placement)
                 if m:
                     setup_points[r[0]] = f"{m.group(1)}@{m.group(2)}"
 

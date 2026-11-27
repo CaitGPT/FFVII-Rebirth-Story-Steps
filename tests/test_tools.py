@@ -205,6 +205,16 @@ class RealExport(unittest.TestCase):
         self.assertEqual(rows["Chapt_0012_133"]["sort"], 12133)
         self.assertEqual(rows["Chapt_0004_540"]["progress"], 4540)
 
+    def test_catalogue_setup_point_follows_a_solo_set_up(self):
+        # Junon 610 (act1350_SetParty_YuffieSolo) starts Yuffie at her point 39 m away (seen 2026-11-27); the CloudSolo
+        # steps place only the others, so they excuse no landing. Other set-ups keep their first named point.
+        from tools import build_catalogue
+        rows = {r["row"]: r for r in build_catalogue.build(EXPORT)}
+        self.assertEqual(rows["Chapt_0004_610"]["setup_point"], "obl1350_Point_Yuffie_ElJunon0010@39")
+        for s in ("630", "640", "650", "660", "670", "680"):
+            self.assertEqual(rows[f"Chapt_0004_{s}"]["setup_point"], "")
+        self.assertTrue(rows["Chapt_0004_570"]["setup_point"].startswith("obl1350_Point_Barret_AlJunonTaihi@"))
+
     def test_row_fix_starts_chapter_4_steps_080_and_090(self):
         # Chapt_0004_040 completes Step075 without starting Step080; Chapt_0004_090 sets no story at all.
         from tools import build_pak_spec
