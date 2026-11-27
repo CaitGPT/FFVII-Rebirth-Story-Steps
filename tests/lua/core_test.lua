@@ -498,6 +498,7 @@ test("location jump: checks the progress the game reports, not the sort (the Cha
     local step = cat:get("Chapt_0012_133")
     eq(step.sort, 12133); eq(step.progress, 12130)
     local g = lj_game("Chapt_0012_133", {target_sort = 12130, lj_sorts = {[step.lj_index] = 12130}})
+    g.state.flags = {stfStory2350_GOLDS_ch12_datePartner_isBarret = true} -- a partner rows needs one (requires_any)
     local r = lj_run(g, ctx(g), "Chapt_0012_133")
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
     eq(r.step_state, "applied")
@@ -562,6 +563,18 @@ test("location jump: reapply_on_flag gives an unset check flag one more apply (o
     g.state.on_jump = function(s) s.flags = {} end
     r = lj_run(g, ctx(g), "Chapt_0002_120")
     eq(r.applied, 1); eq(#g.calls, 2)
+end)
+test("location jump: a date-partner step needs a partner set and keeps it (owner 2026-11-27)", function()
+    local step = cat:get("Chapt_0012_131")
+    eq(type(step.requires_any), "table"); eq(#step.requires_any, 6)
+    local g = lj_game("Chapt_0012_131", {target_sort = 12130, lj_sorts = {[step.lj_index] = 12130}})
+    g.state.flags = {}
+    local r = lj_run(g, ctx(g), "Chapt_0012_131")
+    eq(r.reason, "requires_flag_unset"); eq(#g.calls, 0, "nothing pressed")
+    g = lj_game("Chapt_0012_131", {target_sort = 12130, lj_sorts = {[step.lj_index] = 12130}})
+    g.state.flags = {stfStory2350_GOLDS_ch12_datePartner_isTifa = true}
+    r = lj_run(g, ctx(g), "Chapt_0012_131")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
 end)
 test("location jump: a step whose location row writes another progress (lj_progress) passes both checks", function()
     -- Chapter 5 020 (2026-11-27): the location jump lands at 5019 (the tournament ending), applying the row sets 5020.

@@ -67,6 +67,15 @@ function locjump.check(ctx, row, opts)
     if #gaps > 0 and not o.allow_gaps then return nil, "known_gap", table.concat(gaps, ","), info end
     if not step.lj_index or step.lj_row == "" then return nil, "no_location_jump_row", nil, info end
     local g = ctx.game
+    -- requires_any (data/requires_flag.tsv): at least one of these story flags must be set (Chapter 12's date-partner
+    -- steps keep the player's partner, owner 2026-11-27, and can't run with none).
+    if type(step.requires_any) == "table" and #step.requires_any > 0 then
+        local any = false
+        for _, f in ipairs(step.requires_any) do
+            if g.is_flag and g.is_flag(f) then any = true; break end
+        end
+        if not any then return nil, "requires_flag_unset", table.concat(step.requires_any, ","), info end
+    end
     if not g.cs_menu_open or not g.cs_menu_open() then return nil, "chapter_select_closed", nil, info end
     -- The menu lists every StoryJump row: fewer rows than the step's index means the installed pak has no
     -- location-jump rows (an older core pak).

@@ -29,6 +29,10 @@ function catalogue.parse(text)
                         local list = {}
                         for f, b in v:gmatch("([%w_]+)=([01])") do list[#list + 1] = {name = f, value = (b == "1")} end
                         v = list
+                    elseif name == "requires_any" then
+                        local list = {}
+                        for f in v:gmatch("[^,]+") do list[#list + 1] = f end
+                        v = list
                     elseif name == "gap" or name == "lj_gap" then
                         local gaps = {}
                         for g in v:gmatch("[^,]+") do gaps[#gaps + 1] = g end

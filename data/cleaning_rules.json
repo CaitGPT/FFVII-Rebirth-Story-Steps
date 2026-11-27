@@ -107,56 +107,110 @@
   "Chapt_0012_130": {
    "replace_actions": {
     "acg2350_DEBUG_ch12_asc130": [
-     "act2350_setFlag_datePartner_ch12_allOFF",
-     "acg2350_DEBUG_ch12_asc130"
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
     ]
    },
-   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+   "why": "Owner 2026-11-27: keep the player's date partner. Replaces the earlier allOFF fix: drops the row's own partner set (act2350_setFlag_datePartner_ch12_isTifa) and its lock (act2350_partyLock_lockTifa, conditioned on that partner); the rest of the group is kept. The partner's party set and lock come from the asc's scg2350_partyManager_ch12_040 (acg2350_partySet_datePartner_ch12_beforeColosseum + acg2350_partyLock, conditioned per partner), so they follow the save's flag. Nothing else on the jump writes the six datePartner flags (Chapt_None; in no ChapterReset chain). A save with no partner flag needs the core's pre-jump rule (section D). Not yet checked in game."
   },
   "Chapt_0012_131": {
    "replace_actions": {
     "acg2350_DEBUG_ch12_asc131": [
-     "act2350_setFlag_datePartner_ch12_allOFF",
-     "acg2350_DEBUG_ch12_asc131"
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
     ]
    },
-   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+   "why": "Owner 2026-11-27: keep the player's date partner. Replaces the earlier allOFF fix: drops the row's own partner set (act2350_setFlag_datePartner_ch12_isAerith) and its lock (act2350_partyLock_lockAerith, conditioned on that partner); the rest of the group is kept. The partner's party set and lock come from the asc's scg2350_partyManager_ch12_040 (acg2350_partySet_datePartner_ch12_beforeColosseum + acg2350_partyLock, conditioned per partner), so they follow the save's flag. Nothing else on the jump writes the six datePartner flags (Chapt_None; in no ChapterReset chain). A save with no partner flag needs the core's pre-jump rule (section D). Not yet checked in game."
   },
   "Chapt_0012_132": {
    "replace_actions": {
     "acg2350_DEBUG_ch12_asc132": [
-     "act2350_setFlag_datePartner_ch12_allOFF",
-     "acg2350_DEBUG_ch12_asc132"
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
     ]
    },
-   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+   "why": "Owner 2026-11-27: keep the player's date partner. Replaces the earlier allOFF fix: drops the row's own partner set (act2350_setFlag_datePartner_ch12_isYuffie) and its lock (act2350_partyLock_lockYuffie, conditioned on that partner); the rest of the group is kept. The partner's party set and lock come from the asc's scg2350_partyManager_ch12_040 (acg2350_partySet_datePartner_ch12_beforeColosseum + acg2350_partyLock, conditioned per partner), so they follow the save's flag. Nothing else on the jump writes the six datePartner flags (Chapt_None; in no ChapterReset chain). A save with no partner flag needs the core's pre-jump rule (section D). Not yet checked in game."
   },
   "Chapt_0012_133": {
    "replace_actions": {
     "acg2350_DEBUG_ch12_asc133": [
-     "act2350_setFlag_datePartner_ch12_allOFF",
-     "acg2350_DEBUG_ch12_asc133"
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
     ]
    },
-   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+   "why": "Owner 2026-11-27: keep the player's date partner. Replaces the earlier allOFF fix: drops the row's own partner set (act2350_setFlag_datePartner_ch12_isBarret) and its lock (act2350_partyLock_lockBarret, conditioned on that partner); the rest of the group is kept. The partner's party set and lock come from the asc's scg2350_partyManager_ch12_040 (acg2350_partySet_datePartner_ch12_beforeColosseum + acg2350_partyLock, conditioned per partner), so they follow the save's flag. Nothing else on the jump writes the six datePartner flags (Chapt_None; in no ChapterReset chain). A save with no partner flag needs the core's pre-jump rule (section D). Not yet checked in game."
   },
   "Chapt_0012_134": {
    "replace_actions": {
     "acg2350_DEBUG_ch12_asc134": [
-     "act2350_setFlag_datePartner_ch12_allOFF",
-     "acg2350_DEBUG_ch12_asc134"
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
     ]
    },
-   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+   "why": "Owner 2026-11-27: keep the player's date partner. Replaces the earlier allOFF fix: drops the row's own partner set (act2350_setFlag_datePartner_ch12_isRedXIII) and its lock (act2350_partyLock_lockRedxiii, conditioned on that partner); the rest of the group is kept. The partner's party set and lock come from the asc's scg2350_partyManager_ch12_040 (acg2350_partySet_datePartner_ch12_beforeColosseum + acg2350_partyLock, conditioned per partner), so they follow the save's flag. Nothing else on the jump writes the six datePartner flags (Chapt_None; in no ChapterReset chain). A save with no partner flag needs the core's pre-jump rule (section D). Not yet checked in game."
   },
   "Chapt_0012_135": {
    "replace_actions": {
     "acg2350_DEBUG_ch12_asc135": [
-     "act2350_setFlag_datePartner_ch12_allOFF",
-     "acg2350_DEBUG_ch12_asc135"
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
     ]
    },
-   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+   "why": "Owner 2026-11-27: keep the player's date partner. Replaces the earlier allOFF fix: drops the row's own partner set (act2350_setFlag_datePartner_ch12_isHazure) and its lock (act2350_partyLock_lockCaitsith, conditioned on that partner); the rest of the group is kept. The partner's party set and lock come from the asc's scg2350_partyManager_ch12_040 (acg2350_partySet_datePartner_ch12_beforeColosseum + acg2350_partyLock, conditioned per partner), so they follow the save's flag. Nothing else on the jump writes the six datePartner flags (Chapt_None; in no ChapterReset chain). A save with no partner flag needs the core's pre-jump rule (section D). Not yet checked in game."
   },
   "Chapt_0012_138debug1": {
    "replace_actions": {
@@ -491,6 +545,113 @@
     "stfStory2100_Ch06_CloudPart"
    ],
    "why": "Same step as Chapt_0006_0300 (CloudPart current; its asc2100_COSTA_Ch06_399 assigns no StoryManager state). Needed with the 0300 fix: otherwise the Story names give 0399 the stray sub-step 2100_Ch06_Start_In_HotelA (act2100_Ch06_Start_End raises Start_In_HotelA without its _End) once 0300 shows CloudPart. Adds the game's own chain up to scg2100_StoryManager_CloudPart, as for 0300. Derived offline; to verify in the game."
+  },
+  "Chapt_0012_120": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc120": [
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner. Drops the row's own partner set (Type 202 act2350_setFlag_datePartner_ch12_isTifa); the rest of the group is kept as is. Nothing else on the jump writes the six stfStory2350_GOLDS_ch12_datePartner_is* flags (Chapt_None; in no ChapterReset chain), so the save's partner stays, and the asc2350_GOLDS_ch12_120 branches (tonberry-room positions, BGM, plvCtrl_progress_110<partner>, partyManager_ch12_030) follow it. A save with no partner flag needs the core's pre-jump rule (csp-ch12-datepartner-20261127.md section D). Not yet checked in game."
+  },
+  "Chapt_0012_121": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc121": [
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner. Drops the row's own partner set (Type 202 act2350_setFlag_datePartner_ch12_isAerith); the rest of the group is kept as is. Nothing else on the jump writes the six stfStory2350_GOLDS_ch12_datePartner_is* flags (Chapt_None; in no ChapterReset chain), so the save's partner stays, and the asc2350_GOLDS_ch12_120 branches (tonberry-room positions, BGM, plvCtrl_progress_110<partner>, partyManager_ch12_030) follow it. A save with no partner flag needs the core's pre-jump rule (csp-ch12-datepartner-20261127.md section D). Not yet checked in game."
+  },
+  "Chapt_0012_122": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc122": [
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner. Drops the row's own partner set (Type 202 act2350_setFlag_datePartner_ch12_isYuffie); the rest of the group is kept as is. Nothing else on the jump writes the six stfStory2350_GOLDS_ch12_datePartner_is* flags (Chapt_None; in no ChapterReset chain), so the save's partner stays, and the asc2350_GOLDS_ch12_120 branches (tonberry-room positions, BGM, plvCtrl_progress_110<partner>, partyManager_ch12_030) follow it. A save with no partner flag needs the core's pre-jump rule (csp-ch12-datepartner-20261127.md section D). Not yet checked in game."
+  },
+  "Chapt_0012_123": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc123": [
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner. Drops the row's own partner set (Type 202 act2350_setFlag_datePartner_ch12_isBarret); the rest of the group is kept as is. Nothing else on the jump writes the six stfStory2350_GOLDS_ch12_datePartner_is* flags (Chapt_None; in no ChapterReset chain), so the save's partner stays, and the asc2350_GOLDS_ch12_120 branches (tonberry-room positions, BGM, plvCtrl_progress_110<partner>, partyManager_ch12_030) follow it. A save with no partner flag needs the core's pre-jump rule (csp-ch12-datepartner-20261127.md section D). Not yet checked in game."
+  },
+  "Chapt_0012_124": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc124": [
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner. Drops the row's own partner set (Type 202 act2350_setFlag_datePartner_ch12_isRedXIII); the rest of the group is kept as is. Nothing else on the jump writes the six stfStory2350_GOLDS_ch12_datePartner_is* flags (Chapt_None; in no ChapterReset chain), so the save's partner stays, and the asc2350_GOLDS_ch12_120 branches (tonberry-room positions, BGM, plvCtrl_progress_110<partner>, partyManager_ch12_030) follow it. A save with no partner flag needs the core's pre-jump rule (csp-ch12-datepartner-20261127.md section D). Not yet checked in game."
+  },
+  "Chapt_0012_125": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch12_asc125": [
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_3Dbattler_open_ch12",
+     "act2350_setflag_3Dbattler_open_ch12_04open",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner. Drops the row's own partner set (Type 202 act2350_setFlag_datePartner_ch12_isHazure); the rest of the group is kept as is. Nothing else on the jump writes the six stfStory2350_GOLDS_ch12_datePartner_is* flags (Chapt_None; in no ChapterReset chain), so the save's partner stays, and the asc2350_GOLDS_ch12_120 branches (tonberry-room positions, BGM, plvCtrl_progress_110<partner>, partyManager_ch12_030) follow it. A save with no partner flag needs the core's pre-jump rule (csp-ch12-datepartner-20261127.md section D). Not yet checked in game."
   }
  }
 }

@@ -31,7 +31,7 @@ DEV_NOTES = {"debug", "unconnected", "do-not-run"}
 DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
 COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "progress", "location", "start_location", "target_point", "x", "y", "z",
            "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note", "gather",
-           "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id", "setup_point", "lj_gap", "lj_progress", "post_flags"]
+           "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id", "setup_point", "lj_gap", "lj_progress", "post_flags", "requires_any"]
 
 
 def progress_of(r: dict) -> int:
@@ -87,6 +87,11 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
     lj_file = data / "lj_progress.tsv"
     lj_progress = ({r[0]: int(r[1]) for r in read_tsv(lj_file) if r[0] != "row" and len(r) > 1}
                    if lj_file.exists() else {})
+
+    # Steps refused unless one of these story flags is set (data/requires_flag.tsv): Chapter 12's date-partner steps
+    # keep the player's partner (owner, 2026-11-27) and can't run without one.
+    rq_file = data / "requires_flag.tsv"
+    requires_any = ({r[0]: r[1] for r in read_tsv(rq_file) if r[0] != "row" and len(r) > 1} if rq_file.exists() else {})
 
     # Story flags the core writes directly after the step is applied (data/post_flags.json), for rows whose level runs
     # its own ChangeChapter to the step on arrival and resets them: "flag=1,flag=0" (1 sets, 0 clears).
@@ -169,6 +174,7 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
             "setup_point": setup_points.get(r["Name"], ""),
             "lj_progress": lj_progress.get(r["Name"], ""),
             "post_flags": post_flags.get(r["Name"], ""),
+            "requires_any": requires_any.get(r["Name"], ""),
             # Gaps that still hold on the location jump: those its ChapterReset clone doesn't fix (the whistle).
             "lj_gap": ",".join(g for g in gaps if not (r["Name"] in lj and next(
                 (x for x in rules.get("known_gaps", []) if x["id"] == g), {}).get("location_reset_gives"))),
