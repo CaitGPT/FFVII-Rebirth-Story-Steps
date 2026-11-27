@@ -293,8 +293,39 @@ function M.new(log)
     -- Returns the template's earlier DesiredCount, or nil and why.
     local CS_TEMPLATE = "/Game/Menu/Resident/MainMenu/MainMenu_ChapterSelect_Top.MainMenu_ChapterSelect_Top_C"
         .. ":WidgetTree.ChapterList"
+    local template_path, template_logged = CS_TEMPLATE, false
+    local function cs_template()
+        local t = safe(StaticFindObject, template_path)
+        if valid(t) then return t end
+        -- Not found by that path: look for the Blueprint's own ChapterList among all scroll boxes (the template lives
+        -- in the /Game package; the menus' lists live under /Temp/...MenuRenderingWorld) and keep its path.
+        for _, l in ipairs(safe(FindAllOf, "EndVirtualScrollBox") or {}) do
+            if valid(l) then
+                local name = full_name(l)
+                if name:find("MainMenu_ChapterSelect_Top_C", 1, true) and name:sub(-#"ChapterList") == "ChapterList"
+                    and name:find(" /Game/", 1, true) then
+                    local path = name:match("^%S+ (.+)$")
+                    if path and path ~= template_path then
+                        log("chapter select: list template found as " .. path)
+                        template_path = path
+                    end
+                    return l
+                end
+            end
+        end
+        if not template_logged then
+            template_logged = true
+            local seen = {}
+            for _, l in ipairs(safe(FindAllOf, "EndVirtualScrollBox") or {}) do
+                local name = valid(l) and full_name(l) or ""
+                if name:find("ChapterList", 1, true) then seen[#seen + 1] = name end
+            end
+            log("chapter select: no list template among " .. #seen .. " ChapterList(s): " .. table.concat(seen, " | "))
+        end
+        return nil
+    end
     function g.cs_template_size(n)
-        local t = safe(StaticFindObject, CS_TEMPLATE)
+        local t = cs_template()
         if not valid(t) then return nil, "template_not_loaded" end
         local was = safe(function() return t.DesiredCount end)
         if was == nil then return nil, "no_desired_count" end
