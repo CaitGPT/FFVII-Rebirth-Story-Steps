@@ -320,16 +320,18 @@ function M.new(log)
         if not l then return nil, "no_chapter_list" end
         local c = safe(function() return l.ItemCount end)
         if c ~= full or c <= n then return nil, "count " .. tostring(c) end
-        local ok, err = pcall(function() l:SetItemCount(n); l:RefreshItems() end)
+        local ok, err = pcall(function() l:SetDesiredCount(n); l:SetItemCount(n); l:RefreshItems() end)
         if not ok then return nil, tostring(err) end
         return true
     end
-    -- Show only the first n cells (the pak's rows stay pressable by index).
+    -- Show only the first n cells (the pak's rows stay pressable by index). SetItemCount alone left the cells already
+    -- built on screen (owner, 2026-11-27: Chapter 10's rows, the middle of the 388-row box, stayed drawn for as long as
+    -- the menu was open), so the box is also held at n rows (DesiredCount) and redrawn, as the steps page does.
     function g.cs_menu_show_rows(n)
         local m = cs_menu()
         local l = m and cs_list(m)
         if not l then return false, "no_chapter_list" end
-        local ok, err = pcall(function() l:SetItemCount(n) end)
+        local ok, err = pcall(function() l:SetDesiredCount(n); l:SetItemCount(n); l:RefreshItems() end)
         return ok, ok and nil or tostring(err)
     end
     -- Show n cells and redraw them (Chapter Select Plus's steps page remaps which row each cell draws). With more
