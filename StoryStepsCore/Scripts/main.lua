@@ -55,23 +55,60 @@ for _, p in ipairs(api.pak_paths(DIR)) do pak = pak or util.read_file(p) ~= nil 
 shared_set("StoryStepsCore.PakInstalled", pak)
 if not pak then log("the shared pak " .. api.PAK .. " is not installed: step jumps are refused") end
 
--- The pak's location rows in the vanilla Chapter Select list: hidden before the list draws its first cell, for every
--- mod that ships the core (Boss Rematch alone too). A post-hook on the System menu's left-menu press, which creates
--- the Chapter Select menu and fills its list inside the call; the full row count is published for the location jump's
--- check (StoryStepsCore.LocationRows), since the list then reports 14. Owner-noticed 2026-11-27: without it the list
--- drew all rows past the screen ("Chapter 10 ..."), and Chapter Select Plus's own hide came 1 s late.
+-- The pak's location rows in the vanilla Chapter Select list, kept off the screen for every mod that ships the core
+-- (Boss Rematch alone too). Owner-noticed 2026-11-27: the list drew all rows past the screen ("Chapter 10 ..."), and
+-- Chapter Select Plus's own hide came 1 s late. Shrinking the count before the first draw can't hold: the menu's
+-- NativeConstruct is the only code that sets the full count and no hookable event follows it (Epic 1.005, read in the
+-- exe 2026-11-27; a hide in the window before the cells were built was undone). So:
+-- 1. Before the menu exists (the System menu's left-menu press that opens it), the Blueprint's template list gets
+--    DesiredCount 14. Each new menu copies it, so its list is 14 rows tall from the first frame and draws no other row.
+-- 2. Once the list has settled (half a second after its first highlight, which comes after its cells are built), it
+--    is shrunk to 14 cells, so the rows can't be scrolled into either. The full count is published for the location
+--    jump's check (StoryStepsCore.LocationRows), since the list then reports 14.
 if pak then
     local game = require("storysteps.game_ue4ss").new(log)
-    local hooked, err = pcall(RegisterHook, "/Script/EndGame.EndMainSystemMenu:OnLeftMenuPressedItem", function()
-        local ok, total, note = pcall(game.cs_menu_hide_early, 14)
-        if ok and total then
-            shared_set("StoryStepsCore.LocationRows", total)
-            log("chapter select: location rows hidden before drawing (" .. tostring(total) .. " -> 14) " .. tostring(note))
-        elseif not ok then
-            log("chapter select: early hide failed: " .. tostring(total))
-        else
-            log("chapter select: left-menu press, nothing hidden: " .. tostring(note))
+    local VANILLA, SETTLE_MS, STALE_S = 14, 500, 5
+    local sized = false
+    local function size_template(where)
+        local ok, was, why = pcall(game.cs_template_size, VANILLA)
+        if ok and was ~= nil then
+            if was ~= VANILLA then log("chapter select: list template DesiredCount " .. tostring(was) .. " -> 14 (" .. where .. ")") end
+            sized = true
+        elseif not sized then
+            log("chapter select: list template not sized (" .. where .. "): " .. tostring(ok and why or was))
         end
+    end
+    local hooked, err = pcall(RegisterHook, "/Script/EndGame.EndMainSystemMenu:OnLeftMenuPressedItem", function()
+        size_template("press")
     end)
-    if not hooked then log("chapter select: no early hide (hook failed: " .. tostring(err) .. ")") end
+    if not hooked then log("chapter select: no template sizing (hook failed: " .. tostring(err) .. ")") end
+
+    local full, pending_at = 0, nil
+    hooked, err = pcall(RegisterHook, "/Script/EndGame.EndChapterSelectMenu:OnChapterListSelectedIndexChanged", function()
+        if not sized then size_template("highlight") end
+        if pending_at and os.time() - pending_at < STALE_S then return end
+        local ok, count, desired = pcall(game.cs_menu_sizes)
+        if not ok or type(count) ~= "number" then return end
+        if count > full then
+            full = count
+            if full > VANILLA then shared_set("StoryStepsCore.LocationRows", full) end
+        end
+        -- Only the full list (not Chapter Select Plus's steps page, which shows fewer cells).
+        if count <= VANILLA or count ~= full then return end
+        pending_at = os.time()
+        local first_desired = desired
+        ExecuteWithDelay(SETTLE_MS, function()
+            ExecuteInGameThread(function()
+                local okh, done, why = pcall(game.cs_menu_hide_settled, VANILLA, full)
+                pending_at = nil
+                if okh and done then
+                    log("chapter select: location rows hidden (" .. full .. " -> 14, DesiredCount " ..
+                        tostring(first_desired) .. ")")
+                elseif not okh then
+                    log("chapter select: settled hide failed: " .. tostring(done))
+                end
+            end)
+        end)
+    end)
+    if not hooked then log("chapter select: no settled hide (hook failed: " .. tostring(err) .. ")") end
 end
