@@ -3106,68 +3106,6 @@
    ],
    "why": "csp-deep-review Fable pass 2026-11-27 (D:\\FF7RebirthModding\\Research\\csp-deep-review-20261127, proposals-fable.json), offline: the row raises none of Chapter 13's Temple flags; adds the chain the story has by then. Step300 stays open beside the step's own, as in real play (the game closes it only at scg3110_ev3630_End). To verify in the game."
   },
-  "Chapt_0008_520": {
-   "add_flags": [
-    "stfStory2350_GOLDS_ch08_parent",
-    "stfStory2350_GOLDS_ch08_step010_010",
-    "stfStory2350_GOLDS_ch08_step010_020",
-    "stfStory2350_GOLDS_ch08_step010_990",
-    "stfStory2350_GOLDS_ch08_step040_010",
-    "stfStory2350_GOLDS_ch08_step040_012",
-    "stfStory2350_GOLDS_ch08_step040_015",
-    "stfStory2350_GOLDS_ch08_step040_020",
-    "stfStory2350_GOLDS_ch08_step040_990",
-    "stfStory2350_GOLDS_ch08_step050_010",
-    "stfStory2350_GOLDS_ch08_step050_015",
-    "stfStory2350_GOLDS_ch08_step050_016",
-    "stfStory2350_GOLDS_ch08_step050_020",
-    "stfStory2350_GOLDS_ch08_step050_990",
-    "stfStory2350_GOLDS_ch08_step060_010",
-    "stfStory2350_GOLDS_ch08_step060_990",
-    "stfStory2350_GOLDS_ch08_step065_010",
-    "stfStory2350_GOLDS_ch08_step065_990",
-    "stfStory2350_GOLDS_ch08_step070_010",
-    "stfStory2350_GOLDS_ch08_step070_990",
-    "stfStory2350_GOLDS_ch08_step070_s010_010",
-    "stfStory2350_GOLDS_ch08_step070_s010_015",
-    "stfStory2350_GOLDS_ch08_step070_s010_020",
-    "stfStory2350_GOLDS_ch08_step070_s010_990",
-    "stfStory2350_GOLDS_ch08_step070_s020_010",
-    "stfStory2350_GOLDS_ch08_step070_s020_020",
-    "stfStory2350_GOLDS_ch08_step070_s020_030",
-    "stfStory2350_GOLDS_ch08_step070_s020_990",
-    "stfStory2350_GOLDS_ch08_step070_s030_010",
-    "stfStory2350_GOLDS_ch08_step070_s030_015",
-    "stfStory2350_GOLDS_ch08_step070_s030_020",
-    "stfStory2350_GOLDS_ch08_step070_s030_990",
-    "stfStory2350_GOLDS_ch08_step070_s040_010",
-    "stfStory2350_GOLDS_ch08_step070_s040_015",
-    "stfStory2350_GOLDS_ch08_step070_s040_020",
-    "stfStory2350_GOLDS_ch08_step070_s040_990",
-    "stfStory2350_GOLDS_ch08_step070_s050_010",
-    "stfStory2350_GOLDS_ch08_step070_s050_015",
-    "stfStory2350_GOLDS_ch08_step070_s050_020",
-    "stfStory2350_GOLDS_ch08_step070_s050_990",
-    "stfStory2350_GOLDS_ch08_step070_s060_010",
-    "stfStory2350_GOLDS_ch08_step070_s060_012",
-    "stfStory2350_GOLDS_ch08_step070_s060_020",
-    "stfStory2350_GOLDS_ch08_step070_s060_990",
-    "stfStory2350_GOLDS_ch08_step080_010",
-    "stfStory2350_GOLDS_ch08_step080_020",
-    "stfStory2350_GOLDS_ch08_step080_990",
-    "stfStory2350_GOLDS_ch08_step080_s010_010",
-    "stfStory2350_GOLDS_ch08_step080_s010_990",
-    "stfStory2350_GOLDS_ch08_step090_010",
-    "stfStory2350_GOLDS_ch08_step090_990",
-    "stfStory2360_UNDRS_Ch08_step110_010",
-    "stfStory2360_UNDRS_Ch08_step110_020",
-    "stfStory2360_UNDRS_Ch08_step110_990",
-    "stfStory2360_UNDRS_Ch08_step130_010",
-    "stfStory2360_UNDRS_Ch08_step130_990",
-    "stfStory2360_UNDRS_Ch08_step140_010"
-   ],
-   "why": "csp-deep-review Fable pass 2026-11-27 (D:\\FF7RebirthModding\\Research\\csp-deep-review-20261127, proposals-fable.json), offline: Chapter 8's Under Saucer rows raise no root flag; adds the chain to 2360_UNDRS_Ch08_step140_010 (from story manager state name scg2360_storyManager_Ch08_Step140_010). To verify in the game."
-  },
   "Chapt_0008_540": {
    "add_flags": [
     "stfStory2350_GOLDS_ch08_parent",
@@ -3320,9 +3258,16 @@
     "stfStory2360_UNDRS_Ch08_step140_s050_990",
     "stfStory2360_UNDRS_Ch08_step140_s060_010",
     "stfStory2360_UNDRS_Ch08_step140_s060_990",
-    "stfStory2360_UNDRS_Ch08_step150_010"
+    "stfStory2360_UNDRS_Ch08_step150_010",
+    "stfStory2360_UNDRS_Ch08_step150_990",
+    "stfStory2360_GOLDS_Ch08_step170_005",
+    "stfStory2360_GOLDS_Ch08_step170_010",
+    "stfStory2360_GOLDS_Ch08_step170_990",
+    "stfStory2360_GOLDS_Ch08_step170_s010_010",
+    "stfStory2360_GOLDS_Ch08_step170_s010_990",
+    "stfStory2360_GOLDS_Ch08_step180_010"
    ],
-   "why": "csp-deep-review Fable pass 2026-11-27 (D:\\FF7RebirthModding\\Research\\csp-deep-review-20261127, proposals-fable.json), offline: Chapter 8's Under Saucer rows raise no root flag; adds the chain to 2360_UNDRS_Ch08_step150_010 (from story manager state name scg2360_storyManager_Ch08_Step150_010_Lose). To verify in the game."
+   "why": "csp-deep-review Fable pass addendum 2026-11-27 (2360-UNDRS StateChange re-exported), offline: the row's own state (scg2360_Ch08_560_Action) runs acgCmn_SetFlag_GOLDS_Ch08_step180_010, so step150 and step170 are complete and step180 started; adds that chain (target 2360_GOLDS_Ch08_step180_010). To verify in the game."
   },
   "Chapt_0008_570": {
    "add_flags": [
@@ -3397,9 +3342,16 @@
     "stfStory2360_UNDRS_Ch08_step140_s050_990",
     "stfStory2360_UNDRS_Ch08_step140_s060_010",
     "stfStory2360_UNDRS_Ch08_step140_s060_990",
-    "stfStory2360_UNDRS_Ch08_step150_010"
+    "stfStory2360_UNDRS_Ch08_step150_010",
+    "stfStory2360_UNDRS_Ch08_step150_990",
+    "stfStory2360_GOLDS_Ch08_step170_005",
+    "stfStory2360_GOLDS_Ch08_step170_010",
+    "stfStory2360_GOLDS_Ch08_step170_990",
+    "stfStory2360_GOLDS_Ch08_step170_s010_010",
+    "stfStory2360_GOLDS_Ch08_step170_s010_990",
+    "stfStory2360_GOLDS_Ch08_step180_010"
    ],
-   "why": "csp-deep-review Fable pass 2026-11-27 (D:\\FF7RebirthModding\\Research\\csp-deep-review-20261127, proposals-fable.json), offline: Chapter 8's Under Saucer rows raise no root flag; adds the chain to 2360_UNDRS_Ch08_step150_010 (from story manager state name scg2360_storyManager_Ch08_Step150_010_Lose). To verify in the game."
+   "why": "csp-deep-review Fable pass addendum 2026-11-27 (2360-UNDRS StateChange re-exported), offline: the row's own state (scg2360_Ch08_570_Action) runs acgCmn_SetFlag_GOLDS_Ch08_step180_010, so step150 and step170 are complete and step180 started; adds that chain (target 2360_GOLDS_Ch08_step180_010). To verify in the game."
   },
   "Chapt_0008_580": {
    "add_flags": [
@@ -3665,7 +3617,7 @@
    ],
    "why": "csp-deep-review Fable pass 2026-11-27 (D:\\FF7RebirthModding\\Research\\csp-deep-review-20261127, proposals-fable.json), offline: Chapter 8's Under Saucer rows raise no root flag; adds the chain to 2360_GOLDA_Ch08_step210_010 (from story manager state name scg2360_storyManager_Ch08_Step210_010). To verify in the game."
   },
-  "Chapt_0008_610": {
+  "Chapt_0008_500": {
    "add_flags": [
     "stfStory2350_GOLDS_ch08_parent",
     "stfStory2350_GOLDS_ch08_step010_010",
@@ -3718,47 +3670,9 @@
     "stfStory2350_GOLDS_ch08_step080_s010_990",
     "stfStory2350_GOLDS_ch08_step090_010",
     "stfStory2350_GOLDS_ch08_step090_990",
-    "stfStory2360_UNDRS_Ch08_step110_010",
-    "stfStory2360_UNDRS_Ch08_step110_020",
-    "stfStory2360_UNDRS_Ch08_step110_990",
-    "stfStory2360_UNDRS_Ch08_step130_010",
-    "stfStory2360_UNDRS_Ch08_step130_990",
-    "stfStory2360_UNDRS_Ch08_step140_010",
-    "stfStory2360_UNDRS_Ch08_step140_020",
-    "stfStory2360_UNDRS_Ch08_step140_990",
-    "stfStory2360_UNDRS_Ch08_step140_s010_010",
-    "stfStory2360_UNDRS_Ch08_step140_s010_990",
-    "stfStory2360_UNDRS_Ch08_step140_s020_010",
-    "stfStory2360_UNDRS_Ch08_step140_s020_990",
-    "stfStory2360_UNDRS_Ch08_step140_s030_010",
-    "stfStory2360_UNDRS_Ch08_step140_s030_990",
-    "stfStory2360_UNDRS_Ch08_step140_s040_010",
-    "stfStory2360_UNDRS_Ch08_step140_s040_990",
-    "stfStory2360_UNDRS_Ch08_step140_s050_010",
-    "stfStory2360_UNDRS_Ch08_step140_s050_990",
-    "stfStory2360_UNDRS_Ch08_step140_s060_010",
-    "stfStory2360_UNDRS_Ch08_step140_s060_990",
-    "stfStory2360_UNDRS_Ch08_step150_010",
-    "stfStory2360_UNDRS_Ch08_step150_990",
-    "stfStory2360_GOLDS_Ch08_step170_005",
-    "stfStory2360_GOLDS_Ch08_step170_010",
-    "stfStory2360_GOLDS_Ch08_step170_990",
-    "stfStory2360_GOLDS_Ch08_step170_s010_010",
-    "stfStory2360_GOLDS_Ch08_step170_s010_990",
-    "stfStory2360_GOLDS_Ch08_step180_010",
-    "stfStory2360_GOLDS_Ch08_step180_990",
-    "stfStory2360_GOLDA_Ch08_step190_010",
-    "stfStory2360_GOLDA_Ch08_step190_020",
-    "stfStory2360_GOLDA_Ch08_step190_990",
-    "stfStory2360_GOLDA_Ch08_step200_010",
-    "stfStory2360_GOLDA_Ch08_step200_990",
-    "stfStory2360_GOLDA_Ch08_step210_010",
-    "stfStory2360_GOLDA_Ch08_step210_990",
-    "stfStory2360_GOLDA_Ch08_step220_010",
-    "stfStory2360_GOLDA_Ch08_step220_990",
-    "stfStory2360_GOLDA_Ch08_step230_010"
+    "stfStory2360_UNDRS_Ch08_step110_010"
    ],
-   "why": "csp-deep-review Fable pass 2026-11-27 (D:\\FF7RebirthModding\\Research\\csp-deep-review-20261127, proposals-fable.json), offline: Chapter 8's Under Saucer rows raise no root flag; adds the chain to 2360_GOLDA_Ch08_step230_010 (from story manager state name scg2360_storyManager_Ch08_Step230_010). To verify in the game."
+   "why": "csp-deep-review Fable pass addendum 2026-11-27 (2360-UNDRS StateChange re-exported), offline: step110 (EV_GOLDE_1420 ends in scg2360_storyManager_Ch08_Step110_010); adds the chain. A re-entry row: the apply puts the story manager back to Init2 with trg2360_Cinema_1420_END spent, so play on once. To verify in the game."
   }
  }
 }
