@@ -68,20 +68,37 @@ if not pak then log("the shared pak " .. api.PAK .. " is not installed: step jum
 if pak then
     local game = require("storysteps.game_ue4ss").new(log)
     local VANILLA, SETTLE_MS, STALE_S = 14, 500, 5
-    local sized = false
+    local sized, last_ok, sized_at = false, nil, nil
+    -- Logs a change between found and not found (not every press).
     local function size_template(where)
-        local ok, was, why = pcall(game.cs_template_size, VANILLA)
-        if ok and was ~= nil then
-            if was ~= VANILLA then log("chapter select: list template DesiredCount " .. tostring(was) .. " -> 14 (" .. where .. ")") end
-            sized = true
-        elseif not sized then
-            log("chapter select: list template not sized (" .. where .. "): " .. tostring(ok and why or was))
+        local ok, was, how = pcall(game.cs_template_size, VANILLA)
+        local found = ok and was ~= nil
+        if found then
+            if was ~= VANILLA then
+                log("chapter select: list template DesiredCount " .. tostring(was) .. " -> 14 (" .. where .. ", by " ..
+                    tostring(how) .. ")")
+            end
+            sized, sized_at = true, os.time()
+        elseif last_ok ~= false then
+            log("chapter select: list template not sized (" .. where .. "): " .. tostring(ok and how or was))
         end
+        last_ok = found
+        return found
     end
     local hooked, err = pcall(RegisterHook, "/Script/EndGame.EndMainSystemMenu:OnLeftMenuPressedItem", function()
         size_template("press")
     end)
     if not hooked then log("chapter select: no template sizing (hook failed: " .. tostring(err) .. ")") end
+    -- The last moment before a new menu copies its list from the template: the menu object exists but its widget tree
+    -- isn't made yet (CreateWidget makes the object, then Initialize copies the tree). Only when the press didn't
+    -- size the template just before (a missed lookup), so normally nothing runs here.
+    hooked, err = pcall(NotifyOnNewObject, "/Script/EndGame.EndChapterSelectMenu", function(menu)
+        if last_ok and sized_at and os.time() - sized_at < 30 then return end
+        local okn, name = pcall(function() return menu:GetFullName() end)
+        if not okn or type(name) ~= "string" or name:find("Default__", 1, true) then return end
+        size_template("new menu")
+    end)
+    if not hooked then log("chapter select: no new-menu sizing (" .. tostring(err) .. ")") end
 
     local full, pending_at = 0, nil
     hooked, err = pcall(RegisterHook, "/Script/EndGame.EndChapterSelectMenu:OnChapterListSelectedIndexChanged", function()
