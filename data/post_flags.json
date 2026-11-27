@@ -174,6 +174,34 @@
    "stfStory_Ch11_Step210_000": true,
    "stfStory_Ch11_Step210_990": true,
    "stfStory_Ch11_Step500_000": true
+  },
+  "Chapt_0012_121": {
+   "stfStory2350_GOLDS_ch12_parent": true,
+   "stfStory2350_GOLDS_ch12_step010_010": true,
+   "stfStory2350_GOLDS_ch12_step010_990": true,
+   "stfStory2350_GOLDS_ch12_step015_010": true,
+   "stfStory2350_GOLDS_ch12_step015_990": true,
+   "stfStory2350_GOLDS_ch12_step030_010": true,
+   "stfStory2350_GOLDS_ch12_step030_020": true,
+   "stfStory2350_GOLDS_ch12_step030_990": true,
+   "stfStory2350_GOLDS_ch12_step030_s001_010": true,
+   "stfStory2350_GOLDS_ch12_step030_s001_990": true,
+   "stfStory2350_GOLDS_ch12_step030_s002_010": true,
+   "stfStory2350_GOLDS_ch12_step030_s002_990": true,
+   "stfStory2350_GOLDS_ch12_step030_s003_010": true,
+   "stfStory2350_GOLDS_ch12_step030_s003_990": true,
+   "stfStory2350_GOLDS_ch12_step030_s004_010": true,
+   "stfStory2350_GOLDS_ch12_step030_s004_990": true,
+   "stfStory2350_GOLDS_ch12_step030_s005_010": true,
+   "stfStory2350_GOLDS_ch12_step030_s005_990": true,
+   "stfStory2350_GOLDS_ch12_step030_s007_010": true,
+   "stfStory2350_GOLDS_ch12_step030_s007_990": true,
+   "stfStory2350_GOLDS_ch12_step030_s010_010": true,
+   "stfStory2350_GOLDS_ch12_step030_s010_990": true,
+   "stfStory2350_GOLDS_ch12_step040_010": true,
+   "stfStory2350_GOLDS_ch12_step040_020": true,
+   "stfStory2350_GOLDS_ch12_step040_990": true,
+   "stfStory2350_GOLDS_ch12_step045_010": true
   }
  }
 }
