@@ -714,6 +714,22 @@ test("location jump: from Zack's segment to Cloud's world the records aren't com
     for _, x in ipairs(r.open or {}) do if x == "setup_not_compared_record_switch" then noted = true end end
     eq(noted, true, "reported in open")
 end)
+test("location jump: a scene or a fight at the step's progress after the apply is done with a note (owner rule)", function()
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.control = false end end -- a scene plays
+    local r = lj_run(g, ctx(g), "Chapt_0002_120", {lj_ready_timeout_ms = 20000})
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    eq(r.open[#r.open], "arrived_in_scene")
+    g = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.control = false; s.battle = true end end
+    r = lj_run(g, ctx(g), "Chapt_0002_120", {lj_ready_timeout_ms = 20000})
+    eq(r.ok, true); eq(r.open[#r.open], "arrived_in_fight")
+    -- paused with no control is no scene: still not_ready
+    g = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.control = false; s.paused = true end end
+    r = lj_run(g, ctx(g), "Chapt_0002_120", {lj_ready_timeout_ms = 20000})
+    eq(r.ok, false); eq(r.reason, "not_ready")
+end)
 test("location jump: levels changed by it still fail (setup_changed), party left behind too", function()
     local g = lj_game("Chapt_0002_120")
     g.state.on_jump = function(s) s.snapshot.members.Cloud.Level = 15 end

@@ -99,6 +99,25 @@ function locjump.run(ctx, row, opts, on_done)
     local R = jump.new_run(ctx, row, o, on_done, info, "location jump")
     local result, finish = R.result, R.finish
     function R.cancel() end
+    -- Owner, 2026-11-27: a step that arrives inside a story scene or a forced fight passes "if the scene starts
+    -- correctly and play continues". When a ready-wait runs out while the game, at the step's progress, is plainly in
+    -- a fight or a scene (not paused, no field control), the jump is reported done with a note instead of failing
+    -- (Chapter 13 230: a scene after the apply; 250: a fight on arrival; 2026-11-27, Evidence-20261127k). The caller
+    -- (the vet tool, or the player) sees play go on; a stuck game shows no fight and no scene ending.
+    local function in_scene_or_fight()
+        if not step then return nil end
+        local p = g.progress()
+        if p ~= step.progress and p ~= (step.lj_progress or step.progress) then return nil end
+        if g.in_battle and g.in_battle() then return "arrived_in_fight" end
+        if g.paused and not g.paused() and g.field_control and not g.field_control() then return "arrived_in_scene" end
+        return nil
+    end
+    local function finish_in_scene(note, stage)
+        result.placed_by = result.placed_by or "location_jump"
+        result.step_state = result.step_state or stage
+        result.open[#result.open + 1] = note
+        return finish(true, nil, note)
+    end
     if not step then finish(false, reason, detail); return R end
     R.step = step
     if g.watchdog then
@@ -171,10 +190,18 @@ function locjump.run(ctx, row, opts, on_done)
             return now - same_since >= o.arrive_stable_ms
         end, function(arrived)
             if R.finished then return end
-            if not arrived then return finish(false, "arrival_not_seen", "progress " .. tostring(g.progress())) end
+            if not arrived then
+                local note = in_scene_or_fight()
+                if note then return finish_in_scene(note, "not_applied") end
+                return finish(false, "arrival_not_seen", "progress " .. tostring(g.progress()))
+            end
             jump.wait_ready(R, function(ready)
                 if R.finished then return end
-                if not ready then return finish(false, "not_ready", "after the location jump") end
+                if not ready then
+                    local note = in_scene_or_fight()
+                    if note then return finish_in_scene(note, "not_applied") end
+                    return finish(false, "not_ready", "after the location jump")
+                end
                 result.placed_by = "location_jump"
                 local p = g.progress()
                 local want = step.lj_progress or step.progress
@@ -246,7 +273,11 @@ function locjump.run(ctx, row, opts, on_done)
                         if not cok then return finish(false, "apply_failed", cerr) end
                         jump.wait_ready(R, function(again)
                             if R.finished then return end
-                            if not again then return finish(false, "not_ready", "after applying the step") end
+                            if not again then
+                                local note = in_scene_or_fight()
+                                if note then return finish_in_scene(note, "applied") end
+                                return finish(false, "not_ready", "after applying the step")
+                            end
                             result.step_state = "applied"
                             result.applied = n
                             post_flags(function()
