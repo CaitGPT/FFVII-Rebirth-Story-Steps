@@ -31,6 +31,7 @@ locjump.DEFAULTS = {
     arrive_timeout_ms = 180000,-- from the jump starting to the new pawn standing in the new world
     lj_ready_timeout_ms = 120000, -- for field control after arrival (a chapter-start scene may play first)
     apply_step = true,         -- apply the step's own state afterwards (ChangeChapter(step, Debug=true))
+    reapply_on_flag = true,    -- apply once more when the step's check flag reads unset after the first apply
     key_items = "report",      -- Chapter Select's own reset may change key items: listed under open, not a failure
     stall_ms = 600000,         -- the whole run, prompts included
     party_wait_ms = 60000,     -- the party guard's wait: after a location jump from Chapter 12 (2026-11-25), the old
@@ -172,22 +173,32 @@ function locjump.run(ctx, row, opts, on_done)
                 R.cover.show(step.location, function()
                     if R.finished then return end
                     result.stage = "apply"
-                    local cok, cerr = g.change_chapter(step.row)
-                    if not cok then return finish(false, "apply_failed", cerr) end
-                    jump.wait_ready(R, function(again)
-                        if R.finished then return end
-                        if not again then return finish(false, "not_ready", "after applying the step") end
-                        result.step_state = "applied"
-                        if step.lj_flag and step.lj_flag ~= "" and g.is_flag then
-                            result.step_flag = g.is_flag(step.lj_flag)
-                            if not result.step_flag then result.open[#result.open + 1] = "step_flag_not_set" end
-                        end
-                        if g.progress() ~= step.progress then
-                            return finish(false, "progress_changed", "progress " .. tostring(g.progress()))
-                        end
-                        R.live = g.target_point(step.target_point) or R.live
-                        jump.settle(R)
-                    end)
+                    -- Some levels run their own ChangeChapter to the step on arrival (an assign state's Type 201
+                    -- action, e.g. Chapter 6 0300/0411/0651's act2100_ChapterStart_COSTA_Ch06_NNN), after ours and
+                    -- without the Debug arrays: the step's story flags are reset again and the arrival has no
+                    -- objective (2026-11-27, Evidence-20261127c: step_flag false, objective_main_chapter_inactive).
+                    -- When the check flag reads unset, apply once more.
+                    local function apply(n)
+                        local cok, cerr = g.change_chapter(step.row)
+                        if not cok then return finish(false, "apply_failed", cerr) end
+                        jump.wait_ready(R, function(again)
+                            if R.finished then return end
+                            if not again then return finish(false, "not_ready", "after applying the step") end
+                            result.step_state = "applied"
+                            result.applied = n
+                            if step.lj_flag and step.lj_flag ~= "" and g.is_flag then
+                                result.step_flag = g.is_flag(step.lj_flag)
+                                if not result.step_flag and n == 1 and o.reapply_on_flag then return apply(2) end
+                                if not result.step_flag then result.open[#result.open + 1] = "step_flag_not_set" end
+                            end
+                            if g.progress() ~= step.progress then
+                                return finish(false, "progress_changed", "progress " .. tostring(g.progress()))
+                            end
+                            R.live = g.target_point(step.target_point) or R.live
+                            jump.settle(R)
+                        end)
+                    end
+                    apply(1)
                 end)
             end, o.lj_ready_timeout_ms)
         end)
