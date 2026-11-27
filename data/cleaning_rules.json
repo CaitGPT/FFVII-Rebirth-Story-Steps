@@ -215,29 +215,26 @@
   "Chapt_0012_138debug1": {
    "replace_actions": {
     "acg2350_DEBUG_ch12_asc130_bossAps": [
-     "act2350_setFlag_datePartner_ch12_allOFF",
-     "acg2350_DEBUG_ch12_asc130_bossAps"
+     "acg2350_partySet_datePartner_ch12_beforeColosseum"
     ]
    },
-   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+   "why": "Owner 2026-11-27: keep the player's date partner (Boss Rematch agreed for its colosseum rows). The group acg2350_DEBUG_ch12_asc130_bossAps set isBarret and Barret's party (act2350_setParty_ch12_043); it is replaced by the game's own acg2350_partySet_datePartner_ch12_beforeColosseum (2350-GOLDS ActionGroup row 65: one of act2350_setParty_ch12_040..045, each gated on scn2350_datePartner_ch12_is<partner>), which partyManager_ch12_040 runs before the colosseum in the story. The partner flags are left alone. Replaces the earlier clear-first fix."
   },
   "Chapt_0012_138debug2": {
    "replace_actions": {
     "acg2350_DEBUG_ch12_asc130_bossTurks": [
-     "act2350_setFlag_datePartner_ch12_allOFF",
-     "acg2350_DEBUG_ch12_asc130_bossTurks"
+     "acg2350_partySet_datePartner_ch12_beforeColosseum"
     ]
    },
-   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+   "why": "Owner 2026-11-27: keep the player's date partner (Boss Rematch agreed for its colosseum rows). The group acg2350_DEBUG_ch12_asc130_bossTurks set isBarret and Barret's party (act2350_setParty_ch12_043); it is replaced by the game's own acg2350_partySet_datePartner_ch12_beforeColosseum (2350-GOLDS ActionGroup row 65: one of act2350_setParty_ch12_040..045, each gated on scn2350_datePartner_ch12_is<partner>), which partyManager_ch12_040 runs before the colosseum in the story. The partner flags are left alone. Replaces the earlier clear-first fix."
   },
   "Chapt_0012_138debug3": {
    "replace_actions": {
     "acg2350_DEBUG_ch12_asc130_bossRufus": [
-     "act2350_setFlag_datePartner_ch12_allOFF",
-     "acg2350_DEBUG_ch12_asc130_bossRufus"
+     "acg2350_partySet_datePartner_ch12_beforeColosseum"
     ]
    },
-   "why": "Its debug group sets one Chapter 12 date partner flag (Type 202) and never clears the others; only act2350_setFlag_datePartner_ch12_allOFF (Type 57, unset) does, and no row runs it. A jump from a save with another partner left two set (Tifa save + 133 gave isTifa and isBarret, Boss Rematch 2026-11-26), and the scn2350 conditions pick the first in their order, so the row's own party set and lock don't run. Clear them all first. Not yet checked in game."
+   "why": "Owner 2026-11-27: keep the player's date partner (Boss Rematch agreed for its colosseum rows). The group acg2350_DEBUG_ch12_asc130_bossRufus set isBarret and Barret's party (act2350_setParty_ch12_043); it is replaced by the game's own acg2350_partySet_datePartner_ch12_beforeColosseum (2350-GOLDS ActionGroup row 65: one of act2350_setParty_ch12_040..045, each gated on scn2350_datePartner_ch12_is<partner>), which partyManager_ch12_040 runs before the colosseum in the story. The partner flags are left alone. Replaces the earlier clear-first fix."
   },
   "Chapt_0004_040": {
    "add_flags": [

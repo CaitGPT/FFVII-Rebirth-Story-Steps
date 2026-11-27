@@ -187,7 +187,7 @@ class RealExport(unittest.TestCase):
     def test_row_fix_keeps_the_players_chapter_12_date_partner(self):
         # Owner, 2026-11-27: "Keep the player's date partner." The date rows (120-125, 130-135) lose their partner
         # group (set, and for 13x the lock) and run its other members; no partner action is left. The colosseum fight
-        # rows (138debug1-3, Boss Rematch's) keep the earlier fix: clear all partners, then their own group.
+        # rows (138debug1-3) run the game's own party-by-partner group instead of Barret's (Boss Rematch agreed).
         from tools import build_pak_spec
         rules = build_pak_spec.load_rules()
         rows = {r["Name"]: r for r in read_table(EXPORT / "Chapter.csv")}
@@ -197,9 +197,8 @@ class RealExport(unittest.TestCase):
             self.assertTrue(acts, name)
         for name in [f"Chapt_0012_138debug{i}" for i in (1, 2, 3)]:
             acts = build_pak_spec.clean_row(rows[name], rules)[0]["DebugActionIdList_Array"]
-            off = acts.index("act2350_setFlag_datePartner_ch12_allOFF")
-            group = next(a for a in acts if a.startswith("acg2350_DEBUG_ch12_asc13"))
-            self.assertLess(off, acts.index(group), name)
+            self.assertIn("acg2350_partySet_datePartner_ch12_beforeColosseum", acts, name)
+            self.assertFalse([a for a in acts if "datePartner_ch12_is" in a or a.startswith("acg2350_DEBUG_ch12_asc13")], name)
 
     def test_catalogue_progress_is_the_games_not_the_sort(self):
         # The game reports the rswChapterProgress value a step's row sets; the six Chapter 12 date-partner versions sort
