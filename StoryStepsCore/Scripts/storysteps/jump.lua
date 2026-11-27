@@ -269,6 +269,11 @@ function jump.settle(R)
                 result.stage = "compare"
                 result.after = g.snapshot()
                 local diffs = rules.compare_setup(result.before, result.after, o.ignore_setup_keys)
+                if R.skip_setup_compare then
+                    -- A jump between Zack's segment and Cloud's world (locjump.lua): another record set.
+                    diffs = {}
+                    result.open[#result.open + 1] = "setup_not_compared_record_switch"
+                end
                 if o.key_items == "report" then
                     local kept, keys = {}, {}
                     for _, d in ipairs(diffs) do

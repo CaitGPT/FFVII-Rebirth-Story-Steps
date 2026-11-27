@@ -705,6 +705,15 @@ test("location jump: an unset check flag and changed key items are reported, not
     assert(open:find("step_flag_not_set", 1, true) and open:find("key_items_changed", 1, true), open)
     eq(r.key_item_changes[1], "items.key_ChocoboWhistle 0 -> 1")
 end)
+test("location jump: from Zack's segment to Cloud's world the records aren't compared (Chapter 14 050)", function()
+    local g = lj_game("Chapt_0014_050", {location = "4000-MIDGR"})
+    g.state.on_jump = function(s) s.snapshot.members.Cloud.Level = 50; s.location = "3120-CAPTL" end
+    local r = lj_run(g, ctx(g), "Chapt_0014_050")
+    eq(r.reason ~= "setup_changed", true, "not refused as setup_changed (" .. tostring(r.reason) .. ")")
+    local noted = false
+    for _, x in ipairs(r.open or {}) do if x == "setup_not_compared_record_switch" then noted = true end end
+    eq(noted, true, "reported in open")
+end)
 test("location jump: levels changed by it still fail (setup_changed), party left behind too", function()
     local g = lj_game("Chapt_0002_120")
     g.state.on_jump = function(s) s.snapshot.members.Cloud.Level = 15 end

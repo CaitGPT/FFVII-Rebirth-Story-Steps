@@ -108,6 +108,15 @@ function locjump.run(ctx, row, opts, on_done)
 
     result.stage = "snapshot"
     result.before = g.snapshot()
+    -- Zack's segment (4000-MIDGR: the Zack rows and Chapter 14's own start) keeps its own party records: every Cloud
+    -- party member reads level 1 there and gil 0 (2026-11-27, Evidence-20261127h). A jump between it and Cloud's world
+    -- swaps the record set, so comparing them would be a false setup_changed; it is skipped and reported.
+    local ok_loc, here = pcall(function() return g.location and g.location() end)
+    result.before_location = ok_loc and here or nil
+    local function zack(l) return type(l) == "string" and l:find("^4000%-") ~= nil end
+    if result.before_location and zack(result.before_location) ~= zack(step.location) then
+        R.skip_setup_compare = true
+    end
     result.progress_before = info.progress
     local pawn0 = g.pawn_id()
 
