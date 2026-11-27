@@ -293,12 +293,17 @@ function M.new(log)
     -- Returns the template's earlier DesiredCount, or nil and why.
     local CS_TEMPLATE = "/Game/Menu/Resident/MainMenu/MainMenu_ChapterSelect_Top.MainMenu_ChapterSelect_Top_C"
         .. ":WidgetTree.ChapterList"
-    local template_path, template_logged = CS_TEMPLATE, false
+    local template_path, template_logged, template_how = CS_TEMPLATE, false, nil
+    -- The template, and how it was found ("path", "path_dot" or "name"), or nil. 2026-11-27: on one game start
+    -- StaticFindObject(CS_TEMPLATE) missed at every press; the name search found it on the next starts.
     local function cs_template()
         local t = safe(StaticFindObject, template_path)
-        if valid(t) then return t end
-        -- Not found by that path: look for the Blueprint's own ChapterList among all scroll boxes (the template lives
-        -- in the /Game package; the menus' lists live under /Temp/...MenuRenderingWorld) and keep its path.
+        if valid(t) then return t, "path" end
+        local dotted = template_path:gsub(":", ".")
+        t = safe(StaticFindObject, dotted)
+        if valid(t) then return t, "path_dot" end
+        -- The Blueprint's own ChapterList among all scroll boxes (the template lives in the /Game package; the
+        -- menus' lists live under /Temp/...MenuRenderingWorld).
         for _, l in ipairs(safe(FindAllOf, "EndVirtualScrollBox") or {}) do
             if valid(l) then
                 local name = full_name(l)
@@ -306,10 +311,10 @@ function M.new(log)
                     and name:find(" /Game/", 1, true) then
                     local path = name:match("^%S+ (.+)$")
                     if path and path ~= template_path then
-                        log("chapter select: list template found as " .. path)
+                        log("chapter select: list template's full name is " .. path)
                         template_path = path
                     end
-                    return l
+                    return l, "name"
                 end
             end
         end
@@ -324,16 +329,21 @@ function M.new(log)
         end
         return nil
     end
+    -- Returns the template's earlier DesiredCount and how it was found, or nil and why.
     function g.cs_template_size(n)
-        local t = cs_template()
+        local t, how = cs_template()
         if not valid(t) then return nil, "template_not_loaded" end
+        if how ~= template_how then
+            log("chapter select: list template found by " .. how)
+            template_how = how
+        end
         local was = safe(function() return t.DesiredCount end)
         if was == nil then return nil, "no_desired_count" end
         if was ~= n then
             local ok, err = pcall(function() t.DesiredCount = n end)
             if not ok then return nil, tostring(err) end
         end
-        return was
+        return was, how
     end
     -- The open menu's list count and DesiredCount (for the log), or nil.
     function g.cs_menu_sizes()
