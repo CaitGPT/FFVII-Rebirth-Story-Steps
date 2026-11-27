@@ -288,14 +288,24 @@ function M.new(log)
     -- 14 + the pak's location rows) but Slate hasn't built a cell yet (read in the exe, 2026-11-27: NativeConstruct
     -- runs inside the press, SetItemCount + RefreshItems, cells come later). Repeating the game's own pair with 14
     -- then keeps the location rows from ever being drawn. Returns the full row count when it hid them, else nil.
+    -- The menu may not report IsVisible yet inside the press (2026-11-27: the first try found nothing), so every
+    -- non-default menu is tried. Returns total (or nil) and a short note of what it found, for the log.
     function g.cs_menu_hide_early(n)
-        local m = cs_menu()
-        local l = m and cs_list(m)
-        if not l then return nil end
-        local total = safe(function() return l.ItemCount end)
-        if type(total) ~= "number" or total <= n then return nil end
-        local ok = pcall(function() l:SetItemCount(n); l:RefreshItems() end)
-        return ok and total or nil
+        local seen, best = {}, nil
+        for _, m in ipairs(safe(FindAllOf, "EndChapterSelectMenu") or {}) do
+            if valid(m) and not full_name(m):find("Default__", 1, true) then
+                local l = cs_list(m)
+                local c = l and safe(function() return l.ItemCount end)
+                seen[#seen + 1] = string.format("%s vis=%s count=%s", tostring(safe(function() return m:GetAddress() end)),
+                    tostring(safe(function() return m:IsVisible() end)), tostring(c))
+                if type(c) == "number" and c > n then best = best or {l = l, c = c} end
+            end
+        end
+        local note = #seen .. " menu(s): " .. table.concat(seen, "; ")
+        if not best then return nil, note end
+        local ok, err = pcall(function() best.l:SetItemCount(n); best.l:RefreshItems() end)
+        if not ok then return nil, note .. " | set failed: " .. tostring(err) end
+        return best.c, note
     end
     -- Show only the first n cells (the pak's rows stay pressable by index).
     function g.cs_menu_show_rows(n)

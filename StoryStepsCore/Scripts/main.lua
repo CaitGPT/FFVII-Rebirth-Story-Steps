@@ -63,12 +63,14 @@ if not pak then log("the shared pak " .. api.PAK .. " is not installed: step jum
 if pak then
     local game = require("storysteps.game_ue4ss").new(log)
     local hooked, err = pcall(RegisterHook, "/Script/EndGame.EndMainSystemMenu:OnLeftMenuPressedItem", function()
-        local ok, total = pcall(game.cs_menu_hide_early, 14)
+        local ok, total, note = pcall(game.cs_menu_hide_early, 14)
         if ok and total then
             shared_set("StoryStepsCore.LocationRows", total)
-            log("chapter select: location rows hidden before drawing (" .. tostring(total) .. " -> 14)")
+            log("chapter select: location rows hidden before drawing (" .. tostring(total) .. " -> 14) " .. tostring(note))
         elseif not ok then
             log("chapter select: early hide failed: " .. tostring(total))
+        else
+            log("chapter select: left-menu press, nothing hidden: " .. tostring(note))
         end
     end)
     if not hooked then log("chapter select: no early hide (hook failed: " .. tostring(err) .. ")") end
