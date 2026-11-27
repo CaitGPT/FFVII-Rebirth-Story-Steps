@@ -502,7 +502,7 @@ test("location jump: checks the progress the game reports, not the sort (the Cha
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
     eq(r.step_state, "applied")
 end)
-test("location jump: an unset check flag after the first apply gets one more apply (Chapter 6's own ChangeChapter)", function()
+test("location jump: reapply_on_flag gives an unset check flag one more apply (off by default)", function()
     -- 2026-11-27: Chapter 6 0300/0411/0651's levels run their own ChangeChapter to the step after ours, resetting the
     -- step's flags; the second apply is expected to stick.
     local g, step = lj_game("Chapt_0002_120")
@@ -513,20 +513,20 @@ test("location jump: an unset check flag after the first apply gets one more app
             s.flags = {[step.lj_flag] = applies >= 2}
         end
     end
-    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    local r = lj_run(g, ctx(g), "Chapt_0002_120", {reapply_on_flag = true})
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
     eq(r.applied, 2); eq(r.step_flag, true); eq(#r.open, 0)
     eq(g.calls[2], "change_chapter Chapt_0002_120"); eq(g.calls[3], "change_chapter Chapt_0002_120"); eq(#g.calls, 3)
     -- never more than twice: a flag that stays unset is reported, not retried again
     g, step = lj_game("Chapt_0002_120")
     g.state.on_jump = function(s) s.flags = {} end
-    r = lj_run(g, ctx(g), "Chapt_0002_120")
+    r = lj_run(g, ctx(g), "Chapt_0002_120", {reapply_on_flag = true})
     eq(r.ok, true); eq(r.applied, 2); eq(r.step_flag, false); eq(#g.calls, 3, "press + two applies")
     eq(r.open[1], "step_flag_not_set")
-    -- reapply_on_flag=false keeps the single apply
+    -- the default keeps the single apply
     g = lj_game("Chapt_0002_120")
     g.state.on_jump = function(s) s.flags = {} end
-    r = lj_run(g, ctx(g), "Chapt_0002_120", {reapply_on_flag = false})
+    r = lj_run(g, ctx(g), "Chapt_0002_120")
     eq(r.applied, 1); eq(#g.calls, 2)
 end)
 test("location jump: a step whose location row writes another progress (lj_progress) passes both checks", function()

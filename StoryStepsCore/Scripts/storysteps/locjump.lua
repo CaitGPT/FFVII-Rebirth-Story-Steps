@@ -31,7 +31,9 @@ locjump.DEFAULTS = {
     arrive_timeout_ms = 180000,-- from the jump starting to the new pawn standing in the new world
     lj_ready_timeout_ms = 120000, -- for field control after arrival (a chapter-start scene may play first)
     apply_step = true,         -- apply the step's own state afterwards (ChangeChapter(step, Debug=true))
-    reapply_on_flag = true,    -- apply once more when the step's check flag reads unset after the first apply
+    -- Apply once more when the step's check flag reads unset after the first apply. Off: it didn't help where it was
+    -- meant to (Chapter 6 0300/0411/0651, 2026-11-27 Evidence-20261127c: two applies, step_flag still false).
+    reapply_on_flag = false,
     key_items = "report",      -- Chapter Select's own reset may change key items: listed under open, not a failure
     stall_ms = 600000,         -- the whole run, prompts included
     party_wait_ms = 60000,     -- the party guard's wait: after a location jump from Chapter 12 (2026-11-25), the old
@@ -177,7 +179,8 @@ function locjump.run(ctx, row, opts, on_done)
                     -- action, e.g. Chapter 6 0300/0411/0651's act2100_ChapterStart_COSTA_Ch06_NNN), after ours and
                     -- without the Debug arrays: the step's story flags are reset again and the arrival has no
                     -- objective (2026-11-27, Evidence-20261127c: step_flag false, objective_main_chapter_inactive).
-                    -- When the check flag reads unset, apply once more.
+                    -- With reapply_on_flag, an unset check flag gets one more apply (tried 2026-11-27: the level's
+                    -- own ChangeChapter wiped the second apply's flags too, so it is off by default).
                     local function apply(n)
                         local cok, cerr = g.change_chapter(step.row)
                         if not cok then return finish(false, "apply_failed", cerr) end
