@@ -154,9 +154,10 @@ function locjump.run(ctx, row, opts, on_done)
                 if not ready then return finish(false, "not_ready", "after the location jump") end
                 result.placed_by = "location_jump"
                 local p = g.progress()
-                if p ~= step.progress then
+                local want = step.lj_progress or step.progress
+                if p ~= want then
                     -- Another row was jumped to: the pak and the catalogue disagree on the menu index.
-                    return finish(false, "wrong_row_jumped", "progress " .. tostring(p) .. ", expected " .. step.progress)
+                    return finish(false, "wrong_row_jumped", "progress " .. tostring(p) .. ", expected " .. want)
                 end
                 R.from = g.pawn()
                 R.live = g.target_point(step.target_point)

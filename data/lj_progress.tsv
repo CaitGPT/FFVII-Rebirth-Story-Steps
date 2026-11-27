@@ -1,0 +1,6 @@
+# Steps whose location jump lands at another chapter progress than the step's own: the location row's set-up writes
+# its own value on arrival, and applying the step (ChangeChapter on the step's row) then sets the row's own. The
+# catalogue's lj_progress (what the core checks right after the location jump) takes this value; progress (checked
+# after the step is applied) stays the row's. Columns: row, progress, evidence.
+row	progress	evidence
+Chapt_0005_020	5019	2026-11-27 Evidence-20261127a: the location jump reported 5019 (core: wrong_row_jumped); with lj_progress=progress=5019 the applied step then reported 5020 (core: progress_changed, Evidence-20261127b). The row sets 5020, then asc1360_FERRY_Ch05_020 puts obj1360_CardGameTournamentManager in scg1360_CardGameTournamentManager_End, whose enter actions start with act1360_Progress_5019 (the tournament ending); no Chapter row sorts or sets 5019
