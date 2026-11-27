@@ -352,6 +352,145 @@
     "stfStory1360_FERRY_Chapter05_Step100_s010_990"
    ],
    "why": "The developer row raises no Chapter 5 story flag (acgCmn_SetFlag_Debug_Ch05 covers chapters 1-4); its asc1360_FERRY_Ch05_080 puts obj1360_StoryManager_Ch05_01 in scg1360_StoryManager_040_007, which raises only Step100_s010_990: no Parent and no Step100_010, so the arrival has no Main Scenario objective (objective_main_chapter_inactive, 2026-11-27, Evidence-20261127a). Adds what the game's own story has raised by then: scg1360_StoryManager_040 (acgCmn_SetFlag_FERRY_Ch05_Step090_020), 030_040/030_045 (Step090_s010), 040_010 (Step090_990 + acgCmn_SetFlag_FERRY_Ch05_Step100_010), 040_005 (Step100_s010_010) and 040_007 (Step100_s010_990)."
+  },
+  "Chapt_0006_0300": {
+   "add_flags": [
+    "stfStory2100_Ch06_Parent",
+    "stfStory2100_Ch06_Start",
+    "stfStory2100_Ch06_Start_In_HotelA",
+    "stfStory2100_Ch06_Start_In_HotelA_End",
+    "stfStory2100_Ch06_Start_In_HotelB",
+    "stfStory2100_Ch06_Start_In_HotelB_End",
+    "stfStory2100_Ch06_Start_End",
+    "stfStory2100_Ch06_JohnnyLead",
+    "stfStory2100_Ch06_JohnnyLead_Half",
+    "stfStory2100_Ch06_JohnnyLead_End",
+    "stfStory2100_Ch06_CloudRoom",
+    "stfStory2100_Ch06_CloudRoom_Half",
+    "stfStory2100_Ch06_CloudRoom_End",
+    "stfStory2100_Ch06_CloudPart"
+   ],
+   "why": "Arrived with the chapter's Parent flag off: no Main Scenario objective (objective_main_chapter_inactive, 2026-11-27, Evidence-20261127b), although the row's debug group acg2100_Chapt_0006_0300_Story raises Parent, Start_End and JohnnyLead_End; in Chapter 6 the step apply's flags did not hold (step_flag false on all four jumps; guess: only the asc's StoryManager state enter actions survive the reset). That state, scg2100_StoryManager_CloudPart (asc2100_COSTA_Ch06_300), raises CloudRoom_End and CloudPart but not Parent. Adds the story flags the game's own StoryManager chain has raised by then (ch06_Start, Start_In_HotelA/B, JohnnyLead, JohnnyLead_Half, CloudRoom, CloudRoom_Half, CloudPart): Steps Start, JohnnyLead and CloudRoom done (Start_In_HotelA/B sub-steps closed), CloudPart current. Without CloudRoom/CloudPart the debug set alone leaves no active step (Start and JohnnyLead complete). Derived offline; to verify in the game."
+  },
+  "Chapt_0006_0411": {
+   "add_flags": [
+    "stfStory2100_Ch06_Parent",
+    "stfStory2100_Ch06_Start",
+    "stfStory2100_Ch06_Start_In_HotelA",
+    "stfStory2100_Ch06_Start_In_HotelA_End",
+    "stfStory2100_Ch06_Start_In_HotelB",
+    "stfStory2100_Ch06_Start_In_HotelB_End",
+    "stfStory2100_Ch06_Start_End",
+    "stfStory2100_Ch06_JohnnyLead",
+    "stfStory2100_Ch06_JohnnyLead_Half",
+    "stfStory2100_Ch06_JohnnyLead_End",
+    "stfStory2100_Ch06_CloudRoom",
+    "stfStory2100_Ch06_CloudRoom_Half",
+    "stfStory2100_Ch06_CloudRoom_End",
+    "stfStory2100_Ch06_CloudPart",
+    "stfStory2100_Ch06_CloudPart_End",
+    "stfStory2100_Ch06_TifaRoom"
+   ],
+   "why": "Same as Chapt_0006_0300: its asc2100_COSTA_Ch06_411 puts obj2100_StoryManager in scg2100_StoryManager_TifaRoom (acg2100_StoryManager_TifaRoom: CloudPart_End, TifaRoom, no Parent), and the row's debug flags did not hold in Chapter 6 (2026-11-27, Evidence-20261127b, step_flag false; 0300 and 0651 arrived with Parent off). Adds the game's own chain up to scg2100_StoryManager_TifaRoom: Steps Start, JohnnyLead, CloudRoom and CloudPart done (Start_In_HotelA/B closed), TifaRoom current, which is also what the developers' acg2100_Chapt_0006_0411_Story raises, plus Start_In_HotelA_End. Derived offline; to verify in the game."
+  },
+  "Chapt_0006_0651": {
+   "add_flags": [
+    "stfStory2100_Ch06_Parent",
+    "stfStory2100_Ch06_Start",
+    "stfStory2100_Ch06_Start_In_HotelA",
+    "stfStory2100_Ch06_Start_In_HotelA_End",
+    "stfStory2100_Ch06_Start_In_HotelB",
+    "stfStory2100_Ch06_Start_In_HotelB_End",
+    "stfStory2100_Ch06_Start_End",
+    "stfStory2100_Ch06_JohnnyLead",
+    "stfStory2100_Ch06_JohnnyLead_Half",
+    "stfStory2100_Ch06_JohnnyLead_End",
+    "stfStory2100_Ch06_CloudRoom",
+    "stfStory2100_Ch06_CloudRoom_Half",
+    "stfStory2100_Ch06_CloudRoom_End",
+    "stfStory2100_Ch06_CloudPart",
+    "stfStory2100_Ch06_CloudPart_End",
+    "stfStory2100_Ch06_TifaRoom",
+    "stfStory2100_Ch06_TifaRoom_End",
+    "stfStory2100_Ch06_AerithPart",
+    "stfStory2100_Ch06_AerithPart_End",
+    "stfStory2100_Ch06_HojoArtifice",
+    "stfStory2100_Ch06_HojoArtifice_End",
+    "stfStory2100_Ch06_HojoMachineBattle",
+    "stfStory2100_Ch06_HojoMachineBattle_End",
+    "stfStory2100_Ch06_EveningCosta"
+   ],
+   "why": "Arrived with the chapter's Parent flag off: no Main Scenario objective (objective_main_chapter_inactive, 2026-11-27, Evidence-20261127b). The row's acg2100_Chapt_0006_0651_Story does raise Parent and every step to EveningCosta, but in Chapter 6 the step apply's flags did not hold (step_flag false); its asc state scg2100_StoryManager_EveningCosta raises only HojoMachineBattle_End and EveningCosta. Adds the game's own chain up to scg2100_StoryManager_EveningCosta: every step to HojoMachineBattle done (Start_In_HotelA/B closed), EveningCosta current. Derived offline; to verify in the game."
+  },
+  "Chapt_0006_0900": {
+   "replace_actions": {
+    "acg2100_Chapt_0006_0900_Story": [
+     "act2100_Ch06_Start_End",
+     "act2100_Ch06_JohnnyLead_End",
+     "act2100_Ch06_CloudRoom_End",
+     "act2100_Ch06_CloudPart_End",
+     "act2100_Ch06_TifaRoom_End",
+     "act2100_Ch06_Helicopter_End",
+     "act2100_Ch06_AerithPart_End",
+     "act2100_Ch06_HojoArtifice_End",
+     "act2100_Ch06_HojoMachineBattle_End",
+     "act2100_Ch06_EveningCosta_End",
+     "act2100_Ch06_ReturnToHotel_End",
+     "act2100_Ch06_GoToTownEntrance",
+     "act2100_Ch06_Closet_On",
+     "act2100_MapIcon_Information_Unclear",
+     "act2110_mob_randampop"
+    ]
+   },
+   "add_flags": [
+    "stfStory2100_Ch06_Parent",
+    "stfStory2100_Ch06_Start",
+    "stfStory2100_Ch06_Start_In_HotelA",
+    "stfStory2100_Ch06_Start_In_HotelA_End",
+    "stfStory2100_Ch06_Start_In_HotelB",
+    "stfStory2100_Ch06_Start_In_HotelB_End",
+    "stfStory2100_Ch06_Start_End",
+    "stfStory2100_Ch06_JohnnyLead",
+    "stfStory2100_Ch06_JohnnyLead_Half",
+    "stfStory2100_Ch06_JohnnyLead_End",
+    "stfStory2100_Ch06_CloudRoom",
+    "stfStory2100_Ch06_CloudRoom_Half",
+    "stfStory2100_Ch06_CloudRoom_End",
+    "stfStory2100_Ch06_CloudPart",
+    "stfStory2100_Ch06_CloudPart_End",
+    "stfStory2100_Ch06_TifaRoom",
+    "stfStory2100_Ch06_TifaRoom_End",
+    "stfStory2100_Ch06_AerithPart",
+    "stfStory2100_Ch06_AerithPart_End",
+    "stfStory2100_Ch06_HojoArtifice",
+    "stfStory2100_Ch06_HojoArtifice_End",
+    "stfStory2100_Ch06_HojoMachineBattle",
+    "stfStory2100_Ch06_HojoMachineBattle_End",
+    "stfStory2100_Ch06_EveningCosta",
+    "stfStory2100_Ch06_EveningCosta_End",
+    "stfStory2100_Ch06_EveningCosta_Child_End",
+    "stfStory2100_Ch06_GoToTownEntrance"
+   ],
+   "why": "The developers' acg2100_Chapt_0006_0900_Story ends the chapter: act2100_Ch06_Parent_End raises stfStory2100_Ch06_Parent_End, the progress flag of 2100_Ch06_GoToTownEntrance_End, so with every other step done the debug set leaves no active step (objective_none_active). In the game's own story the step is current until EV_CORLE_0910 ends: asc2100_COSTA_Ch06_900 puts obj2100_StoryManager in scg2100_StoryManager_GoToTownEntrance (EveningCosta_End, ReturnToHotel, GoToTownEntrance), and only scg2100_StoryManager_End (trg2100_ev_costa_0910_end) raises Parent_End. Fixed: the group's actions without act2100_Ch06_Parent_End, plus act2100_Ch06_GoToTownEntrance; and, because in Chapter 6 the step apply's flags did not hold (2026-11-27, Evidence-20261127b), the game's chain up to GoToTownEntrance as flags: every step to EveningCosta done, GoToTownEntrance current. Derived offline; to verify in the game."
+  },
+  "Chapt_0006_0399": {
+   "add_flags": [
+    "stfStory2100_Ch06_Parent",
+    "stfStory2100_Ch06_Start",
+    "stfStory2100_Ch06_Start_In_HotelA",
+    "stfStory2100_Ch06_Start_In_HotelA_End",
+    "stfStory2100_Ch06_Start_In_HotelB",
+    "stfStory2100_Ch06_Start_In_HotelB_End",
+    "stfStory2100_Ch06_Start_End",
+    "stfStory2100_Ch06_JohnnyLead",
+    "stfStory2100_Ch06_JohnnyLead_Half",
+    "stfStory2100_Ch06_JohnnyLead_End",
+    "stfStory2100_Ch06_CloudRoom",
+    "stfStory2100_Ch06_CloudRoom_Half",
+    "stfStory2100_Ch06_CloudRoom_End",
+    "stfStory2100_Ch06_CloudPart"
+   ],
+   "why": "Same step as Chapt_0006_0300 (CloudPart current; its asc2100_COSTA_Ch06_399 assigns no StoryManager state). Needed with the 0300 fix: otherwise the Story names give 0399 the stray sub-step 2100_Ch06_Start_In_HotelA (act2100_Ch06_Start_End raises Start_In_HotelA without its _End) once 0300 shows CloudPart. Adds the game's own chain up to scg2100_StoryManager_CloudPart, as for 0300. Derived offline; to verify in the game."
   }
  }
 }
