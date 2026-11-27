@@ -80,6 +80,13 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
     elsewhere = ({r[0]: r[1] for r in read_tsv(elsewhere_file) if len(r) > 2 and r[2] in kept}
                  if elsewhere_file.exists() else {})
 
+    # Steps whose own set-up writes another chapter progress on arrival (data/arrival_progress.tsv: row, progress,
+    # evidence); the core's jump checks the catalogue's progress, so it takes that value (seen 2026-11-27: Chapter 5 020
+    # reports 5019, its tournament ending's act1360_Progress_5019).
+    arrival_file = data / "arrival_progress.tsv"
+    arrival = ({r[0]: int(r[1]) for r in read_tsv(arrival_file) if r[0] != "row" and len(r) > 1}
+               if arrival_file.exists() else {})
+
     # Where the step's own party set-up puts the party (data/party_setup.tsv, tools/party_setup.py): its first named
     # point and that point's distance from the step's start point, "point@metres". The game starts such steps there
     # (seen 2026-11-26: Chapter 3 050 at the Cave points, 102 m; 060 at the Bank points, 294 m), so the core accepts a
@@ -136,7 +143,7 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
             # The progress the game reports at the row (GetChapterProgress): the rswChapterProgress value the row sets,
             # not always the sort. The six Chapter 12 date-partner versions sort 12130-12135 and all report 12130 (2026-11-26); Chapter
             # 13's start sorts 13009 and reports 13000.
-            "progress": progress_of(r), "location": r["ShowFilterLocationId"] or start_location[parent],
+            "progress": arrival.get(r["Name"], progress_of(r)), "location": r["ShowFilterLocationId"] or start_location[parent],
             "start_location": start_location[parent], "target_point": point,
             "x": f"{here[0]:.1f}" if here else "", "y": f"{here[1]:.1f}" if here else "",
             "z": f"{here[2]:.1f}" if here else "",

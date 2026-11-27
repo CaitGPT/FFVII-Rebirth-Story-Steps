@@ -204,6 +204,9 @@ class RealExport(unittest.TestCase):
             self.assertEqual(rows[f"Chapt_0012_13{i}"]["progress"], 12130)
         self.assertEqual(rows["Chapt_0012_133"]["sort"], 12133)
         self.assertEqual(rows["Chapt_0004_540"]["progress"], 4540)
+        # data/arrival_progress.tsv: the step's own set-up writes another value on arrival (Chapter 5 020, 2026-11-27).
+        self.assertEqual(rows["Chapt_0005_020"]["progress"], 5019)
+        self.assertEqual(rows["Chapt_0005_020"]["sort"], 5020)
 
     def test_catalogue_setup_point_follows_a_solo_set_up(self):
         # Junon 610 (act1350_SetParty_YuffieSolo) starts Yuffie at her point 39 m away (seen 2026-11-27); the CloudSolo

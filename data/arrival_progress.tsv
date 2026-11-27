@@ -1,0 +1,5 @@
+# Steps whose arrival reports a chapter progress other than the row's own (rswChapterProgress, else the sort), because
+# the step's own set-up writes another value on arrival. The catalogue's "progress" (what the core's jump checks) takes
+# this value. Columns: row, progress, evidence.
+row	progress	evidence
+Chapt_0005_020	5019	2026-11-27 Evidence-20261127a: the location jump reported 5019 (core: wrong_row_jumped). The row sets 5020, then asc1360_FERRY_Ch05_020 puts obj1360_CardGameTournamentManager in scg1360_CardGameTournamentManager_End, whose enter actions start with act1360_Progress_5019 (the tournament ending); no Chapter row sorts or sets 5019

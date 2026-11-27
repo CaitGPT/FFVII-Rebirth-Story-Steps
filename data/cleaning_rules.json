@@ -246,6 +246,112 @@
     "stfStory1350_Ch04_Step510"
    ],
    "why": "The developer row's act1350_Story_Ch04_STF_On_1/_2 complete Chapter 4's steps 010-090 but skip 055, 070's sub-step and 075, and its act1350_STF_Chapt_0004_510 sets no flags: no step is active on arrival (the HUD kept Step020's title; the harness read none, 2026-11-26, Evidence-20261126h; found by the harness-fixes session). Normal play sets Step100_990 and stfStory1350_Ch04_Step510 together (act1310_STF_Ch04_0100_end). Adds the skipped steps, 093-100, and Step510's start."
+  },
+  "Chapt_0005_020": {
+   "add_flags": [
+    "stfStory1360_FERRY_Chapter05_Parent",
+    "stfStory1360_FERRY_Chapter05_Step010_010",
+    "stfStory1360_FERRY_Chapter05_Step010_990",
+    "stfStory1360_FERRY_Chapter05_Step020_010",
+    "stfStory1360_FERRY_Chapter05_Step020_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s010_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s010_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s020_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s020_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s030_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s030_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s040_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s040_990",
+    "stfStory1360_FERRY_Chapter05_Step060_010"
+   ],
+   "why": "The developer row raises no Chapter 5 story flag (acgCmn_SetFlag_Debug_Ch05 covers chapters 1-4); its state comes only from asc1360_FERRY_Ch05_020 (scg1360_StoryManager_020 with acgCmn_SetFlag_FERRY_Ch05_Step060_010, and scg1360_CardGameTournamentManager_End). The other Chapter 5 steps arrived with the Parent flag off (2026-11-27, Evidence-20261127a), so this adds Parent, Steps 010 and 020 done and Step060 current, as the game's own story has them. Derived offline; to verify in the game."
+  },
+  "Chapt_0005_040": {
+   "add_flags": [
+    "stfStory1360_FERRY_Chapter05_Parent",
+    "stfStory1360_FERRY_Chapter05_Step010_010",
+    "stfStory1360_FERRY_Chapter05_Step010_990",
+    "stfStory1360_FERRY_Chapter05_Step020_010",
+    "stfStory1360_FERRY_Chapter05_Step020_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s010_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s010_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s020_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s020_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s030_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s030_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s040_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s040_990",
+    "stfStory1360_FERRY_Chapter05_Step060_010",
+    "stfStory1360_FERRY_Chapter05_Step060_990",
+    "stfStory1360_FERRY_Chapter05_Step070_010"
+   ],
+   "why": "The developer row raises no Chapter 5 story flag (acgCmn_SetFlag_Debug_Ch05 covers chapters 1-4); its state comes only from asc1360_FERRY_Ch05_040 putting obj1360_StoryManager_Ch05_01 in scg1360_StoryManager_030 (enter acgCmn_SetFlag_FERRY_Ch05_Step070_010), and on arrival the chapter's Parent flag was off: no Main Scenario objective (objective_main_chapter_inactive, 2026-11-27, Evidence-20261127a), as with Chapt_0004_040's StoryManager flags. Adds the flags the game's own story has at this point: scg1360_StoryManager_020_040 (Step060_990) and scg1360_StoryManager_030 (Parent, Steps 010/020/060 done, Step070 current)."
+  },
+  "Chapt_0005_060": {
+   "add_flags": [
+    "stfStory1360_FERRY_Chapter05_Parent",
+    "stfStory1360_FERRY_Chapter05_Step010_010",
+    "stfStory1360_FERRY_Chapter05_Step010_990",
+    "stfStory1360_FERRY_Chapter05_Step020_010",
+    "stfStory1360_FERRY_Chapter05_Step020_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s010_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s010_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s020_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s020_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s030_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s030_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s040_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s040_990",
+    "stfStory1360_FERRY_Chapter05_Step060_010",
+    "stfStory1360_FERRY_Chapter05_Step060_990",
+    "stfStory1360_FERRY_Chapter05_Step070_010",
+    "stfStory1360_FERRY_Chapter05_Step070_990",
+    "stfStory1360_FERRY_Chapter05_Step080_010",
+    "stfStory1360_FERRY_Chapter05_Step080_020",
+    "stfStory1360_FERRY_Chapter05_Step080_990",
+    "stfStory1360_FERRY_Chapter05_Step080_s010_010",
+    "stfStory1360_FERRY_Chapter05_Step080_s010_990",
+    "stfStory1360_FERRY_Chapter05_Step090_010",
+    "stfStory1360_FERRY_Chapter05_Step090_020",
+    "stfStory1360_FERRY_Chapter05_Step090_s010_010",
+    "stfStory1360_FERRY_Chapter05_Step090_s010_990"
+   ],
+   "why": "The developer row raises no Chapter 5 story flag (acgCmn_SetFlag_Debug_Ch05 covers chapters 1-4); its state comes only from asc1360_FERRY_Ch05_060's StoryManager state. On arrival the HUD showed the step's objective (Passengers in Peril) but the harness read the chapter's Parent flag as off (objective_main_chapter_inactive, 2026-11-27, Evidence-20261127a). Adds the flags the game's own story has by Step090_020, the same chain as Chapt_0005_080's fix up to that step (scg1360_StoryManager_040, acgCmn_SetFlag_FERRY_Ch05_Step090_020). Derived offline; to verify in the game."
+  },
+  "Chapt_0005_080": {
+   "add_flags": [
+    "stfStory1360_FERRY_Chapter05_Parent",
+    "stfStory1360_FERRY_Chapter05_Step010_010",
+    "stfStory1360_FERRY_Chapter05_Step010_990",
+    "stfStory1360_FERRY_Chapter05_Step020_010",
+    "stfStory1360_FERRY_Chapter05_Step020_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s010_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s010_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s020_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s020_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s030_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s030_990",
+    "stfStory1360_FERRY_Chapter05_Step020_s040_010",
+    "stfStory1360_FERRY_Chapter05_Step020_s040_990",
+    "stfStory1360_FERRY_Chapter05_Step060_010",
+    "stfStory1360_FERRY_Chapter05_Step060_990",
+    "stfStory1360_FERRY_Chapter05_Step070_010",
+    "stfStory1360_FERRY_Chapter05_Step070_990",
+    "stfStory1360_FERRY_Chapter05_Step080_010",
+    "stfStory1360_FERRY_Chapter05_Step080_020",
+    "stfStory1360_FERRY_Chapter05_Step080_990",
+    "stfStory1360_FERRY_Chapter05_Step080_s010_010",
+    "stfStory1360_FERRY_Chapter05_Step080_s010_990",
+    "stfStory1360_FERRY_Chapter05_Step090_010",
+    "stfStory1360_FERRY_Chapter05_Step090_020",
+    "stfStory1360_FERRY_Chapter05_Step090_990",
+    "stfStory1360_FERRY_Chapter05_Step090_s010_010",
+    "stfStory1360_FERRY_Chapter05_Step090_s010_990",
+    "stfStory1360_FERRY_Chapter05_Step100_010",
+    "stfStory1360_FERRY_Chapter05_Step100_s010_010",
+    "stfStory1360_FERRY_Chapter05_Step100_s010_990"
+   ],
+   "why": "The developer row raises no Chapter 5 story flag (acgCmn_SetFlag_Debug_Ch05 covers chapters 1-4); its asc1360_FERRY_Ch05_080 puts obj1360_StoryManager_Ch05_01 in scg1360_StoryManager_040_007, which raises only Step100_s010_990: no Parent and no Step100_010, so the arrival has no Main Scenario objective (objective_main_chapter_inactive, 2026-11-27, Evidence-20261127a). Adds what the game's own story has raised by then: scg1360_StoryManager_040 (acgCmn_SetFlag_FERRY_Ch05_Step090_020), 030_040/030_045 (Step090_s010), 040_010 (Step090_990 + acgCmn_SetFlag_FERRY_Ch05_Step100_010), 040_005 (Step100_s010_010) and 040_007 (Step100_s010_990)."
   }
  }
 }
