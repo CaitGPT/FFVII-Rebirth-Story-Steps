@@ -31,7 +31,7 @@ DEV_NOTES = {"debug", "unconnected", "do-not-run"}
 DEV_BOOT = re.compile(r"debug|デバッグ|直接|ＡＩ|AI制御", re.I)
 COLUMNS = ["row", "type", "chapter", "chapter_no", "sort", "progress", "location", "start_location", "target_point", "x", "y", "z",
            "start_dist_m", "same_level", "in_start_area", "boss", "dev", "gap", "csp", "br", "label", "note", "gather",
-           "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id", "setup_point", "lj_gap", "lj_progress"]
+           "lj_row", "lj_index", "lj_flag", "elsewhere", "story_row", "title_id", "setup_point", "lj_gap", "lj_progress", "post_flags"]
 
 
 def progress_of(r: dict) -> int:
@@ -87,6 +87,13 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
     lj_file = data / "lj_progress.tsv"
     lj_progress = ({r[0]: int(r[1]) for r in read_tsv(lj_file) if r[0] != "row" and len(r) > 1}
                    if lj_file.exists() else {})
+
+    # Story flags the core writes directly after the step is applied (data/post_flags.json), for rows whose level runs
+    # its own ChangeChapter to the step on arrival and resets them: "flag=1,flag=0" (1 sets, 0 clears).
+    pf_file = data / "post_flags.json"
+    post_flags = ({row: ",".join(f"{f}={int(v)}" for f, v in flags.items())
+                   for row, flags in json.loads(pf_file.read_text(encoding="utf-8"))["rows"].items()}
+                  if pf_file.exists() else {})
 
     # Where the step's own party set-up puts the party (data/party_setup.tsv, tools/party_setup.py): its first named
     # point and that point's distance from the step's start point, "point@metres". The game starts such steps there
@@ -161,6 +168,7 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
             "title_id": lj[r["Name"]]["title_id"] if r["Name"] in lj else "",
             "setup_point": setup_points.get(r["Name"], ""),
             "lj_progress": lj_progress.get(r["Name"], ""),
+            "post_flags": post_flags.get(r["Name"], ""),
             # Gaps that still hold on the location jump: those its ChapterReset clone doesn't fix (the whistle).
             "lj_gap": ",".join(g for g in gaps if not (r["Name"] in lj and next(
                 (x for x in rules.get("known_gaps", []) if x["id"] == g), {}).get("location_reset_gives"))),

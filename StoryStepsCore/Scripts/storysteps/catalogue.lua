@@ -24,6 +24,11 @@ function catalogue.parse(text)
                     local v = cells[i] or ""
                     if NUMBERS[name] then v = tonumber(v)
                     elseif FLAGS[name] then v = (v == "1")
+                    elseif name == "post_flags" then
+                        -- "flag=1,flag=0": story flags written after the step is applied (1 sets, 0 clears)
+                        local list = {}
+                        for f, b in v:gmatch("([%w_]+)=([01])") do list[#list + 1] = {name = f, value = (b == "1")} end
+                        v = list
                     elseif name == "gap" or name == "lj_gap" then
                         local gaps = {}
                         for g in v:gmatch("[^,]+") do gaps[#gaps + 1] = g end

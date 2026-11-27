@@ -72,6 +72,13 @@ function fake.new(over)
         return out
     end
     function g.is_flag(name) return (s.flags or {})[name] == true end
+    function g.set_flag(name, value)
+        g.calls[#g.calls + 1] = "set_flag " .. name .. "=" .. tostring(value)
+        s.flags = s.flags or {}
+        s.flags[name] = value
+        if s.on_set_flag then s.on_set_flag(s, name, value) end
+        return true
+    end
 
     -- The cover. s.ls_broken: the loading screen never shows; s.ls_pauses: it pauses the game; s.no_cover_api: none.
     -- g.cover_log records every call with the time; s.ls_visible / s.black are what the player sees.

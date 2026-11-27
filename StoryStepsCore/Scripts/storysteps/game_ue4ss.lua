@@ -166,6 +166,13 @@ function M.new(log)
         local db = cdo(DB_API)
         return (db and safe(function() return db:IsStoryFlag(FName(name)) end)) == true
     end
+    -- UEndDataBaseDataBaseAPI::SetStoryFlagBP(FName, bool), BlueprintCallable; Junon Colosseum writes its own flags
+    -- with it in the game. Returns true when the call didn't raise.
+    function g.set_flag(name, value)
+        local db = cdo(DB_API)
+        if not db then return false end
+        return pcall(function() db:SetStoryFlagBP(FName(name), value and true or false) end)
+    end
     -- The cover (storysteps/cover.lua). Not yet called in the game: the cover checks itself after showing.
     -- The game's loading screen: UEndMenuAPI.ShowLoadingScreen(WorldContextObject, LocationId, ShowLocationTip).
     function g.loading_screen(show, location)

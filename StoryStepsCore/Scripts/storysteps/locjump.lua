@@ -34,6 +34,8 @@ locjump.DEFAULTS = {
     -- Apply once more when the step's check flag reads unset after the first apply. Off: it didn't help where it was
     -- meant to (Chapter 6 0300/0411/0651, 2026-11-27 Evidence-20261127c: two applies, step_flag still false).
     reapply_on_flag = false,
+    post_flags_delay_ms = 4000, -- after the applied step is ready, before writing its post_flags (the level settles)
+    post_flags_check_ms = 5000, -- then read them again; a cleared list is written once more
     key_items = "report",      -- Chapter Select's own reset may change key items: listed under open, not a failure
     stall_ms = 600000,         -- the whole run, prompts included
     party_wait_ms = 60000,     -- the party guard's wait: after a location jump from Chapter 12 (2026-11-25), the old
@@ -181,6 +183,46 @@ function locjump.run(ctx, row, opts, on_done)
                     -- objective (2026-11-27, Evidence-20261127c: step_flag false, objective_main_chapter_inactive).
                     -- With reapply_on_flag, an unset check flag gets one more apply (tried 2026-11-27: the level's
                     -- own ChangeChapter wiped the second apply's flags too, so it is off by default).
+                    -- Rows with post_flags (catalogue; data/post_flags.json): the level's own ChangeChapter resets
+                    -- the step's flags whatever we apply, so they are written directly once it has settled, read
+                    -- back, and checked again a little later (written once more if cleared).
+                    local function differ(list)
+                        local bad = {}
+                        for _, f in ipairs(list) do
+                            if g.is_flag(f.name) ~= f.value then bad[#bad + 1] = f.name end
+                        end
+                        return bad
+                    end
+                    local function write(list)
+                        for _, f in ipairs(list) do g.set_flag(f.name, f.value) end
+                    end
+                    local function post_flags(done)
+                        local list = step.post_flags
+                        if type(list) ~= "table" or #list == 0 then return done() end
+                        if not g.set_flag then
+                            result.open[#result.open + 1] = "post_flags_unwritable"
+                            return done()
+                        end
+                        g.after(o.post_flags_delay_ms, function()
+                            if R.finished then return end
+                            write(list)
+                            local bad = differ(list)
+                            result.post_flags = (#list - #bad) .. "/" .. #list
+                            if #bad > 0 then return finish(false, "post_flags_unset", table.concat(bad, " ")) end
+                            g.after(o.post_flags_check_ms, function()
+                                if R.finished then return end
+                                if #differ(list) == 0 then return done() end
+                                write(list)
+                                result.open[#result.open + 1] = "post_flags_rewritten"
+                                g.after(o.post_flags_check_ms, function()
+                                    if R.finished then return end
+                                    local lost = differ(list)
+                                    if #lost > 0 then return finish(false, "post_flags_lost", table.concat(lost, " ")) end
+                                    done()
+                                end)
+                            end)
+                        end)
+                    end
                     local function apply(n)
                         local cok, cerr = g.change_chapter(step.row)
                         if not cok then return finish(false, "apply_failed", cerr) end
@@ -189,16 +231,19 @@ function locjump.run(ctx, row, opts, on_done)
                             if not again then return finish(false, "not_ready", "after applying the step") end
                             result.step_state = "applied"
                             result.applied = n
-                            if step.lj_flag and step.lj_flag ~= "" and g.is_flag then
-                                result.step_flag = g.is_flag(step.lj_flag)
-                                if not result.step_flag and n == 1 and o.reapply_on_flag then return apply(2) end
-                                if not result.step_flag then result.open[#result.open + 1] = "step_flag_not_set" end
-                            end
-                            if g.progress() ~= step.progress then
-                                return finish(false, "progress_changed", "progress " .. tostring(g.progress()))
-                            end
-                            R.live = g.target_point(step.target_point) or R.live
-                            jump.settle(R)
+                            post_flags(function()
+                                if R.finished then return end
+                                if step.lj_flag and step.lj_flag ~= "" and g.is_flag then
+                                    result.step_flag = g.is_flag(step.lj_flag)
+                                    if not result.step_flag and n == 1 and o.reapply_on_flag then return apply(2) end
+                                    if not result.step_flag then result.open[#result.open + 1] = "step_flag_not_set" end
+                                end
+                                if g.progress() ~= step.progress then
+                                    return finish(false, "progress_changed", "progress " .. tostring(g.progress()))
+                                end
+                                R.live = g.target_point(step.target_point) or R.live
+                                jump.settle(R)
+                            end)
                         end)
                     end
                     apply(1)

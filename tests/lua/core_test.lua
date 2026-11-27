@@ -502,6 +502,40 @@ test("location jump: checks the progress the game reports, not the sort (the Cha
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
     eq(r.step_state, "applied")
 end)
+test("location jump: post_flags are written after the applied step settles, rewritten once, lost fails", function()
+    -- Chapter 6 0300/0411/0651 (2026-11-27): the level's own ChangeChapter resets the step's flags after ours.
+    local c6 = cat:get("Chapt_0006_0300")
+    eq(type(c6.post_flags), "table"); eq(#c6.post_flags > 10, true, "0300 has its list")
+    local function run(clears)
+        local g, step = lj_game("Chapt_0002_120")
+        g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+        local old = step.post_flags
+        step.post_flags = {{name = "stfA", value = true}, {name = "stfB", value = false}}
+        local writes = 0
+        g.state.on_set_flag = function(s, name)
+            if name == "stfA" then
+                writes = writes + 1
+                if writes <= clears then g.after(1000, function() s.flags.stfA = false end) end
+            end
+        end
+        local ok, r = pcall(lj_run, g, ctx(g), "Chapt_0002_120")
+        step.post_flags = old
+        assert(ok, r)
+        return r, g
+    end
+    local r, g = run(0)
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    eq(r.post_flags, "2/2"); eq(#r.open, 0)
+    eq(g.calls[3], "set_flag stfA=true"); eq(g.calls[4], "set_flag stfB=false")
+    r = run(1)
+    eq(r.ok, true, "rewritten ok (" .. tostring(r.reason) .. ")"); eq(r.open[1], "post_flags_rewritten")
+    r = run(2)
+    eq(r.ok, false); eq(r.reason, "post_flags_lost"); eq(r.detail, "stfA")
+    -- rows without a list never write
+    local g2 = lj_game("Chapt_0002_120")
+    lj_run(g2, ctx(g2), "Chapt_0002_120")
+    for _, c in ipairs(g2.calls) do assert(not c:find("set_flag", 1, true), c) end
+end)
 test("location jump: reapply_on_flag gives an unset check flag one more apply (off by default)", function()
     -- 2026-11-27: Chapter 6 0300/0411/0651's levels run their own ChangeChapter to the step after ours, resetting the
     -- step's flags; the second apply is expected to stick.
