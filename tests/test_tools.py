@@ -1,5 +1,6 @@
 """Tests for the offline tools. Synthetic fixtures always run; checks against the real vanilla export run when
 STORYSTEPS_EXPORT (or the default path) points at its Resident CSV folder, and are skipped otherwise."""
+import re
 import csv
 import os
 import tempfile
@@ -199,6 +200,19 @@ class RealExport(unittest.TestCase):
             acts = build_pak_spec.clean_row(rows[name], rules)[0]["DebugActionIdList_Array"]
             self.assertIn("acg2350_partySet_datePartner_ch12_beforeColosseum", acts, name)
             self.assertFalse([a for a in acts if "datePartner_ch12_is" in a or a.startswith("acg2350_DEBUG_ch12_asc13")], name)
+
+    def test_row_fix_keeps_the_players_chapter_8_date_partner(self):
+        # Owner, 2026-11-27: Chapter 8 too. No partner flag set; party, date music and affinity display follow the
+        # save's partner through the game's all-partner (flag-gated) actions.
+        from tools import build_pak_spec
+        rules = build_pak_spec.load_rules()
+        rows = {r["Name"]: r for r in read_table(EXPORT / "Chapter.csv")}
+        for name in [f"Chapt_0008_{s}{i}" for s in ("04", "10", "11") for i in range(5)]:
+            acts = build_pak_spec.clean_row(rows[name], rules)[0]["DebugActionIdList_Array"]
+            self.assertFalse([a for a in acts if "setFlag_datePartner" in a or a.startswith("acg2350_DEBUG_ch08_asc")
+                              or re.fullmatch(r"act2350_setParty_ch08_04[0-3]", a)], name)
+            if name[-3] != "0":  # 100-114: the party follows the partner
+                self.assertIn("acg2350_partySet_datePartner_ch08", acts, name)
 
     def test_catalogue_progress_is_the_games_not_the_sort(self):
         # The game reports the rswChapterProgress value a step's row sets; the six Chapter 12 date-partner versions sort

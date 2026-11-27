@@ -649,6 +649,256 @@
     ]
    },
    "why": "Owner 2026-11-27: keep the player's date partner. Drops the row's own partner set (Type 202 act2350_setFlag_datePartner_ch12_isHazure); the rest of the group is kept as is. Nothing else on the jump writes the six stfStory2350_GOLDS_ch12_datePartner_is* flags (Chapt_None; in no ChapterReset chain), so the save's partner stays, and the asc2350_GOLDS_ch12_120 branches (tonberry-room positions, BGM, plvCtrl_progress_110<partner>, partyManager_ch12_030) follow it. A save with no partner flag needs the core's pre-jump rule (csp-ch12-datepartner-20261127.md section D). Not yet checked in game."
+  },
+  "Chapt_0008_040": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc050": [
+     "actCmn_FastTravel_Off"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc050 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_041": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc051": [
+     "actCmn_FastTravel_Off"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc051 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_042": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc052": [
+     "actCmn_FastTravel_Off"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc052 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_043": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc053": [
+     "actCmn_FastTravel_Off"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc053 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_044": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc054": [
+     "actCmn_FastTravel_Off"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc054 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_100": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc100": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_fieldBGM_ch08datingWithTifa_on",
+     "act2350_setflag_fieldBGM_ch08datingWithAerith_on",
+     "act2350_setflag_fieldBGM_ch08datingWithYuffie_on",
+     "act2350_setflag_fieldBGM_ch08datingWithNone_on",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_isAttention_roundSQ",
+     "acg2350_showLikability_on_datePartner_ch08"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc100 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_101": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc101": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_fieldBGM_ch08datingWithTifa_on",
+     "act2350_setflag_fieldBGM_ch08datingWithAerith_on",
+     "act2350_setflag_fieldBGM_ch08datingWithYuffie_on",
+     "act2350_setflag_fieldBGM_ch08datingWithNone_on",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_isAttention_roundSQ",
+     "acg2350_showLikability_on_datePartner_ch08"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc101 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_102": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc102": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_fieldBGM_ch08datingWithTifa_on",
+     "act2350_setflag_fieldBGM_ch08datingWithAerith_on",
+     "act2350_setflag_fieldBGM_ch08datingWithYuffie_on",
+     "act2350_setflag_fieldBGM_ch08datingWithNone_on",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_isAttention_roundSQ",
+     "acg2350_showLikability_on_datePartner_ch08"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc102 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_103": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc103": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_fieldBGM_ch08datingWithTifa_on",
+     "act2350_setflag_fieldBGM_ch08datingWithAerith_on",
+     "act2350_setflag_fieldBGM_ch08datingWithYuffie_on",
+     "act2350_setflag_fieldBGM_ch08datingWithNone_on",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_isAttention_roundSQ",
+     "acg2350_showLikability_on_datePartner_ch08"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc103 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_104": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc104": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "act2350_setflag_fieldBGM_ch08datingWithTifa_on",
+     "act2350_setflag_fieldBGM_ch08datingWithAerith_on",
+     "act2350_setflag_fieldBGM_ch08datingWithYuffie_on",
+     "act2350_setflag_fieldBGM_ch08datingWithNone_on",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_isAttention_roundSQ",
+     "acg2350_showLikability_on_datePartner_ch08"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc104 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_110": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc110": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable",
+     "act2350_setFlag_fastTravel_isUnavilableALL"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc110 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_111": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc111": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable",
+     "act2350_setFlag_fastTravel_isUnavilableALL"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc111 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_112": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc112": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable",
+     "act2350_setFlag_fastTravel_isUnavilableALL"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc112 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_113": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc113": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable",
+     "act2350_setFlag_fastTravel_isUnavilableALL"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc113 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
+  },
+  "Chapt_0008_114": {
+   "replace_actions": {
+    "acg2350_DEBUG_ch08_asc114": [
+     "acg2350_partySet_datePartner_ch08",
+     "actCmn_Disable_PartySet",
+     "act2350_locWork_playCount_cinema0550_add",
+     "actCmn_FastTravel_Off",
+     "act2350_setFlag_fastTravel_battleSquare_isAvailable",
+     "act2350_setFlag_fastTravel_eventSquare_isAvailable",
+     "act2350_setFlag_fastTravel_chocoboSquare_isAvailable",
+     "act2350_setFlag_fastTravel_wonderSquare_isAvailable",
+     "act2350_setFlag_fastTravel_speedSquare_isAvailable",
+     "act2350_setFlag_fastTravel_default_isAvailable",
+     "act2350_setFlag_fastTravel_roundSquare_isAvailable",
+     "act2350_setFlag_fastTravel_isUnavilableALL"
+    ]
+   },
+   "why": "Owner 2026-11-27: keep the player's date partner, Chapter 8 too. The group acg2350_DEBUG_ch08_asc114 set its own partner flag (act2350_setFlag_datePartner_ch08_*) and that partner's party / date music / affinity display; the flag set is dropped and those actions become the game's all-partner versions, each gated on the save's partner flag (acg2350_partySet_datePartner_ch08, the four fieldBGM_ch08datingWith*_on, acg2350_showLikability_on_datePartner_ch08). The game decides the partner earlier (act2350_datePartner_fix_ch08, scg2350_chapter08_030_030_action)."
   }
  }
 }
