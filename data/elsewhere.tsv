@@ -23,3 +23,26 @@ Chapt_0007_070	Barret=304 Tifa=304 Yuffie=305	verified	2026-11-27 Evidence-20261
 Chapt_0008_041	Aerith=424 RedXIII=297	proposed	2026-11-27 Evidence-20261127e: the location jump left Aerith 424 m and Red XIII 297 m away (core: party_left_behind; party_setup: obl2350_point_setPos_aerith_speedSquare 420 m, obl2350_point_setPos_redXIII_battleSQ 290 m; the date partner Tifa 8 m); to verify in the game
 Chapt_0008_101	Aerith=332 CaitSith=728 Debumoogle=728 RedXIII=383 Yuffie=222	verified	2026-11-27 Evidence-20261127f: 3 rounds pass; 2026-11-27 Evidence-20261127f: Aerith, Red XIII, Yuffie matched; Cait Sith and his moogle 728 m away (the core accepted the jump; the vet tool counted them); 2026-11-27 Evidence-20261127e: the location jump left Aerith 332 m, Red XIII 383 m and Yuffie 222 m away (core: party_left_behind; the date partner Tifa near); to verify in the game
 Chapt_0008_111	CaitSith=505 Debumoogle=505	verified	2026-11-27 Evidence-20261127f: 3 rounds pass; 2026-11-27 Evidence-20261127f: Cait Sith and his moogle 505 m away after the jump (the core accepted it; the vet tool counted them); to verify in the game
+Chapt_0007_390	Barret=208 Tifa=206 Yuffie=208	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0007_410	Barret=531 Tifa=529 Yuffie=531	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0007_430	Aerith=492 RedXIII=494	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0008_010	CaitSith=369	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0009_410	Aerith=984 Tifa=982 Yuffie=983	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0009_420	Aerith=1367 Tifa=1365 Yuffie=1366	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0009_510	Barret=1498 CaitSith=1498 RedXIII=1499	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0009_610	Barret=524 CaitSith=524 RedXIII=526	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0009_620	Barret=291 CaitSith=291 RedXIII=293	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0009_710	Aerith=816 Barret=816	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0010_210	Aerith=431 CaitSith=430 Tifa=431 Yuffie=430	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0010_220	Aerith=586 CaitSith=586 Tifa=587 Yuffie=586	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0010_230	Aerith=567 CaitSith=566 Tifa=568 Yuffie=567	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0010_240	Aerith=353 CaitSith=352 Tifa=354 Yuffie=353	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0010_250	Aerith=272 CaitSith=271 Tifa=273 Yuffie=272	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0011_040	Aerith=572 Barret=574 CaitSith=571 RedXIII=573	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0011_050	Aerith=607 Barret=609 CaitSith=608 RedXIII=609	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0011_060	Aerith=709 Barret=711 CaitSith=710 RedXIII=711	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0011_070	Aerith=712 Barret=714 CaitSith=713 RedXIII=714	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0011_520	RedXIII=211 Tifa=209 Yuffie=213	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0012_140	Barret=459 RedXIII=382 Yuffie=414	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0014_020	Aerith=383	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0014_050	Aerith=218	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
