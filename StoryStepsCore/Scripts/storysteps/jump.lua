@@ -242,7 +242,10 @@ function jump.settle(R)
                 local point, metres = tostring(step.setup_point or ""):match("^([%w_]+)@(%d+)$")
                 local accepted = false
                 if point and (step.elsewhere or "") == "" then
-                    local live = g.target_point(point)
+                    -- An owner-confirmed landing (data/setup_points.tsv, "observed_<row>@metres") has no point to
+                    -- look up: the game answers a name it doesn't know with a location, not "not loaded" (Chapter 9
+                    -- 640 failed placed_far_from_start 53 m that way, 2026-11-28). Checked by distance only.
+                    local live = (not point:find("^observed_")) and g.target_point(point) or nil
                     if live and dist2d(p, live) <= o.placed_far_cm then
                         accepted, result.placed_at = true, "party_setup_point"
                     elseif not live and math.abs(result.start_m - tonumber(metres))

@@ -608,6 +608,28 @@ test("location jump: a landing at the step's party set-up point is placed (Mythr
     eq(attempt("obl_Point_Bank@100", 28500).reason, "placed_far_from_start", "not the set-up point's distance")
     eq(attempt("", 28500).reason, "placed_far_from_start", "no set-up point")
 end)
+test("location jump: an owner-confirmed landing (observed_<row>@m) is checked by distance, not looked up", function()
+    -- The game answers an unknown point name with a location (Chapter 9 640, 2026-11-28): never look it up.
+    local function attempt(setup_point, dx)
+        local g, step = lj_game("Chapt_0002_120")
+        g.state.lj_point = {x = (step.x or 0) + dx, y = step.y or 0, z = step.z or 0}
+        g.state.catalogue, g.state.unknown_points_nil = {by_tp = TP}, false
+        local looked = {}
+        local tp = g.target_point
+        g.target_point = function(n) looked[#looked + 1] = n; return tp(n) or {x = 0, y = 0, z = 0} end
+        local old = step.setup_point
+        step.setup_point = setup_point
+        local ok, r = pcall(lj_run, g, ctx(g), "Chapt_0002_120")
+        step.setup_point = old
+        assert(ok, r)
+        for _, n in ipairs(looked) do assert(not n:find("^observed_"), "looked up " .. n) end
+        return r
+    end
+    local r = attempt("observed_Chapt_0002_120@54", 5400)
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    eq(r.placed_at, "party_setup_distance")
+    eq(attempt("observed_Chapt_0002_120@54", 12000).reason, "placed_far_from_start", "not its distance")
+end)
 test("location jump: pressed=true (the player pressed the row) watches and applies without pressing", function()
     local g, step = lj_game("Chapt_0002_120")
     g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
