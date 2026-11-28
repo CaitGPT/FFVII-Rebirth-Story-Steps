@@ -115,8 +115,22 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
         if head and "placement" in head:
             i = head.index("placement")
             a = head.index("party_action") if "party_action" in head else None
+            li = head.index("leader") if "leader" in head else None
+            lp = head.index("leader_point") if "leader_point" in head else None
             for r in prow[1:]:
                 placement = r[i] if len(r) > i else ""
+                # A step led by another member (Red XIII, Cait Sith, Tifa, Yuffie, Aerith...; tools/placement.py
+                # leader_of): its own set-up point for that member (2026-11-28). Otherwise, and for Cloud's steps, the
+                # rule below.
+                leader = r[li] if li is not None and len(r) > li else ""
+                if leader and leader not in ("Cloud", "Zack"):
+                    own = r[lp] if lp is not None and len(r) > lp else ""
+                    if own:
+                        setup_points[r[0]] = own
+                        continue
+                    # The rule below as before the leader was known: Cloud's own spot (now in the placement) isn't
+                    # the player's.
+                    placement = re.sub(r"(?<!\w)Cloud=\S+\s*", "", placement)
                 solo = re.search(r"_SetParty_([A-Za-z]+?)Solo$", r[a] if a is not None and len(r) > a else "")
                 who = rf"\b{solo.group(1)}" if solo else ""
                 m = re.search(who + r"=[\w-]+:(\w+)\((\d+)m\)", placement)

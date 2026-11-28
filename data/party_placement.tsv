@@ -213,32 +213,32 @@ Chapt_0003_040	RedXIII	opy0001_RedXIII	scg1230_RedXIII_AI_BarretParty_Default_te
 Chapt_0003_040	Tifa	opy0001_Tifa	scg1230_Tifa_AI_Boss1_Init	1230-MYTHM	step			1		here	
 Chapt_0003_040	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0003_050	Aerith	opy0001_Aerith	scg1230_Aerith_AI_Cave	1230-MYTHM	step	obl1230_Point_Position_Aerith_Cave	1230-MYTHM	0	103	here	
-Chapt_0003_050	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_050	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0003_050	Cloud	opy0001_Cloud	scg1230_Cloud_AI_Cave	1230-MYTHM	step	obl1230_Point_Position_Cloud_Cave	1230-MYTHM	0	102	here	
 Chapt_0003_050	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_050	Tifa	opy0001_Tifa	scg1230_Tifa_AI_Cave	1230-MYTHM	step	obl1230_Point_Position_Tifa_Cave	1230-MYTHM	0	102	here	
 Chapt_0003_050	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0003_060	Aerith	opy0001_Aerith	scg1230_Aerith_AI_Bank_Anim	1230-MYTHM	step	obl1230_Point_Position_Aerith_Bank	1230-MYTHM	0	285	here	
-Chapt_0003_060	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_060	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0003_060	Cloud	opy0001_Cloud	scg1230_Cloud_AI_Bank_Anim	1230-MYTHM	step	obl1230_Point_Position_Cloud_Bank	1230-MYTHM	0	287	here	
 Chapt_0003_060	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_060	Tifa	opy0001_Tifa	scg1230_Tifa_AI_Bank_Anim	1230-MYTHM	step	obl1230_Point_Position_Tifa_Bank	1230-MYTHM	0	286	here	
 Chapt_0003_060	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0003_070	Aerith	opy0001_Aerith	scg1230_Aerith_AI_Bank_Anim	1230-MYTHM	step	obl1230_Point_Position_Aerith_Bank	1230-MYTHM	0	53	here	
-Chapt_0003_070	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_070	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0003_070	Cloud	opy0001_Cloud	scg1230_Cloud_AI_Bank_Anim	1230-MYTHM	step	obl1230_Point_Position_Cloud_Bank	1230-MYTHM	0	51	here	
 Chapt_0003_070	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_070	Tifa	opy0001_Tifa	scg1230_Tifa_AI_Bank_Anim	1230-MYTHM	step	obl1230_Point_Position_Tifa_Bank	1230-MYTHM	0	52	here	
 Chapt_0003_070	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0003_080	Aerith	opy0001_Aerith	scg1230_Aerith_AI_Gate_Stay	1230-MYTHM	step	obl1230_Point_Position_Aerith_Gate	1230-MYTHM	0	32	here	
-Chapt_0003_080	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_080	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0003_080	Cloud	opy0001_Cloud	scg1230_Cloud_AI_Gate_Stay	1230-MYTHM	step	obl1230_Point_Position_Cloud_Gate	1230-MYTHM	0	38	here	
 Chapt_0003_080	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_080	Tifa	opy0001_Tifa	scg1230_Tifa_AI_Gate_Stay	1230-MYTHM	step	obl1230_Point_Position_Tifa_Gate	1230-MYTHM	0	31	here	
 Chapt_0003_080	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0003_090	Aerith	opy0001_Aerith	scg1230_Aerith_AI_Exit_StayAnim	1230-MYTHM	step	obl1230_Point_Position_Aerith_Exit	1230-MYTHM	0	41	here	
-Chapt_0003_090	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_090	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0003_090	Cloud	opy0001_Cloud	scg1230_Cloud_AI_Exit_Stay_Anim	1230-MYTHM	step	obl1230_Point_Position_Cloud_Exit	1230-MYTHM	0	39	here	
 Chapt_0003_090	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	step			1		common	
 Chapt_0003_090	Tifa	opy0001_Tifa	scg1230_Tifa_AI_Exit_Stay	1230-MYTHM	step	obl1230_Point_Position_Tifa_Exit	1230-MYTHM	0	40	here	
 Chapt_0003_090	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
@@ -347,9 +347,9 @@ Chapt_0004_570_Debug	Yuffie	opy0001_Yuffie	scg1350_Yuffie_AI_Ch04_570	1350-JNONT
 Chapt_0004_610	Aerith	opy0001_Aerith	scg1350_Aerith_AI_Ch04_610_Init	1350-JNONT	step	obl1350_Point_Aerith_ElJunonStage	1350-JNONT	0	9	here	
 Chapt_0004_610	Barret	opy0001_Barret	scg1350_Barret_AI_Ch04_610_Init	1350-JNONT	step	obl1350_Point_Barret_ElJunon0010	1350-JNONT	0	21	here	
 Chapt_0004_610	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0004_610	Cloud	opy0001_Cloud	scg1350_Cloud_AI_Ch04_610_Init	1350-JNONT	step	obl1350_Point_Cloud_ElJunonStage	1350-JNONT	0	9	here	
 Chapt_0004_610	RedXIII	opy0001_RedXIII	scg1350_RedXIII_AI_Ch04_610_Init	1350-JNONT	step	obl1350_Point_RedXIII_ElJunon0010	1350-JNONT	0	22	here	
 Chapt_0004_610	Tifa	opy0001_Tifa	scg1350_Tifa_AI_Ch04_610_Init	1350-JNONT	step	obl1350_Point_Tifa_ElJunonStage	1350-JNONT	0	9	here	
-Chapt_0004_610	Yuffie	opy0001_Yuffie	scg1350_Yuffie_AI_Ch04_610	1350-JNONT	step	obl1350_Point_Yuffie_ElJunon0010	1350-JNONT	0	39	here	
 Chapt_0004_630	Aerith	opy0001_Aerith	scg1350_Aerith_AI_Ch04_630_Init	1350-JNONT	step	obl1350_Point_Aerith_Port	1350-JNONT	0	174	here	
 Chapt_0004_630	Barret	opy0001_Barret	scg1350_Barret_AI_Ch04_630_Init	1350-JNONT	step	obl1350_Point_Barret_Port	1350-JNONT	0	177	here	
 Chapt_0004_630	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
@@ -442,63 +442,63 @@ Chapt_0006_0399	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	re
 Chapt_0006_0399	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Mot_PV3100after	2110-COSTT	step	obl2110_setpos_redxiii_ev0410after	2110-COSTT	0	177	here	
 Chapt_0006_0399	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Stay_PV3100after	2110-COSTT	step	obl2110_movepos_tifa_pv3100after	2110-COSTT	0	180	here	
 Chapt_0006_0399	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_PV3800	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	15	here	
-Chapt_0006_0411	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0411	Barret	opy0001_Barret	scg2100_barret_AI_Stay_EV0410_sit	2110-COSTT	step	EV_CORLE_0400_PC0001_03_BeforeLp	2110-COSTT	0	204	here	
 Chapt_0006_0411	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0411	Cloud	opy0001_Cloud	scg2100_Cloud_AI_ASC400	2110-COSTT	step	obl2110_setpos_cloud_ev0410after_sit	2110-COSTT	0	204	here	
 Chapt_0006_0411	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Mot_EV0410after	2110-COSTT	step	obl2110_setpos_redxiii_ev0410after	2110-COSTT	0	4	here	
 Chapt_0006_0411	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Stay_EV0410after	2110-COSTT	step	obl2110_movepos_tifa_pv3100after	2110-COSTT	0	29	here	
 Chapt_0006_0411	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_PV3800	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	160	here	
-Chapt_0006_0412	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	chapter			1		here	
 Chapt_0006_0412	Barret	opy0001_Barret	scg2100_Barret_AI_ASC400	2110-COSTT	step	EV_CORLE_0400_PC0001_03_BeforeLp	2110-COSTT	0	173	here	
 Chapt_0006_0412	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0412	Cloud	opy0001_Cloud	scg2100_Cloud_AI_ASC400	2110-COSTT	step	obl2110_setpos_cloud_ev0410after_sit	2110-COSTT	0	175	here	
 Chapt_0006_0412	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Init	2110-COSTT	step	obl2110_setpos_redxiii_ev0410after	2110-COSTT	0	205	here	
 Chapt_0006_0412	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Init	2110-COSTT	step	obl2110_movepos_tifa_pv3100after	2110-COSTT	0	227	here	
 Chapt_0006_0412	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_PV3800	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	138	here	
-Chapt_0006_0413	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	chapter			1		here	
 Chapt_0006_0413	Barret	opy0001_Barret	scg2100_Barret_AI_ASC400	2110-COSTT	step	EV_CORLE_0400_PC0001_03_BeforeLp	2110-COSTT	0	81	here	
 Chapt_0006_0413	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0413	Cloud	opy0001_Cloud	scg2100_Cloud_AI_ASC400	2110-COSTT	step	obl2110_setpos_cloud_ev0410after_sit	2110-COSTT	0	83	here	
 Chapt_0006_0413	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Init	2110-COSTT	step	obl2110_setpos_redxiii_ev0410after	2110-COSTT	0	191	here	
 Chapt_0006_0413	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Init	2110-COSTT	step	obl2110_movepos_tifa_pv3100after	2110-COSTT	0	202	here	
 Chapt_0006_0413	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_PV3800	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	54	here	
-Chapt_0006_0414	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	chapter			1		here	
 Chapt_0006_0414	Barret	opy0001_Barret	scg2100_Barret_AI_ASC400	2110-COSTT	step	EV_CORLE_0400_PC0001_03_BeforeLp	2110-COSTT	0	152	here	
 Chapt_0006_0414	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0414	Cloud	opy0001_Cloud	scg2100_Cloud_AI_ASC400	2110-COSTT	step	obl2110_setpos_cloud_ev0410after_sit	2110-COSTT	0	153	here	
 Chapt_0006_0414	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Init	2110-COSTT	step	obl2110_setpos_redxiii_ev0410after	2110-COSTT	0	122	here	
 Chapt_0006_0414	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Init	2110-COSTT	step	obl2110_movepos_tifa_pv3100after	2110-COSTT	0	143	here	
 Chapt_0006_0414	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_PV3800	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	104	here	
-Chapt_0006_0415	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	chapter			1		here	
 Chapt_0006_0415	Barret	opy0001_Barret	scg2100_Barret_AI_ASC400	2110-COSTT	step	EV_CORLE_0400_PC0001_03_BeforeLp	2110-COSTT	0	88	here	
 Chapt_0006_0415	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0415	Cloud	opy0001_Cloud	scg2100_Cloud_AI_ASC400	2110-COSTT	step	obl2110_setpos_cloud_ev0410after_sit	2110-COSTT	0	89	here	
 Chapt_0006_0415	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Init	2110-COSTT	step	obl2110_setpos_redxiii_ev0410after	2110-COSTT	0	152	here	
 Chapt_0006_0415	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Init	2110-COSTT	step	obl2110_movepos_tifa_pv3100after	2110-COSTT	0	163	here	
 Chapt_0006_0415	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_Init	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	42	here	
-Chapt_0006_0500	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500	Barret	opy0001_Barret	scg2100_barret_AI_Stay_EV0410after	2110-COSTT	step	obl2110_setpos_barret_ev0410after	2110-COSTT	0	46	here	
 Chapt_0006_0500	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0500	Cloud	opy0001_Cloud	scg2100_Cloud_AI_EV0400after	2110-COSTT	step	obl2110_setpos_cloud_ev0410after	2110-COSTT	0	48	here	
 Chapt_0006_0500	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_Init	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	15	here	
-Chapt_0006_0500_AAA	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_AAA	Barret	opy0001_Barret	scg2100_barret_AI_Stay_EV0410after	2110-COSTT	step	obl2110_setpos_barret_ev0410after	2110-COSTT	0	46	here	
 Chapt_0006_0500_AAA	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0500_AAA	Cloud	opy0001_Cloud	scg2100_Cloud_AI_EV0400after	2110-COSTT	step	obl2110_setpos_cloud_ev0410after	2110-COSTT	0	48	here	
 Chapt_0006_0500_AAA	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_AAA	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_AAA	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_Init	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	15	here	
-Chapt_0006_0500_ABB	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_ABB	Barret	opy0001_Barret	scg2100_barret_AI_Stay_EV0410after	2110-COSTT	step	obl2110_setpos_barret_ev0410after	2110-COSTT	0	46	here	
 Chapt_0006_0500_ABB	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0500_ABB	Cloud	opy0001_Cloud	scg2100_Cloud_AI_EV0400after	2110-COSTT	step	obl2110_setpos_cloud_ev0410after	2110-COSTT	0	48	here	
 Chapt_0006_0500_ABB	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_ABB	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_ABB	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_Init	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	15	here	
-Chapt_0006_0500_BAA	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_BAA	Barret	opy0001_Barret	scg2100_barret_AI_Stay_EV0410after	2110-COSTT	step	obl2110_setpos_barret_ev0410after	2110-COSTT	0	46	here	
 Chapt_0006_0500_BAA	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0500_BAA	Cloud	opy0001_Cloud	scg2100_Cloud_AI_EV0400after	2110-COSTT	step	obl2110_setpos_cloud_ev0410after	2110-COSTT	0	48	here	
 Chapt_0006_0500_BAA	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_BAA	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_BAA	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_Init	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	15	here	
-Chapt_0006_0500_BBB	Aerith	opy0001_Aerith	scg2100_Aerith_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_BBB	Barret	opy0001_Barret	scg2100_barret_AI_Stay_EV0410after	2110-COSTT	step	obl2110_setpos_barret_ev0410after	2110-COSTT	0	46	here	
 Chapt_0006_0500_BBB	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0006_0500_BBB	Cloud	opy0001_Cloud	scg2100_Cloud_AI_EV0400after	2110-COSTT	step	obl2110_setpos_cloud_ev0410after	2110-COSTT	0	48	here	
 Chapt_0006_0500_BBB	RedXIII	opy0001_RedXIII	scg2100_RedXIII_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_BBB	Tifa	opy0001_Tifa	scg2100_Tifa_AI_Init	2110-COSTT	step			1		here	
 Chapt_0006_0500_BBB	Yuffie	opy0001_Yuffie	scg2100_Yuffie_AI_Init	2110-COSTT	step	obl2110_setpos_yuffie_pv3800	2110-COSTT	0	15	here	
@@ -609,45 +609,45 @@ Chapt_0007_230	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	step			1	
 Chapt_0007_250	Aerith	opy0001_Aerith	scg2250_Aerith_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Aerith_NearDrawbridge	2250-CORLM	0	157	here	
 Chapt_0007_250	Barret	opy0001_Barret	scg2250_Barret_AI_A_Init	2250-CORLM	step			1		here	
 Chapt_0007_250	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0007_250	Cloud	opy0001_Cloud	scg2250_Cloud_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Cloud_NearDrawbridge	2250-CORLM	0	156	here	
 Chapt_0007_250	RedXIII	opy0001_RedXIII	scg2250_RedXIII_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_RedXIII_NearDrawbridge	2250-CORLM	0	158	here	
 Chapt_0007_250	Tifa	opy0001_Tifa	scg2250_Tifa_AI_A_Init	2250-CORLM	step			1		here	
-Chapt_0007_250	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	chapter			1		common	
 Chapt_0007_270	Aerith	opy0001_Aerith	scg2250_Aerith_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Aerith_NearDrawbridge	2250-CORLM	0	162	here	
 Chapt_0007_270	Barret	opy0001_Barret	scg2250_Barret_AI_A_Init	2250-CORLM	step			1		here	
 Chapt_0007_270	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0007_270	Cloud	opy0001_Cloud	scg2250_Cloud_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Cloud_NearDrawbridge	2250-CORLM	0	161	here	
 Chapt_0007_270	RedXIII	opy0001_RedXIII	scg2250_RedXIII_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_RedXIII_NearDrawbridge	2250-CORLM	0	163	here	
 Chapt_0007_270	Tifa	opy0001_Tifa	scg2250_Tifa_AI_A_Init	2250-CORLM	step			1		here	
-Chapt_0007_270	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	chapter			1		common	
 Chapt_0007_290	Aerith	opy0001_Aerith	scg2250_Aerith_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Aerith_NearDrawbridge	2250-CORLM	0	191	here	
 Chapt_0007_290	Barret	opy0001_Barret	scg2250_Barret_AI_A_Init	2250-CORLM	step			1		here	
 Chapt_0007_290	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0007_290	Cloud	opy0001_Cloud	scg2250_Cloud_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Cloud_NearDrawbridge	2250-CORLM	0	191	here	
 Chapt_0007_290	RedXIII	opy0001_RedXIII	scg2250_RedXIII_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_RedXIII_NearDrawbridge	2250-CORLM	0	192	here	
 Chapt_0007_290	Tifa	opy0001_Tifa	scg2250_Tifa_AI_A_Init	2250-CORLM	step			1		here	
-Chapt_0007_290	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	chapter			1		common	
 Chapt_0007_310	Aerith	opy0001_Aerith	scg2250_Aerith_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Aerith_NearDrawbridge	2250-CORLM	0	181	here	
 Chapt_0007_310	Barret	opy0001_Barret	scg2250_Barret_AI_B_Init	2250-CORLM	step			1		here	
 Chapt_0007_310	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0007_310	Cloud	opy0001_Cloud	scg2250_Cloud_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Cloud_NearDrawbridge	2250-CORLM	0	181	here	
 Chapt_0007_310	RedXIII	opy0001_RedXIII	scg2250_RedXIII_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_RedXIII_NearDrawbridge	2250-CORLM	0	183	here	
 Chapt_0007_310	Tifa	opy0001_Tifa	scg2250_Tifa_AI_B_Init	2250-CORLM	step			1		here	
-Chapt_0007_310	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	chapter			1		common	
 Chapt_0007_330	Aerith	opy0001_Aerith	scg2250_Aerith_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Aerith_NearDrawbridge	2250-CORLM	0	178	here	
 Chapt_0007_330	Barret	opy0001_Barret	scg2250_Barret_AI_B_Init	2250-CORLM	step			1		here	
 Chapt_0007_330	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0007_330	Cloud	opy0001_Cloud	scg2250_Cloud_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Cloud_NearDrawbridge	2250-CORLM	0	177	here	
 Chapt_0007_330	RedXIII	opy0001_RedXIII	scg2250_RedXIII_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_RedXIII_NearDrawbridge	2250-CORLM	0	179	here	
 Chapt_0007_330	Tifa	opy0001_Tifa	scg2250_Tifa_AI_B_Init	2250-CORLM	step			1		here	
-Chapt_0007_330	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	chapter			1		common	
 Chapt_0007_350	Aerith	opy0001_Aerith	scg2250_Aerith_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Aerith_NearDrawbridge	2250-CORLM	0	169	here	
 Chapt_0007_350	Barret	opy0001_Barret	scg2250_Barret_AI_B_Init	2250-CORLM	step			1		here	
 Chapt_0007_350	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0007_350	Cloud	opy0001_Cloud	scg2250_Cloud_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Cloud_NearDrawbridge	2250-CORLM	0	169	here	
 Chapt_0007_350	RedXIII	opy0001_RedXIII	scg2250_RedXIII_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_RedXIII_NearDrawbridge	2250-CORLM	0	170	here	
 Chapt_0007_350	Tifa	opy0001_Tifa	scg2250_Tifa_AI_B_Init	2250-CORLM	step			1		here	
-Chapt_0007_350	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	step	obl2250_Point_Yuffie_Test_FrontOfGigatolisDoor	2250-CORLM	0	5	common	
 Chapt_0007_370	Aerith	opy0001_Aerith	scg2250_Aerith_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Aerith_NearDrawbridge	2250-CORLM	0	159	here	
 Chapt_0007_370	Barret	opy0001_Barret	scg2250_Barret_AI_Ch07_370_Init	2250-CORLM	step			1		here	
 Chapt_0007_370	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0007_370	Cloud	opy0001_Cloud	scg2250_Cloud_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_Cloud_NearDrawbridge	2250-CORLM	0	159	here	
 Chapt_0007_370	RedXIII	opy0001_RedXIII	scg2250_RedXIII_AI_NearDrawbridge	2250-CORLM	step	obl2250_Point_RedXIII_NearDrawbridge	2250-CORLM	0	161	here	
 Chapt_0007_370	Tifa	opy0001_Tifa	scg2250_Tifa_AI_Ch07_370_Init	2250-CORLM	step			1		here	
-Chapt_0007_370	Yuffie	opy0001_Yuffie	scg2250_Yuffie_AI_Ch07_370_Init	2250-CORLM	step			1		here	
 Chapt_0007_390	Aerith	opy0001_Aerith	scg2250_Aerith_AI_Init	2250-CORLM	step			1		here	
 Chapt_0007_390	Barret	opy0001_Barret	scg2250_Barret_AI_FrontOfCommunicator	2250-CORLM	step	obl2250_Point_Barret_FrontOfCommunicator	2250-CORLM	0	208	here	
 Chapt_0007_390	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
@@ -663,9 +663,9 @@ Chapt_0007_410	Yuffie	opy0001_Yuffie	scg2250_Yuffie_AI_FrontOfCommunicator	2250-
 Chapt_0007_430	Aerith	opy0001_Aerith	scg2250_Aerith_AI_MinecartRailwayArrives	2250-CORLM	step	obl2250_Point_Aerith_MinecartRailwayArrives	2250-CORLM	0	492	here	
 Chapt_0007_430	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	step			1		common	
 Chapt_0007_430	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0007_430	Cloud	opy0001_Cloud	scg2250_Cloud_AI_MinecartRailwayArrives	2250-CORLM	step	obl2250_Point_Cloud_MinecartRailwayArrives	2250-CORLM	0	493	here	
 Chapt_0007_430	RedXIII	opy0001_RedXIII	scg2250_RedXIII_AI_MinecartRailwayArrives	2250-CORLM	step	obl2250_Point_RedXIII_MinecartRailwayArrives	2250-CORLM	0	494	here	
 Chapt_0007_430	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	step			1		common	
-Chapt_0007_430	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	step	obl2250_Point_Yuffie_FrontOfMinecart	2250-CORLM	0	2	common	
 Chapt_0007_510	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step			1		common	
 Chapt_0007_510	Barret	opy0001_Barret	scg2260_Barret_AI_Ch07_510_Init	2260-CORLV	step			1		near	
 Chapt_0007_510	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
@@ -931,47 +931,47 @@ Chapt_0009_420	Yuffie	opy0001_Yuffie	scg2400_Yuffie_CallingVoice_AfterMove	2400-
 Chapt_0009_510	Aerith	opy0001_Aerith	scg2410_Aerith_TifaRealize_Init	2410-GONGV	step	act2410_SetPos_Aerith_TifaRealize	2410-GONGV	0	3	here	
 Chapt_0009_510	Barret	opy0001_Barret	scg2400_Barret_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Barret_TifaRealize	2400-GONGA	0	1498	parent	
 Chapt_0009_510	CaitSith	opy0001_CaitSith	scg2400_CaitSith_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_CaitSith_TifaRealize	2400-GONGA	0	1498	parent	
+Chapt_0009_510	Cloud	opy0001_Cloud	scg2400_Cloud_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Cloud_TifaRealize	2400-GONGA	0	1498	parent	
 Chapt_0009_510	RedXIII	opy0001_RedXIII	scg2400_RedXIII_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Red_TifaRealize	2400-GONGA	0	1499	parent	
-Chapt_0009_510	Tifa	opy0001_Tifa	scg2410_Tifa_TifaRealize_Init	2410-GONGV	step	act2410_SetPos_Tifa_TifaRealize	2410-GONGV	0	1	here	
 Chapt_0009_510	Yuffie	opy0001_Yuffie	scg2410_Yuffie_TifaRealize_Init	2410-GONGV	step	act2410_SetPos_Yuffie_TifaRealize	2410-GONGV	0	3	here	
 Chapt_0009_610	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step			1		common	
 Chapt_0009_610	Barret	opy0001_Barret	scg2400_Barret_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Barret_TifaRealize	2400-GONGA	0	524	here	
 Chapt_0009_610	CaitSith	opy0001_CaitSith	scg2400_CaitSith_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_CaitSith_TifaRealize	2400-GONGA	0	524	here	
+Chapt_0009_610	Cloud	opy0001_Cloud	scg2400_Cloud_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Cloud_TifaRealize	2400-GONGA	0	524	here	
 Chapt_0009_610	RedXIII	opy0001_RedXIII	scg2400_RedXIII_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Red_TifaRealize	2400-GONGA	0	526	here	
-Chapt_0009_610	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	step			1		common	
 Chapt_0009_610	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	step			1		common	
 Chapt_0009_620	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_620	Barret	opy0001_Barret	scg2400_Barret_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Barret_TifaRealize	2400-GONGA	0	291	parent	
 Chapt_0009_620	CaitSith	opy0001_CaitSith	scg2400_CaitSith_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_CaitSith_TifaRealize	2400-GONGA	0	291	parent	
+Chapt_0009_620	Cloud	opy0001_Cloud	scg2400_Cloud_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Cloud_TifaRealize	2400-GONGA	0	291	parent	
 Chapt_0009_620	RedXIII	opy0001_RedXIII	scg2400_RedXIII_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Red_TifaRealize	2400-GONGA	0	293	parent	
-Chapt_0009_620	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_620	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_630	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_630	Barret	opy0001_Barret	scg2400_Barret_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Barret_TifaRealize	2400-GONGA	0	163	parent	
 Chapt_0009_630	CaitSith	opy0001_CaitSith	scg2400_CaitSith_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_CaitSith_TifaRealize	2400-GONGA	0	162	parent	
+Chapt_0009_630	Cloud	opy0001_Cloud	scg2400_Cloud_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Cloud_TifaRealize	2400-GONGA	0	161	parent	
 Chapt_0009_630	RedXIII	opy0001_RedXIII	scg2400_RedXIII_TifaRealize_Init	2400-GONGA	step	act2400_SetPos_Red_TifaRealize	2400-GONGA	0	164	parent	
-Chapt_0009_630	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_630	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_640	Aerith	opy0001_Aerith	scg2420_Aerith_ExitScarlet_Init	2420-GONGM	step	act2420_SetPos_Aerith_ExitScarlet	2420-GONGM	0	62	here	
 Chapt_0009_640	Barret	opy0001_Barret	scg2420_Barret_TifaRealize_Init	2420-GONGM	step	act2420_SetPos_Barret_TifaRealize	2400-GONGA	0	55	here	
 Chapt_0009_640	CaitSith	opy0001_CaitSith	scg2420_CaitSith_TifaRealize_Init	2420-GONGM	step	act2420_SetPos_CaitSith_TifaRealize	2400-GONGA	0	54	here	
+Chapt_0009_640	Cloud	opy0001_Cloud	scg2420_Cloud_TifaRealize_Init	2420-GONGM	step	act2420_SetPos_Cloud_TifaRealize	2400-GONGA	0	53	here	
 Chapt_0009_640	RedXIII	opy0001_RedXIII	scg2420_Red_TifaRealize_Init	2420-GONGM	step	act2420_SetPos_Red_TifaRealize		0		here	
-Chapt_0009_640	Tifa	opy0001_Tifa	scg2420_Tifa_ExitScarlt_Init	2420-GONGM	step			1		here	
 Chapt_0009_640	Yuffie	opy0001_Yuffie	scg2420_Yuffie_ExitScarlet_Init	2420-GONGM	step	act2420_SetPos_Yuffie_ExitScarlet	2420-GONGM	0	62	here	
 Chapt_0009_710	Aerith	opy2430_Aerith	scg2430_Aerith_Init	2430-GONGS	step	act2430_SetPos_Aerith_Init	2430-GONGS	0	816	here	
 Chapt_0009_710	Barret	opy2430_Barret	scg2430_Barret_Init	2430-GONGS	step	act2430_SetPos_Barret_Init	2430-GONGS	0	816	here	
-Chapt_0009_710	Tifa	opy2430_Tifa	scg2430_Tifa_Init	2430-GONGS	step			1		here	
+Chapt_0009_710	Cloud	opy2430_Cloud	scg2430_Cloud_Init	2430-GONGS	step	act2430_SetPos_Cloud_Init	2430-GONGS	0	817	here	
 Chapt_0009_720_Debug	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_720_Debug	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_720_Debug	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0009_720_Debug	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_720_Debug	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0009_720_Debug	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_720_Debug	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_730_Debug	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_730_Debug	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_730_Debug	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0009_730_Debug	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_730_Debug	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0009_730_Debug	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_730_Debug	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0009_800	Aerith	opy0001_Aerith	scg2420_Aerith_SaveTifa_Init	2420-GONGM	step	act2420_SetPos_Aerith_SaveTifa	2420-GONGM	0	13	here	
 Chapt_0009_800	Barret	opy0001_Barret	scg2420_Barret_SaveTifa_Init	2420-GONGM	step	act2420_SetPos_Barret_SaveTifa	2420-GONGM	0	10	here	
@@ -1054,61 +1054,61 @@ Chapt_0010_060	Yuffie	opy0001_Yuffie	scg2500_Yuffie_Ai_060	2500-CSMOA	step			1		
 Chapt_0010_200	Aerith	opy0001_Aerith	scg2500_Aerith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	5	parent	
 Chapt_0010_200	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	step			1		common	
 Chapt_0010_200	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	5	parent	
-Chapt_0010_200	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	step			1		common	
+Chapt_0010_200	Cloud	opy0001_Cloud	scg2500_Cloud_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	2	parent	
 Chapt_0010_200	Tifa	opy0001_Tifa	scg2500_Tifa_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	4	parent	
 Chapt_0010_200	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	3	unassigned	
 Chapt_0010_210	Aerith	opy0001_Aerith	scg2500_Aerith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	431	parent	
 Chapt_0010_210	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0010_210	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	430	parent	
-Chapt_0010_210	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	chapter			1		common	
+Chapt_0010_210	Cloud	opy0001_Cloud	scg2500_Cloud_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	431	parent	
 Chapt_0010_210	Tifa	opy0001_Tifa	scg2500_Tifa_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	431	parent	
 Chapt_0010_210	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	430	unassigned	
 Chapt_0010_220	Aerith	opy0001_Aerith	scg2500_Aerith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	586	parent	
 Chapt_0010_220	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0010_220	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	586	parent	
-Chapt_0010_220	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	chapter			1		common	
+Chapt_0010_220	Cloud	opy0001_Cloud	scg2500_Cloud_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	587	parent	
 Chapt_0010_220	Tifa	opy0001_Tifa	scg2500_Tifa_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	587	parent	
 Chapt_0010_220	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	586	unassigned	
 Chapt_0010_230	Aerith	opy0001_Aerith	scg2500_Aerith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	567	parent	
 Chapt_0010_230	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0010_230	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	566	parent	
-Chapt_0010_230	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	chapter			1		common	
+Chapt_0010_230	Cloud	opy0001_Cloud	scg2500_Cloud_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	568	parent	
 Chapt_0010_230	Tifa	opy0001_Tifa	scg2500_Tifa_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	568	parent	
 Chapt_0010_230	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	567	unassigned	
 Chapt_0010_240	Aerith	opy0001_Aerith	scg2500_Aerith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	353	parent	
 Chapt_0010_240	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0010_240	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	352	parent	
-Chapt_0010_240	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	chapter			1		common	
+Chapt_0010_240	Cloud	opy0001_Cloud	scg2500_Cloud_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	354	parent	
 Chapt_0010_240	Tifa	opy0001_Tifa	scg2500_Tifa_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	354	parent	
 Chapt_0010_240	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	353	unassigned	
 Chapt_0010_250	Aerith	opy0001_Aerith	scg2500_Aerith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	272	parent	
 Chapt_0010_250	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0010_250	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	271	parent	
-Chapt_0010_250	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	chapter			1		common	
+Chapt_0010_250	Cloud	opy0001_Cloud	scg2500_Cloud_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	273	parent	
 Chapt_0010_250	Tifa	opy0001_Tifa	scg2500_Tifa_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	273	parent	
 Chapt_0010_250	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	272	unassigned	
 Chapt_0010_270	Aerith	opy0001_Aerith	scg2500_Aerith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	172	parent	
 Chapt_0010_270	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0010_270	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	172	parent	
-Chapt_0010_270	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	chapter			1		common	
+Chapt_0010_270	Cloud	opy0001_Cloud	scg2500_Cloud_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	174	parent	
 Chapt_0010_270	Tifa	opy0001_Tifa	scg2500_Tifa_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	173	parent	
 Chapt_0010_270	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	173	unassigned	
 Chapt_0010_270_Debug	Aerith	opy0001_Aerith	scg2500_Aerith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	172	parent	
 Chapt_0010_270_Debug	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0010_270_Debug	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	172	parent	
-Chapt_0010_270_Debug	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	chapter			1		common	
+Chapt_0010_270_Debug	Cloud	opy0001_Cloud	scg2500_Cloud_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	174	parent	
 Chapt_0010_270_Debug	Tifa	opy0001_Tifa	scg2500_Tifa_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	173	parent	
 Chapt_0010_270_Debug	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	173	unassigned	
 Chapt_0010_280	Aerith	opy0001_Aerith	scg2500_Aerith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	104	parent	
 Chapt_0010_280	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0010_280	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	105	parent	
-Chapt_0010_280	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	chapter			1		common	
+Chapt_0010_280	Cloud	opy0001_Cloud	scg2500_Cloud_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	108	parent	
 Chapt_0010_280	Tifa	opy0001_Tifa	scg2500_Tifa_ev0510	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	105	parent	
 Chapt_0010_280	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	107	unassigned	
 Chapt_0010_290	Aerith	opy0001_Aerith	scg2500_Aerith_ev0770	2500-CSMOA	step	obl2500_SetPosition_ev0510_Aerith_Init	2500-CSMOA	0	31	parent	
 Chapt_0010_290	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0010_290	CaitSith	opy0001_CaitSith	scg2500_CaitSith_ev0770	2500-CSMOA	step	obl2500_SetPosition_ev0510_CaitSith_Init	2500-CSMOA	0	30	parent	
-Chapt_0010_290	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	chapter			1		common	
+Chapt_0010_290	Cloud	opy0001_Cloud	scg2500_Cloud_ev0770	2500-CSMOA	step	obl2500_SetPosition_ev0510_Cloud_Init	2500-CSMOA	0	27	parent	
 Chapt_0010_290	Tifa	opy0001_Tifa	scg2500_Tifa_ev0770	2500-CSMOA	step	obl2500_SetPosition_ev0510_Tifa_Init	2500-CSMOA	0	30	parent	
 Chapt_0010_290	Yuffie	opy0001_yuffie			step	obl2500_SetPosition_ev0510_yuffie_Init	2500-CSMOA	0	29	unassigned	
 Chapt_0010_300	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step			1		common	
@@ -1217,43 +1217,43 @@ Chapt_0011_070	Tifa	opy0001_Tifa	scg2660_Tifa_AI_Ch11_AfterBoss	2660-NIBLM	step	
 Chapt_0011_070	Yuffie	opy0001_Yuffie	scg2660_Yuffie_AI_Ch11_AfterBoss	2660-NIBLM	step			1		here	
 Chapt_0011_500	Aerith	opy0001_Aerith	scg2650_Aerith_AI_010	2650-NIBLS	step	obl2650_Point_Aerith_Init	2650-NIBLS	0	1	near	
 Chapt_0011_500	Barret	opy0001_Barret	scg2650_Barret_AI_010	2650-NIBLS	step	obl2650_Point_Barret_Init	2650-NIBLS	0	2	near	
-Chapt_0011_500	CaitSith	opy0001_CaitSith	scg2650_CaitSith_AI_010	2650-NIBLS	step	obl2650_Point_CaitSith_Init	2650-NIBLS	0	3	near	
+Chapt_0011_500	Cloud	opy0001_Cloud	scg2650_Cloud_AI_010	2650-NIBLS	step			1		near	
 Chapt_0011_500	RedXIII	opy0001_RedXIII	scg2650_RedXIII_AI_010	2650-NIBLS	step	obl2650_Point_RedXIII_Init	2650-NIBLS	0	3	near	
 Chapt_0011_500	Tifa	opy0001_Tifa	scg2650_Tifa_AI_010	2650-NIBLS	step			1		near	
 Chapt_0011_500	Yuffie	opy0001_Yuffie	scg2650_Yuffie_AI_010	2650-NIBLS	step			1		near	
 Chapt_0011_510	Aerith	opy0001_Aerith	scg2650_Aerith_AI_020	2650-NIBLS	step	obl2650_Point_Aerith_prison	2650-NIBLS	0	5	here	
 Chapt_0011_510	Barret	opy0001_Barret	scg2650_Barret_AI_020	2650-NIBLS	step	obl2650_Point_Barret_prison	2650-NIBLS	0	7	here	
-Chapt_0011_510	CaitSith	opy0001_CaitSith	scg2650_CaitSith_AI_510	2650-NIBLS	step			1		here	
+Chapt_0011_510	Cloud	opy0001_Cloud	scg2650_Cloud_AI_020	2650-NIBLS	step	obl2650_Point_Cloud_confluence2	2650-NIBLS	0	143	here	
 Chapt_0011_510	RedXIII	opy0001_RedXIII	scg2650_RedXIII_AI_025	2650-NIBLS	step	obl2650_Point_RedXIII_confluence2	2650-NIBLS	0	147	here	
 Chapt_0011_510	Tifa	opy0001_Tifa	scg2650_Tifa_AI_015	2650-NIBLS	step	obl2650_Point_Tifa_confluence2	2650-NIBLS	0	145	here	
 Chapt_0011_510	Yuffie	opy0001_Yuffie	scg2650_Yuffie_AI_015	2650-NIBLS	step	obl2650_Point_Yuffie_confluence2	2650-NIBLS	0	148	here	
 Chapt_0011_520	Aerith	opy0001_Aerith	scg2650_Aerith_AI_040	2650-NIBLS	step			1		here	
 Chapt_0011_520	Barret	opy0001_Barret	scg2650_Barret_AI_040	2650-NIBLS	step			1		here	
-Chapt_0011_520	CaitSith	opy0001_CaitSith	scg2650_CaitSith_AI_520	2650-NIBLS	step			1		here	
+Chapt_0011_520	Cloud	opy0001_Cloud	scg2650_Cloud_AI_020	2650-NIBLS	step	obl2650_Point_Cloud_confluence2	2650-NIBLS	0	209	here	
 Chapt_0011_520	RedXIII	opy0001_RedXIII	scg2650_RedXIII_AI_025	2650-NIBLS	step	obl2650_Point_RedXIII_confluence2	2650-NIBLS	0	211	here	
 Chapt_0011_520	Tifa	opy0001_Tifa	scg2650_Tifa_AI_015	2650-NIBLS	step	obl2650_Point_Tifa_confluence2	2650-NIBLS	0	209	here	
 Chapt_0011_520	Yuffie	opy0001_Yuffie	scg2650_Yuffie_AI_015	2650-NIBLS	step	obl2650_Point_Yuffie_confluence2	2650-NIBLS	0	213	here	
 Chapt_0011_530	Aerith	opy0001_Aerith	scg2650_Aerith_AI_040	2650-NIBLS	step			1		here	
 Chapt_0011_530	Barret	opy0001_Barret	scg2650_Barret_AI_040	2650-NIBLS	step			1		here	
-Chapt_0011_530	CaitSith	opy0001_CaitSith	scg2650_CaitSith_AI_530	2650-NIBLS	step			1		here	
+Chapt_0011_530	Cloud	opy0001_Cloud	scg2650_Cloud_AI_020	2650-NIBLS	step	obl2650_Point_Cloud_confluence2	2650-NIBLS	0	109	here	
 Chapt_0011_530	RedXIII	opy0001_RedXIII	scg2650_RedXIII_AI_025	2650-NIBLS	step	obl2650_Point_RedXIII_confluence2	2650-NIBLS	0	109	here	
 Chapt_0011_530	Tifa	opy0001_Tifa	scg2650_Tifa_AI_015	2650-NIBLS	step	obl2650_Point_Tifa_confluence2	2650-NIBLS	0	108	here	
 Chapt_0011_530	Yuffie	opy0001_Yuffie	scg2650_Yuffie_AI_015	2650-NIBLS	step	obl2650_Point_Yuffie_confluence2	2650-NIBLS	0	112	here	
 Chapt_0011_535_Debug	Aerith	opy0001_Aerith	scg2650_Aerith_AI_050	2650-NIBLS	step			1		here	
 Chapt_0011_535_Debug	Barret	opy0001_Barret	scg2650_Barret_AI_050	2650-NIBLS	step			1		here	
-Chapt_0011_535_Debug	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0011_535_Debug	Cloud	opy0001_Cloud	scg2650_Cloud_AI_020	2650-NIBLS	step	obl2650_Point_Cloud_confluence2	2650-NIBLS	0	80	here	
 Chapt_0011_535_Debug	RedXIII	opy0001_RedXIII	scg2650_RedXIII_AI_025	2650-NIBLS	step	obl2650_Point_RedXIII_confluence2	2650-NIBLS	0	79	here	
 Chapt_0011_535_Debug	Tifa	opy0001_Tifa	scg2650_Tifa_AI_015	2650-NIBLS	step	obl2650_Point_Tifa_confluence2	2650-NIBLS	0	78	here	
 Chapt_0011_535_Debug	Yuffie	opy0001_Yuffie	scg2650_Yuffie_AI_015	2650-NIBLS	step	obl2650_Point_Yuffie_confluence2	2650-NIBLS	0	82	here	
 Chapt_0011_540	Aerith	opy0001_Aerith	scg2650_Aerith_AI_06_02	2650-NIBLS	step			1		here	
 Chapt_0011_540	Barret	opy0001_Barret	scg2650_Barret_AI_060_02	2650-NIBLS	step			1		here	
-Chapt_0011_540	CaitSith	opy0001_CaitSith	scg2650_CaitSith_AI_540	2650-NIBLS	step			1		here	
+Chapt_0011_540	Cloud	opy0001_Cloud	scg2650_Cloud_AI_020	2650-NIBLS	step	obl2650_Point_Cloud_confluence2	2650-NIBLS	0	33	here	
 Chapt_0011_540	RedXIII	opy0001_RedXIII	scg2650_RedXIII_AI_025	2650-NIBLS	step	obl2650_Point_RedXIII_confluence2	2650-NIBLS	0	33	here	
 Chapt_0011_540	Tifa	opy0001_Tifa	scg2650_Tifa_AI_015	2650-NIBLS	step	obl2650_Point_Tifa_confluence2	2650-NIBLS	0	32	here	
 Chapt_0011_540	Yuffie	opy0001_Yuffie	scg2650_Yuffie_AI_015	2650-NIBLS	step	obl2650_Point_Yuffie_confluence2	2650-NIBLS	0	36	here	
 Chapt_0011_545_Debug	Aerith	opy0001_Aerith	scg2650_Aerith_AI_06_02	2650-NIBLS	step			1		here	
 Chapt_0011_545_Debug	Barret	opy0001_Barret	scg2650_Barret_AI_060_02	2650-NIBLS	step			1		here	
-Chapt_0011_545_Debug	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0011_545_Debug	Cloud	opy0001_Cloud	scg2650_Cloud_AI_020	2650-NIBLS	step	obl2650_Point_Cloud_confluence2	2650-NIBLS	0	33	here	
 Chapt_0011_545_Debug	RedXIII	opy0001_RedXIII	scg2650_RedXIII_AI_025	2650-NIBLS	step	obl2650_Point_RedXIII_confluence2	2650-NIBLS	0	33	here	
 Chapt_0011_545_Debug	Tifa	opy0001_Tifa	scg2650_Tifa_AI_015	2650-NIBLS	step	obl2650_Point_Tifa_confluence2	2650-NIBLS	0	32	here	
 Chapt_0011_545_Debug	Yuffie	opy0001_Yuffie	scg2650_Yuffie_AI_015	2650-NIBLS	step	obl2650_Point_Yuffie_confluence2	2650-NIBLS	0	36	here	
@@ -1793,33 +1793,33 @@ Chapt_0013_225	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	res
 Chapt_0013_225	RedXIII	opy0001_RedXIII	scg3110_RedXIII_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_225	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_225	Yuffie	opy0001_Yuffie	scg3110_Yuffie_StayHide	3110-TEMPL	step			1		here	
-Chapt_0013_230	Aerith	opy0001_Aerith	scg3110_Party_AI_Def	3110-TEMPL	step	Start_Chapt_0013_230	3110-TEMPL	0	0	here	
 Chapt_0013_230	Barret	opy0001_Barret	scg3110_Barret_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_230	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_230	Cloud	opy0001_Cloud	scg3110_Cloud_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_230	RedXIII	opy0001_RedXIII	scg3110_Party_AI_Def	3110-TEMPL	step			1		here	
 Chapt_0013_230	Tifa	opy0001_Tifa	scg3110_Tifa_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_230	Yuffie	opy0001_Yuffie	scg3110_2nd_Aerith1_Gim010_Yuf_Set	3110-TEMPL	step			1		here	
-Chapt_0013_232	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step	Start_Chapt_0013_232	3110-TEMPL	0	0	common	
 Chapt_0013_232	Barret	opy0001_Barret	scg3110_Barret_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_232	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_232	Cloud	opy0001_Cloud	scg3110_Cloud_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_232	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_232	Tifa	opy0001_Tifa	scg3110_Tifa_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_232	Yuffie	opy0001_Yuffie	scg3110_2nd_Aerith1_Gim010_Yuf_Set	3110-TEMPL	step			1		here	
-Chapt_0013_235	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step	Start_Chapt_0013_235	3110-TEMPL	0	0	common	
 Chapt_0013_235	Barret	opy0001_Barret	scg3110_Barret_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_235	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_235	Cloud	opy0001_Cloud	scg3110_Cloud_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_235	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_235	Tifa	opy0001_Tifa	scg3110_Tifa_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_235	Yuffie	opy0001_Yuffie	scg3110_2nd_Aerith1_Gim010_Yuf_Set	3110-TEMPL	step			1		here	
-Chapt_0013_240	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step	Start_Chapt_0013_240	3110-TEMPL	0	0	common	
 Chapt_0013_240	Barret	opy0001_Barret	scg3110_Barret_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_240	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_240	Cloud	opy0001_Cloud	scg3110_Cloud_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_240	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_240	Tifa	opy0001_Tifa	scg3110_Tifa_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_240	Yuffie	opy0001_Yuffie	scg3110_2nd_Aerith1_Gim010_Yuf_Set	3110-TEMPL	step			1		here	
-Chapt_0013_242	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step	Start_Chapt_0013_242	3110-TEMPL	0	0	common	
 Chapt_0013_242	Barret	opy0001_Barret	scg3110_Barret_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_242	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_242	Cloud	opy0001_Cloud	scg3110_Cloud_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_242	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_242	Tifa	opy0001_Tifa	scg3110_Tifa_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_242	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
@@ -1865,45 +1865,45 @@ Chapt_0013_268	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	res
 Chapt_0013_268	RedXIII	opy0001_RedXIII	scg3110_RedXIII2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_268	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_268	Yuffie	opy0001_Yuffie	scg3110_Yuffie2_StayHide	3110-TEMPL	step			1		here	
-Chapt_0013_270	Aerith	opy0001_Aerith	scg3110_Aerith2_AI_Set	3110-TEMPL	step			1		here	
 Chapt_0013_270	Barret	opy0001_Barret	scg3110_Barret2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_270	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_270	Cloud	opy0001_Cloud	scg3110_Cloud2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_270	RedXIII	opy0001_RedXIII	scg3110_Party_AI_Def	3110-TEMPL	step			1		here	
 Chapt_0013_270	Tifa	opy0001_Tifa	scg3110_Tifa2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_270	Yuffie	opy0001_Yuffie	scg3110_Party_AI_Def	3110-TEMPL	step			1		here	
-Chapt_0013_272	Aerith	opy0001_Aerith	scg3110_Aerith2_MidBoss_Set	3110-TEMPL	step			1		here	
 Chapt_0013_272	Barret	opy0001_Barret	scg3110_Barret2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_272	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_272	Cloud	opy0001_Cloud	scg3110_Cloud2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_272	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_272	Tifa	opy0001_Tifa	scg3110_Tifa2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_272	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_275	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_275	Barret	opy0001_Barret	scg3110_Barret2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_275	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_275	Cloud	opy0001_Cloud	scg3110_Cloud2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_275	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_275	Tifa	opy0001_Tifa	scg3110_Tifa2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_275	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_280	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_280	Barret	opy0001_Barret	scg3110_Barret2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_280	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_280	Cloud	opy0001_Cloud	scg3110_Cloud2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_280	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_280	Tifa	opy0001_Tifa	scg3110_Tifa2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_280	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_282	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_282	Barret	opy0001_Barret	scg3110_Barret2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_282	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_282	Cloud	opy0001_Cloud	scg3110_Cloud2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_282	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_282	Tifa	opy0001_Tifa	scg3110_Tifa2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_282	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_285	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_285	Barret	opy0001_Barret	scg3110_Barret2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_285	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_285	Cloud	opy0001_Cloud	scg3110_Cloud2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_285	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_285	Tifa	opy0001_Tifa	scg3110_Tifa2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_285	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_286	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_286	Barret	opy0001_Barret	scg3110_Barret2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_286	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_286	Cloud	opy0001_Cloud	scg3110_Cloud2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_286	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_286	Tifa	opy0001_Tifa	scg3110_Tifa2_StayHide	3110-TEMPL	step			1		here	
 Chapt_0013_286	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
@@ -1925,105 +1925,105 @@ Chapt_0013_300	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	res
 Chapt_0013_300	RedXIII	opy0001_RedXIII	scg3110_SetPos_3020_RedXIII_AI_def	3110-TEMPL	step			1		here	
 Chapt_0013_300	Tifa	opy0001_Tifa	scg3110_SetPos_3020_Tifa_AI_def	3110-TEMPL	step			1		here	
 Chapt_0013_300	Yuffie	opy0001_Yuffie	scg3110_SetPos_3020_Yuffie_AI_def	3110-TEMPL	step			1		here	
-Chapt_0013_301	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step	Start_Chapt_0013_302	3110-TEMPL	0		common	
 Chapt_0013_301	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_301	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_301	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_301	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_301	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_301	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_302	Aerith	opy0001_Aerith	scg3110_ev3030_Aerith_AI	3110-TEMPL	step	Start_Chapt_0013_302	3110-TEMPL	0	0	here	
 Chapt_0013_302	Barret	opy0001_Barret	scg3110_SetPos_3020_Barret_AI_def	3110-TEMPL	step			1		here	
 Chapt_0013_302	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_302	Cloud	opy0001_Cloud	scg3110_SetPos_3020_Cloud_AI_def	3110-TEMPL	step			1		here	
 Chapt_0013_302	RedXIII	opy0001_RedXIII	scg3110_SetPos_3020_RedXIII_AI_def	3110-TEMPL	step			1		here	
 Chapt_0013_302	Tifa	opy0001_Tifa	scg3110_SetPos_3020_Tifa_AI_def	3110-TEMPL	step			1		here	
 Chapt_0013_302	Yuffie	opy0001_Yuffie	scg3110_SetPos_3020_Yuffie_AI_def	3110-TEMPL	step			1		here	
-Chapt_0013_305	Aerith	opy0001_Aerith	scg3110_ev3030_Aerith_AI	3110-TEMPL	step	Start_Chapt_0013_305	3110-TEMPL	0	0	here	
 Chapt_0013_305	Barret	opy0001_Barret	scg3110_3040_AI_BarretM	3110-TEMPL	step			1		here	
 Chapt_0013_305	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_305	Cloud	opy0001_Cloud	scg3110_SetPos_3040_Cloud_AI_Init	3110-TEMPL	step			1		here	
 Chapt_0013_305	RedXIII	opy0001_RedXIII	scg3110_3040_AI_RedXIIIM	3110-TEMPL	step			1		here	
 Chapt_0013_305	Tifa	opy0001_Tifa	scg3110_3040_AI_TifaM	3110-TEMPL	step			1		here	
 Chapt_0013_305	Yuffie	opy0001_Yuffie	scg3110_3040_AI_YuffieM	3110-TEMPL	step			1		here	
-Chapt_0013_308	Aerith	opy0001_Aerith	scg3110_ev3030_Aerith_AI	3110-TEMPL	step	Start_Chapt_0013_308	3111-TEMPN	0	0	parent	
 Chapt_0013_308	Barret	opy0001_Barret	scg3110_3040_AI_BarretM	3110-TEMPL	step			1		parent	
 Chapt_0013_308	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_308	Cloud	opy0001_Cloud	scg3110_SetPos_3040_Cloud_AI_Init	3110-TEMPL	step			1		parent	
 Chapt_0013_308	RedXIII	opy0001_RedXIII	scg3110_3040_AI_RedXIIIM	3110-TEMPL	step			1		parent	
 Chapt_0013_308	Tifa	opy0001_Tifa	scg3110_3040_AI_TifaM	3110-TEMPL	step			1		parent	
 Chapt_0013_308	Yuffie	opy0001_Yuffie	scg3110_3040_AI_YuffieM	3110-TEMPL	step			1		parent	
 Chapt_0013_310	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_310	Barret	opy0001_Barret	scg3110_3040_AI_Barret_Def	3110-TEMPL	step			1		parent	
 Chapt_0013_310	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_310	RedXIII	opy0001_RedXIII	scg3110_3040_AI_RedXIII_Def	3110-TEMPL	step	Start_Chapt_0013_310	3111-TEMPN	0	0	parent	
+Chapt_0013_310	Cloud	opy0001_Cloud	scg3110_SetPos_3040_Cloud_AI_def2	3110-TEMPL	step			1		parent	
 Chapt_0013_310	Tifa	opy0001_Tifa	scg3110_3040_AI_Tifa_Def	3110-TEMPL	step			1		parent	
 Chapt_0013_310	Yuffie	opy0001_Yuffie	scg3110_3040_AI_Yuffie_Def	3110-TEMPL	step			1		parent	
 Chapt_0013_315	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_315	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_315	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_315	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_315	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_315	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_315	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_320	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_320	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_320	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_320	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_320	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_320	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_320	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_325	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_325	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_325	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_325	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_325	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_325	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_325	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_326	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_326	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_326	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_326	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_326	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_326	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	step	Start_Chapt_0013_326	3111-TEMPN	0	0	common	
 Chapt_0013_326	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_327	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_327	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_327	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_327	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_327	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_327	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	step	Start_Chapt_0013_327	2660-NIBLM	0	0	common	
 Chapt_0013_327	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_330	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_330	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_330	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_330	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_330	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_330	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_330	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_335	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_335	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_335	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_335	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_335	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_335	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_335	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_340	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_340	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_340	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_340	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_340	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_340	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_340	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_345	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_345	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_345	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_345	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_345	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_345	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_345	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_346	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_346	Barret	opy0001_Barret	scg3110_Past_opy0001_Barret_AI_Init	3110-TEMPL	step			1		parent	
 Chapt_0013_346	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_346	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_346	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_346	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_346	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_350	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_350	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_350	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_350	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_350	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_350	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_350	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_355	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_355	Barret	opy0001_Barret	scg0001_Barret_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_355	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_355	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_355	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_355	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_355	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
@@ -2099,33 +2099,33 @@ Chapt_0013_440	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	res
 Chapt_0013_440	RedXIII	opy0001_RedXIII	scg0001_RedXIII_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_440	Tifa	opy0001_Tifa	scg0001_Tifa_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_440	Yuffie	opy0001_Yuffie	scg0001_Yuffie_AI_Init	0001-WORLD	reset			1		common	
-Chapt_0013_500	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step	Start_Chapt_0013_500	3110-TEMPL	0	0	common	
 Chapt_0013_500	Barret	opy0001_Barret	scg3110_6010_Escape_Barret010_Off	3110-TEMPL	step			1		here	
 Chapt_0013_500	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_500	Cloud	opy0001_Cloud	scg3110_SetPos_5010_Cloud_AI_Init0	3110-TEMPL	step	obl3110_SetPoint_ev5010_Cloud	3110-TEMPL	0	86	here	
 Chapt_0013_500	RedXIII	opy0001_RedXIII	scg3110_6010_Escape_RedXIII010_Off	3110-TEMPL	step			1		here	
 Chapt_0013_500	Tifa	opy0001_Tifa	scg3110_6010_Escape_Tifa010_Off	3110-TEMPL	step			1		here	
 Chapt_0013_500	Yuffie	opy0001_Yuffie	scg3110_6010_Escape_Yuffie010_Off	3110-TEMPL	step			1		here	
-Chapt_0013_550	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step	Start_Chapt_0013_550	3110-TEMPL	0	0	common	
 Chapt_0013_550	Barret	opy0001_Barret	scg3110_6010_Escape_Barret010_Off	3110-TEMPL	step			1		here	
 Chapt_0013_550	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_550	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	step	obl3110_SetPoint_ev5010_Cloud	3110-TEMPL	0	15	common	
 Chapt_0013_550	RedXIII	opy0001_RedXIII	scg3110_6010_Escape_RedXIII010_Off	3110-TEMPL	step			1		here	
 Chapt_0013_550	Tifa	opy0001_Tifa	scg3110_6010_Escape_Tifa010_Off	3110-TEMPL	step			1		here	
 Chapt_0013_550	Yuffie	opy0001_Yuffie	scg3110_6010_Escape_Yuffie010_Off	3110-TEMPL	step			1		here	
-Chapt_0013_600	Aerith	opy0001_Aerith	scg3110_6010_Escape_Aerith010_AI_Init	3110-TEMPL	step	Start_Chapt_0013_600	3110-TEMPL	0	0	here	
 Chapt_0013_600	Barret	opy0001_Barret	scg3110_6010_Escape_Barret010_Off	3110-TEMPL	step			1		here	
 Chapt_0013_600	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_600	Cloud	opy0001_Cloud	scg3110_6010_Escape_Cloud010_AI_InitM	3110-TEMPL	step			1		here	
 Chapt_0013_600	RedXIII	opy0001_RedXIII	scg3110_6010_Escape_RedXIII010_Off	3110-TEMPL	step			1		here	
 Chapt_0013_600	Tifa	opy0001_Tifa	scg3110_6010_Escape_Tifa010_Off	3110-TEMPL	step			1		here	
 Chapt_0013_600	Yuffie	opy0001_Yuffie	scg3110_6010_Escape_Yuffie010_Off	3110-TEMPL	step			1		here	
-Chapt_0013_605	Aerith	opy0001_Aerith	scg3110_6010_Escape_Aerith015_AI_Init	3110-TEMPL	step	obl3110_6010_Escape_Aerith015	3110-TEMPL	0	7	here	
 Chapt_0013_605	Barret	opy0001_Barret	scg3110_6010_Escape_Barret040_AI_InitM	3110-TEMPL	step			1		here	
 Chapt_0013_605	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_605	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_605	RedXIII	opy0001_RedXIII	scg3110_6010_Escape_RedXIII040_AI_InitM	3110-TEMPL	step			1		here	
 Chapt_0013_605	Tifa	opy0001_Tifa	scg3110_6010_Escape_Tifa040_AI_InitM	3110-TEMPL	step			1		here	
 Chapt_0013_605	Yuffie	opy0001_Yuffie	scg3110_6010_Escape_Yuffie040_AI_InitM	3110-TEMPL	step			1		here	
-Chapt_0013_610	Aerith	opy0001_Aerith	scg0001_Aerith_AI_Init	0001-WORLD	step	Start_Chapt_0013_610	3110-TEMPL	0	0	common	
 Chapt_0013_610	Barret	opy0001_Barret	scg3110_6010_Escape_Barret100_AI_InitM	3110-TEMPL	step	obl3110_6010_Escape_Barret100	3110-TEMPL	0	9	here	
 Chapt_0013_610	CaitSith	opy0001_CaitSith	scg0001_CaitSith_AI_Init	0001-WORLD	reset			1		common	
+Chapt_0013_610	Cloud	opy0001_Cloud	scg0001_Cloud_AI_Init	0001-WORLD	reset			1		common	
 Chapt_0013_610	RedXIII	opy0001_RedXIII	scg3110_6010_Escape_Red100_AI_InitM	3110-TEMPL	step	obl3110_6010_Escape_Red100	3110-TEMPL	0	19	here	
 Chapt_0013_610	Tifa	opy0001_Tifa	scg3110_6010_Escape_Tifa100_AI_InitM	3110-TEMPL	step	obl3110_6010_Escape_Tifa100	3110-TEMPL	0	21	here	
 Chapt_0013_610	Yuffie	opy0001_Yuffie	scg3110_6010_Escape_Yuffie100_AI_InitM	3110-TEMPL	step	obl3110_6010_Escape_Yuffie100	3110-TEMPL	0	11	here	
