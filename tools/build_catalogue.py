@@ -144,6 +144,15 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
                 if m:
                     setup_points[r[0]] = f"{m.group(1)}@0"
 
+    # Owner-confirmed set-up points (data/setup_points.tsv) override the model's.
+    sp = data / "setup_points.tsv"
+    if sp.exists():
+        rows_sp = read_tsv(sp)
+        if rows_sp and rows_sp[0][0] == "row":
+            for r in rows_sp[1:]:
+                if len(r) > 1 and r[1]:
+                    setup_points[r[0]] = r[1]
+
     # The game's own location jump (tools/location_jump.py): the Chapter clone, its menu index and a check flag.
     lj = {p["step"]: p for p in location_jump.plan(export)}
 
