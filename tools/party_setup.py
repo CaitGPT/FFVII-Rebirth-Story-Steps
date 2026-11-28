@@ -47,7 +47,7 @@ TYPE_PARTY = "15"
 PARTY_INIT = "asc0001_Party_Init"
 COLUMNS = ["row", "chapter_no", "sort", "party_action", "action_table", "party_def", "party_set", "start_level",
            "start_area", "placement", "prev_placement", "strand", "watch", "left_behind", "party_elsewhere", "gather",
-           "gather_status"]
+           "gather_status", "leader", "leader_point"]
 PLACEMENT_COLUMNS = ["row", "member", "object", "ai_state", "ai_table", "set_by", "point", "point_area", "follows",
                      "dist_m", "ai_loaded", "other_far"]
 PROPOSAL_COLUMNS = ["row", "chapter_no", "sort", "dev", "proposal", "confidence", "with_party_init", "guard",
@@ -110,7 +110,23 @@ class Model:
     def judge(self, step: dict, via: list[str] = (), party_init: bool = False, at: dict | None = None,
               leader_row: str | None = None) -> dict:
         start = at if at is not None else self.start[step["row"]]
-        return P.judge(self.t, self.slots(step, via, party_init), start, P.leader_of(leader_row or step["row"]))
+        return P.judge(self.t, self.slots(step, via, party_init), start, self.leader(leader_row or step["row"]))
+
+    def leader(self, row: str) -> str:
+        """The step's controlled member, from its own party set-up's PartyEntry (P.leader_of)."""
+        _, _, pdef, _ = party_action(self.t, self.kept.get(row, []))
+        return P.leader_of(row, self.t.party_entries.get(pdef))
+
+
+def leader_point(v: dict, leader: str) -> str:
+    """'point@metres' where the step's own set-up stands the controlled member, or '' (a step start point with no
+    distance gives point@0: the core then accepts the landing only by the live point)."""
+    i = v["members"].get(leader)
+    if not i or not i["point"]:
+        return ""
+    if i["dist_m"] != "":
+        return f"{i['point']}@{i['dist_m']}"
+    return f"{i['point']}@0" if i["point"].startswith("Start_Chapt_") else ""
 
 
 def party_action(t: P.Tables, kept: list[str]) -> tuple[str, str, str, str]:
@@ -217,6 +233,7 @@ def build(export: Path, layout: Path | None = None, catalogue: Path | None = Non
                 "action_table": table, "party_def": pdef, "party_set": pset,
                 "start_level": start["level"] if start else "", "start_area": start["area"] if start else "",
                 "placement": P.compact(v), "prev_placement": P.compact(prev_v) if prev_v else "",
+                "leader": m.leader(row), "leader_point": leader_point(v, m.leader(row)),
                 "strand": " ".join(v["far_ai"]), "watch": " ".join(v["far_other"]),
                 "left_behind": " ".join(v["left_behind"]),
                 "party_elsewhere": "1" if v["far_ai"] or v["left_behind"] else "0",

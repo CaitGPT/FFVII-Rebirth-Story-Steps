@@ -310,8 +310,16 @@ def step_assignments(t: Tables, row: dict, kept_actions: list[str] | None = None
     return out
 
 
-def leader_of(row_name: str) -> str:
-    return "Zack" if "Zack" in row_name else "Cloud"
+def leader_of(row_name: str, party_entry: dict | None = None) -> str:
+    """The controlled member: the first of the step's party set (PartyEntry PlayerTable), else Cloud (Zack in his
+    segment). 2026-11-28: Red XIII leads Chapter 10 200-290, Cait Sith the Shinra Manor (Chapter 11 500-545), Tifa
+    Chapter 9 510-730, Yuffie Chapter 7 250-430, Aerith much of Chapter 13; taking Cloud for the player there left his
+    own set-up spot out of the model (10_220/230 failed party_left_behind Cloud=587 m)."""
+    if "Zack" in row_name:
+        return "Zack"
+    first = _clean((party_entry or {}).get("PlayerTable_Array", []) or [])[:1]
+    name = member_of(first[0][3:]) if first and first[0].startswith("pt_") else ""
+    return name if name in PLAYABLE else "Cloud"
 
 
 def judge(t: Tables, slots: Slots, start: dict | None, leader: str) -> dict:
