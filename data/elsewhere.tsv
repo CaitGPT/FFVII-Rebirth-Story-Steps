@@ -46,3 +46,5 @@ Chapt_0011_520	RedXIII=211 Tifa=209 Yuffie=213	proposed	csp-deep-review 2026-11-
 Chapt_0012_140	Barret=459 RedXIII=382 Yuffie=414	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
 Chapt_0014_020	Aerith=383	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
 Chapt_0014_050	Aerith=218	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0008_520	Barret=646	proposed	2026-11-28 the set-up model regenerated from the re-exported 2360-UNDRS (act2360_PartySet_120: Barret at obl2360_Point_Barret_010) and the game (Evidence-20261128f: party_left_behind Barret=646m) agree; to verify in the game
+Chapt_0008_560	Barret=673	proposed	2026-11-28 the set-up model regenerated from the re-exported 2360-UNDRS (act2360_PartySet_120: Barret at obl2360_Point_Barret_010) and the game (Evidence-20261128f: party_left_behind Barret=673m) agree; to verify in the game
