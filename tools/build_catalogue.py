@@ -122,6 +122,13 @@ def build(export: Path, data: Path = DATA, trial_elsewhere: bool = False) -> lis
                 m = re.search(who + r"=[\w-]+:(\w+)\((\d+)m\)", placement)
                 if m:
                     setup_points[r[0]] = f"{m.group(1)}@{m.group(2)}"
+                    continue
+                # A step start point with no distance (its own start is a placeholder: Chapter 13 301 starts at
+                # -4000,-2000,0 and its set-up puts the player at Start_Chapt_0013_302; landed 5,500 m away,
+                # 2026-11-28). The core accepts the landing only by the live point (metres 0).
+                m = re.search(who + r"=[\w-]+:(Start_Chapt_\w+)(?=\s|$)", placement)
+                if m:
+                    setup_points[r[0]] = f"{m.group(1)}@0"
 
     # The game's own location jump (tools/location_jump.py): the Chapter clone, its menu index and a check flag.
     lj = {p["step"]: p for p in location_jump.plan(export)}
