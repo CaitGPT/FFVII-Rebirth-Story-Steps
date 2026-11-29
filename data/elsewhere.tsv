@@ -25,7 +25,7 @@ Chapt_0008_101	Aerith=332 CaitSith=728 Debumoogle=728 RedXIII=383 Yuffie=222	ver
 Chapt_0008_111	CaitSith=505 Debumoogle=505	verified	2026-11-27 Evidence-20261127f: 3 rounds pass; 2026-11-27 Evidence-20261127f: Cait Sith and his moogle 505 m away after the jump (the core accepted it; the vet tool counted them); to verify in the game
 Chapt_0007_390	Barret=208 Tifa=206 Yuffie=208	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
 Chapt_0007_410	Barret=531 Tifa=529 Yuffie=531	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
-Chapt_0007_430	Aerith=492 RedXIII=494	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0007_430	Aerith=492 Barret=487 Cloud=493 RedXIII=494 Tifa=484	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game; 2026-11-29: Cloud added (Yuffie leads; his obl2250_Point_Cloud_MinecartRailwayArrives, 493 m, now in the model) and Barret and Tifa, who have no points but stood with that group in the game (Evidence-20261129b: Barret 487, Tifa 484, Cloud 491 m)
 Chapt_0008_010	CaitSith=369	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
 Chapt_0009_410	Aerith=984 Tifa=982 Yuffie=983	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
 Chapt_0009_420	Aerith=1367 Tifa=1365 Yuffie=1366	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
