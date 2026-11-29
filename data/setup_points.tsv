@@ -3,3 +3,4 @@
 # distance from the step's start (jump.lua setup_tol_m / setup_tol_pct).
 row	setup_point	evidence
 Chapt_0009_640	observed_Chapt_0009_640@54	Tifa leads and lands 54 m from the start, apart from the others (Cloud, Barret, Cait Sith, Red XIII at their TifaRealize spots 53-55 m out); Evidence-20261128d placed_far_from_start 54 m; owner 2026-11-28: Tifa is meant to start apart from the others there ("Yes")
+Chapt_0013_301	observed_Chapt_0013_301@5500	The step's own start point is the game's "not loaded" answer (-4000,-2000,0 m), so the distance is measured from it; its set-up puts the player at Start_Chapt_0013_302, where the jump landed (Evidence-20261128e: the next jump's pawn stood exactly on that point in the Temple's frame); both runs reported 5,500 m (Evidence-20261128b and -20261128e)
