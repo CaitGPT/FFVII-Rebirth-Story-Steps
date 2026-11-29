@@ -278,11 +278,20 @@ function M.new(log)
         return l and safe(function() return l.ItemCount end) or nil
     end
     -- The highlighted cell (0-based), the menu object's address (to tell a new menu from the old one), or nil.
+    -- GetSelectedIndex answers nothing in the game (2026-11-29, Evidence-20261129b): the menu's own highlight event
+    -- (OnChapterListSelectedIndexChanged, the one Chapter Select Plus follows) is recorded instead.
+    local last_highlight = nil
+    pcall(RegisterHook, "/Script/EndGame.EndChapterSelectMenu:OnChapterListSelectedIndexChanged", function(_, cell)
+        local ok, n = pcall(function() return cell:get() end)
+        if ok and type(n) == "number" then last_highlight = n end
+    end)
     function g.cs_menu_selected()
         local m = cs_menu()
         local l = m and cs_list(m)
         if not l then return nil end
-        return safe(function() return l:GetSelectedIndex(0) end), safe(function() return m:GetAddress() end)
+        local i = safe(function() return l:GetSelectedIndex(0) end)
+        if type(i) ~= "number" then i = last_highlight end
+        return i, safe(function() return m:GetAddress() end)
     end
     -- The Blueprint's own ChapterList, the template every new Chapter Select menu copies its list from (read in the
     -- cooked MainMenu_ChapterSelect_Top, Epic 1.005: no DesiredCount set, so the box sized itself to every row and drew

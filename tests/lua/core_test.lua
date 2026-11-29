@@ -811,6 +811,7 @@ test("api: hide_location_rows brings a highlight left on a hidden row back to th
     end
     local sel, n = run(81, 5080); eq(sel, 4, "Chapter 5's row"); eq(n, 1)
     sel, n = run(81, 1); eq(sel, 0, "unknown chapter: the first row")
+    sel, n = run(nil, 5080); eq(sel, nil, "an unread highlight is left alone"); eq(n, 0)
     sel, n = run(3, 5080); eq(sel, 3, "a chapter row is left alone"); eq(n, 0)
 end)
 test("api: hide_location_rows shows the 14 chapters and remembers the total for the check", function()

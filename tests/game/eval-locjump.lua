@@ -3,6 +3,7 @@
 --
 -- eval-args.txt, one line, words:
 --   rows                       report the open Chapter Select menu: open?, rows in its list (388 with the pak)
+--   select <i>                 highlight cell i (0-based) and report the menu's reading
 --   hide                       core:hide_location_rows() (shows the 14 chapters, remembers the total)
 --   check <row>                core:check_location(row)
 --   jump <row> [key=value ...] core:jump_via_location(row, opts); the result is logged when it comes (answer the
@@ -38,6 +39,12 @@ elseif verb == "sel" then
     local i, addr = g.cs_menu_selected()
     return string.format("LJ sel open=%s selected=%s menu=%s rows=%s", tostring(g.cs_menu_open()), tostring(i),
         addr and string.format("%X", addr) or "nil", tostring(g.cs_menu_rows()))
+elseif verb == "select" then
+    -- select <i>: highlight cell i (0-based) with the menu's own callback, then report what the menu reads.
+    local i = tonumber(words[2] or "")
+    local ok, err = g.cs_menu_select(i or -1)
+    local now = g.cs_menu_selected()
+    return string.format("LJ select %s ok=%s err=%s selected=%s", tostring(i), tostring(ok), tostring(err), tostring(now))
 elseif verb == "hide" then
     local total, shown = core:hide_location_rows()
     return "LJ hide total=" .. tostring(total) .. " shown=" .. tostring(shown) .. " rows now=" .. tostring(g.cs_menu_rows())

@@ -126,7 +126,9 @@ function api:hide_location_rows()
     -- loaded Zack's segment, progress 1). Bring it back to the current chapter's row (the first, when unknown).
     if g.cs_menu_selected and g.cs_menu_select then
         local sel = g.cs_menu_selected()
-        if sel == nil or sel < 0 or sel >= locjump.VANILLA_ROWS then
+        -- Only a highlight known to be on a hidden row moves (an unread one is left alone: 2026-11-29 the read
+        -- answered nothing and moving it then misled the menu walk).
+        if type(sel) == "number" and sel >= locjump.VANILLA_ROWS then
             local ch = math.floor((tonumber(g.progress and g.progress()) or 0) / 1000)
             g.cs_menu_select((ch >= 1 and ch <= locjump.VANILLA_ROWS) and (ch - 1) or 0)
         end
