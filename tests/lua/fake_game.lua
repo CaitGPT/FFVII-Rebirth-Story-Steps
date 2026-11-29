@@ -104,6 +104,9 @@ function fake.new(over)
     function g.cs_menu_open() return s.cs_open == true end
     function g.cs_menu_rows() return s.cs_open and s.cs_rows or nil end
     function g.cs_menu_show_rows(n) s.cs_rows = n; return true end
+    -- s.cs_sel: the highlighted cell (nil: none recorded); cs_menu_select records it.
+    function g.cs_menu_selected() return s.cs_open and s.cs_sel or nil end
+    function g.cs_menu_select(i) s.cs_sel = i; s.cs_selects = (s.cs_selects or 0) + 1; return true end
     function g.cs_menu_redraw(n, visible) s.cs_rows = n; s.cs_visible = visible; s.cs_redraws = (s.cs_redraws or 0) + 1; return true end
     function g.cs_press(index)
         g.calls[#g.calls + 1] = "press " .. index

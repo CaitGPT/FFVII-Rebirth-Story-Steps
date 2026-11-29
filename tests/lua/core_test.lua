@@ -784,6 +784,22 @@ test("api: show_cells (the steps page) remembers the total and the check still p
     local _, why = core:check_location("Chapt_0002_120")
     eq(why, nil, "the full count was recorded before the page showed 5 cells")
 end)
+test("api: hide_location_rows brings a highlight left on a hidden row back to the current chapter", function()
+    -- 2026-11-29: after a location jump the menu kept row 81 highlighted; Down from there reached Zack's rows.
+    local files = {["X\\catalogue.tsv"] = CATALOGUE_TEXT}
+    local function run(sel, progress)
+        local g = lj_game("Chapt_0002_120")
+        g.state.catalogue = {by_tp = TP}
+        g.state.cs_sel, g.state.progress = sel, progress
+        local core = api.open{dir = "X\\", game = g, read_file = function(p) return files[p] end,
+            file_exists = function(p) return p == api.pak_paths("X\\")[1] end}
+        core:hide_location_rows()
+        return g.state.cs_sel, g.state.cs_selects or 0
+    end
+    local sel, n = run(81, 5080); eq(sel, 4, "Chapter 5's row"); eq(n, 1)
+    sel, n = run(81, 1); eq(sel, 0, "unknown chapter: the first row")
+    sel, n = run(3, 5080); eq(sel, 3, "a chapter row is left alone"); eq(n, 0)
+end)
 test("api: hide_location_rows shows the 14 chapters and remembers the total for the check", function()
     local files = {["X\\catalogue.tsv"] = CATALOGUE_TEXT}
     local g = lj_game("Chapt_0002_120")

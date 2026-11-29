@@ -121,6 +121,16 @@ function api:hide_location_rows()
     if total > locjump.VANILLA_ROWS then self.rows_total = total end
     local ok, err = g.cs_menu_show_rows(locjump.VANILLA_ROWS)
     if not ok then return nil, err end
+    -- The menu keeps the highlight of the row last pressed: after a location jump that is a pak row past the 14
+    -- shown, and Down from there reaches hidden rows (2026-11-29, Evidence-20261129a: Chapter Select into Chapter 5
+    -- loaded Zack's segment, progress 1). Bring it back to the current chapter's row (the first, when unknown).
+    if g.cs_menu_selected and g.cs_menu_select then
+        local sel = g.cs_menu_selected()
+        if sel == nil or sel < 0 or sel >= locjump.VANILLA_ROWS then
+            local ch = math.floor((tonumber(g.progress and g.progress()) or 0) / 1000)
+            g.cs_menu_select((ch >= 1 and ch <= locjump.VANILLA_ROWS) and (ch - 1) or 0)
+        end
+    end
     return self.rows_total or total, locjump.VANILLA_ROWS
 end
 
