@@ -247,7 +247,9 @@ function jump.settle(R)
             if dist2d(p, target) > o.placed_far_cm then
                 local point, metres = tostring(step.setup_point or ""):match("^([%w_]+)@(%d+)$")
                 local accepted = false
-                if point and (step.elsewhere or "") == "" then
+                -- An owner-confirmed landing (observed_<row>) is the player's own spot, so it holds with members
+                -- elsewhere too (Chapter 12 100: the arrival 31 m out, the others away; owner 2026-11-29).
+                if point and ((step.elsewhere or "") == "" or point:find("^observed_")) then
                     -- An owner-confirmed landing (data/setup_points.tsv, "observed_<row>@metres") has no point to
                     -- look up: the game answers a name it doesn't know with a location, not "not loaded" (Chapter 9
                     -- 640 failed placed_far_from_start 53 m that way, 2026-11-28). Checked by distance only.

@@ -629,6 +629,13 @@ test("location jump: an owner-confirmed landing (observed_<row>@m) is checked by
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
     eq(r.placed_at, "party_setup_distance")
     eq(attempt("observed_Chapt_0002_120@54", 12000).reason, "placed_far_from_start", "not its distance")
+    local g2, step2 = lj_game("Chapt_0002_120")
+    g2.state.lj_point = {x = (step2.x or 0) + 3100, y = step2.y or 0, z = step2.z or 0}
+    local old_sp, old_el = step2.setup_point, step2.elsewhere
+    step2.setup_point, step2.elsewhere = "observed_Chapt_0002_120@31", "Tifa=away"
+    local r2 = lj_run(g2, ctx(g2), "Chapt_0002_120")
+    step2.setup_point, step2.elsewhere = old_sp, old_el
+    eq(r2.reason ~= "placed_far_from_start", true, "an observed landing holds with members elsewhere")
     r = attempt("act2400_SetPos_Barret_TifaRealize@54", 5400)
     eq(r.ok, true, "an action name is checked by distance too (" .. tostring(r.reason) .. ")")
 end)
