@@ -77,9 +77,14 @@ jump.dist2d = dist2d
 
 -- The members a step's own set-up places away from its start (the story splits the party): {Name = metres from the
 -- start}, from text "Barret=528 RedXIII=528" (the catalogue's elsewhere column, or opts.elsewhere when vetting).
+-- "Name=away": the story puts the member somewhere not fixed, only away from the player (2026-11-29, Chapter 8 540:
+-- Cloud alone in the race waiting room, owner; the others stand where they were, 408-570 m, a different one at each
+-- spot from run to run). Any distance past the guard's passes for such a member.
 local function parse_elsewhere(text)
     local out = {}
-    for name, m in tostring(text or ""):gmatch("([%w_]+)=(%d+)") do out[name] = tonumber(m) end
+    for name, m in tostring(text or ""):gmatch("([%w_]+)=(%w+)") do
+        if m == "away" then out[name] = "away" elseif tonumber(m) then out[name] = tonumber(m) end
+    end
     return out
 end
 jump.parse_elsewhere = parse_elsewhere
@@ -97,8 +102,9 @@ local function party_far(g, max_cm, elsewhere, tol_m, tol_pct, allowed)
         if d > max_cm then
             local text = string.format("%s=%dm", tostring(m.name), math.floor(d / 100 + 0.5))
             local want = elsewhere and elsewhere[tostring(m.name)]
-            local tol = want and math.max(tol_m or 0, want * (tol_pct or 0) / 100)
-            if want and math.abs(d / 100 - want) <= tol then
+            local away = want == "away"
+            local tol = want and not away and math.max(tol_m or 0, want * (tol_pct or 0) / 100)
+            if away or (want and math.abs(d / 100 - want) <= tol) then
                 if allowed then allowed[#allowed + 1] = text end
             else
                 far[#far + 1] = text

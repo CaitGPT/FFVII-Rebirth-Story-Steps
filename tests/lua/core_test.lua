@@ -784,6 +784,17 @@ test("api: show_cells (the steps page) remembers the total and the check still p
     local _, why = core:check_location("Chapt_0002_120")
     eq(why, nil, "the full count was recorded before the page showed 5 cells")
 end)
+test("party guard: a member named away (elsewhere Name=away) passes at any distance past the guard's", function()
+    local e = jump.parse_elsewhere("Aerith=away Barret=570 Tifa=away")
+    eq(e.Aerith, "away"); eq(e.Barret, 570); eq(e.Tifa, "away")
+    local g = {pawn = function() return {x = 0, y = 0, z = 0} end,
+               party = function() return {{name = "Aerith", x = 40000, y = 0, z = 0}, {name = "Tifa", x = 57000, y = 0, z = 0},
+                                          {name = "Barret", x = 41700, y = 0, z = 0}, {name = "RedXIII", x = 54600, y = 0, z = 0}} end}
+    local allowed = {}
+    local far = jump.party_far(g, 20000, e, 75, 15, allowed)
+    eq(#allowed, 2, "Aerith and Tifa away")
+    eq(#far, 2, "Barret 417 m is not his 570; Red XIII isn't named")
+end)
 test("api: hide_location_rows brings a highlight left on a hidden row back to the current chapter", function()
     -- 2026-11-29: after a location jump the menu kept row 81 highlighted; Down from there reached Zack's rows.
     local files = {["X\\catalogue.tsv"] = CATALOGUE_TEXT}
