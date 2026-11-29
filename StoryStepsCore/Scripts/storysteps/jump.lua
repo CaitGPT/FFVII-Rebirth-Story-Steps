@@ -251,7 +251,10 @@ function jump.settle(R)
                     -- An owner-confirmed landing (data/setup_points.tsv, "observed_<row>@metres") has no point to
                     -- look up: the game answers a name it doesn't know with a location, not "not loaded" (Chapter 9
                     -- 640 failed placed_far_from_start 53 m that way, 2026-11-28). Checked by distance only.
-                    local live = (not point:find("^observed_")) and g.target_point(point) or nil
+                    -- So does an action name (act..._SetPos_...: Chapter 9 610/620, 2026-11-29, where Tifa landed at
+                    -- the TifaRealize spots' 524/291 m but the name "resolved" elsewhere): only point names are looked up.
+                    local lookup = not point:find("^observed_") and not point:find("^act")
+                    local live = lookup and g.target_point(point) or nil
                     if live and dist2d(p, live) <= o.placed_far_cm then
                         accepted, result.placed_at = true, "party_setup_point"
                     elseif not live and math.abs(result.start_m - tonumber(metres))

@@ -629,6 +629,8 @@ test("location jump: an owner-confirmed landing (observed_<row>@m) is checked by
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
     eq(r.placed_at, "party_setup_distance")
     eq(attempt("observed_Chapt_0002_120@54", 12000).reason, "placed_far_from_start", "not its distance")
+    r = attempt("act2400_SetPos_Barret_TifaRealize@54", 5400)
+    eq(r.ok, true, "an action name is checked by distance too (" .. tostring(r.reason) .. ")")
 end)
 test("location jump: pressed=true (the player pressed the row) watches and applies without pressing", function()
     local g, step = lj_game("Chapt_0002_120")

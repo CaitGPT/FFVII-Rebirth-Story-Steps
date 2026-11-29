@@ -43,7 +43,7 @@ Chapt_0011_050	Aerith=607 Barret=609 CaitSith=608 RedXIII=609	proposed	csp-deep-
 Chapt_0011_060	Aerith=709 Barret=711 CaitSith=710 RedXIII=711	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
 Chapt_0011_070	Aerith=712 Barret=714 CaitSith=713 RedXIII=714	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
 Chapt_0011_520	RedXIII=211 Tifa=209 Yuffie=213	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
-Chapt_0012_140	Barret=459 RedXIII=382 Yuffie=414	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
+Chapt_0012_140	Barret=459 Cid=394 RedXIII=382 Vincent=464 Yuffie=414	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game; Cid and Vincent added 2026-11-29 (their obl2350_point_setPos_*_findingCaitSith spots; the game saw Vincent 464 m, Cid 394 m, Evidence-20261129a)
 Chapt_0014_020	Aerith=383	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
 Chapt_0014_050	Aerith=218	proposed	csp-deep-review 2026-11-27 offline: data/party_placement.tsv set-up points; to verify in the game
 Chapt_0008_520	Barret=646	proposed	2026-11-28 the set-up model regenerated from the re-exported 2360-UNDRS (act2360_PartySet_120: Barret at obl2360_Point_Barret_010) and the game (Evidence-20261128f: party_left_behind Barret=646m) agree; to verify in the game
