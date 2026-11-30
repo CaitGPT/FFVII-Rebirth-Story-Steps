@@ -92,7 +92,12 @@ if pak then
     -- The last moment before a new menu copies its list from the template: the menu object exists but its widget tree
     -- isn't made yet (CreateWidget makes the object, then Initialize copies the tree). Only when the press didn't
     -- size the template just before (a missed lookup), so normally nothing runs here.
+    -- The settled hide below runs only for a menu not yet handled: each highlight move once did two FindAllOf and a
+    -- name read of every scroll box, which made Chapter Select's Up / Down sticky (owner, 2026-11-30). A new menu arms
+    -- it; the hide (or a list already short) disarms it.
+    local armed = true
     hooked, err = pcall(NotifyOnNewObject, "/Script/EndGame.EndChapterSelectMenu", function(menu)
+        armed = true
         if last_ok and sized_at and os.time() - sized_at < 30 then return end
         local okn, name = pcall(function() return menu:GetFullName() end)
         if not okn or type(name) ~= "string" or name:find("Default__", 1, true) then return end
@@ -103,6 +108,7 @@ if pak then
     local full, pending_at = 0, nil
     hooked, err = pcall(RegisterHook, "/Script/EndGame.EndChapterSelectMenu:OnChapterListSelectedIndexChanged", function()
         if not sized then size_template("highlight") end
+        if not armed then return end
         if pending_at and os.time() - pending_at < STALE_S then return end
         local ok, count, desired = pcall(game.cs_menu_sizes)
         if not ok or type(count) ~= "number" then return end
@@ -111,7 +117,8 @@ if pak then
             if full > VANILLA then shared_set("StoryStepsCore.LocationRows", full) end
         end
         -- Only the full list (not Chapter Select Plus's steps page, which shows fewer cells).
-        if count <= VANILLA or count ~= full then return end
+        if count <= VANILLA then armed = false; return end
+        if count ~= full then return end
         pending_at = os.time()
         local first_desired = desired
         ExecuteWithDelay(SETTLE_MS, function()
@@ -119,6 +126,7 @@ if pak then
                 local okh, done, why = pcall(game.cs_menu_hide_settled, VANILLA, full)
                 pending_at = nil
                 if okh and done then
+                    armed = false
                     log("chapter select: location rows hidden (" .. full .. " -> 14, DesiredCount " ..
                         tostring(first_desired) .. ")")
                 elseif not okh then
