@@ -54,3 +54,4 @@ Chapt_0008_500	Barret=836	proposed	2026-11-29 the set-up model regenerated from 
 Chapt_0008_120	Barret=away	proposed	owner 2026-11-29: Barret is meant to be away from the others just before going to the Under Saucer ("Yeah"); he has no set-up point there (he follows), the game saw him 402 m off (Evidence-20261129b); to verify in the game
 Chapt_0001_100	Sephiroth=away	proposed	owner 2026-11-30: Sephiroth is meant to be away from Cloud back in the village ("Yes"); the game saw him 229 m off (Evidence-20261129b)
 Chapt_0001_110	Sephiroth=away	proposed	owner 2026-11-30: Sephiroth is meant to be away from Cloud while Nibelheim burns ("Yes"); the game saw him 591 m off (Evidence-20261129b)
+Chapt_0008_580	Barret=644	proposed	2026-11-30 the set-up model regenerated from the re-exported 2360-UNDRS (act2360_PartySet_130: Barret at obl2360_Point_Barret_040, 644 m) and the game (Evidence-20261129b: party_left_behind Barret=637m) agree, as at 500/520/560; to verify in the game
