@@ -49,4 +49,16 @@ function rules.compare_setup(before, after, ignore)
     return diffs
 end
 
+-- A fight between the snapshots (a step that starts in one: Chapter 13 250, the owner's test 2026-11-30) raises EXP,
+-- levels, stats and gil: those increases are its rewards, not a change the jump made. Returns the differences that
+-- aren't numeric increases, and the increases.
+function rules.drop_gains(diffs)
+    local kept, gains = {}, {}
+    for _, d in ipairs(diffs) do
+        local a, b = d:match(" (%-?[%d%.]+) %-> (%-?[%d%.]+)$")
+        if a and b and tonumber(b) > tonumber(a) then gains[#gains + 1] = d else kept[#kept + 1] = d end
+    end
+    return kept, gains
+end
+
 return rules

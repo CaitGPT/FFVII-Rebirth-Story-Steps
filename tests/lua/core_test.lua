@@ -793,6 +793,12 @@ test("api: show_cells (the steps page) remembers the total and the check still p
     local _, why = core:check_location("Chapt_0002_120")
     eq(why, nil, "the full count was recorded before the page showed 5 cells")
 end)
+test("rules: a fight's rewards (increases) are not a setup change; decreases still are", function()
+    local kept, gains = rules.drop_gains({"items.gil 603698 -> 604418", "members.Cloud.Experience 10 -> 12",
+        "members.Cloud.Level 70 -> 69", "items.key_ChocoboWhistle 1 -> nil"})
+    eq(#gains, 2); eq(#kept, 2)
+    eq(kept[1], "members.Cloud.Level 70 -> 69")
+end)
 test("api: a steps page longer than 14 cells doesn't become the menu's total (owner's test, 2026-11-30)", function()
     -- The core hid the rows before the list drew (shared 388); Chapter 4's page drew 18 cells; Back redrew 14. The
     -- 18 was recorded as the total and every later step failed pak_without_location_rows.

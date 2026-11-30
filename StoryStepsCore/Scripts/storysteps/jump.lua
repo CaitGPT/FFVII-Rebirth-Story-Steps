@@ -182,6 +182,7 @@ local function wait_ready(R, done, timeout_ms)
     local jumped_at, last_id, same_since = g.now_ms(), nil, nil
     wait_for(g, o, timeout_ms or o.ready_timeout_ms, function()
         local now = g.now_ms()
+        if g.in_battle and g.in_battle() then R.result.fought = true end
         local id = g.pawn_id()
         if id == nil or g.paused() or not g.field_control() then last_id = nil; return false end
         if id ~= last_id then last_id, same_since = id, now end
@@ -283,6 +284,11 @@ function jump.settle(R)
                 result.stage = "compare"
                 result.after = g.snapshot()
                 local diffs = rules.compare_setup(result.before, result.after, o.ignore_setup_keys)
+                if result.fought then
+                    local gains
+                    diffs, gains = rules.drop_gains(diffs)
+                    if #gains > 0 then result.open[#result.open + 1] = "battle_rewards_not_compared" end
+                end
                 if R.skip_setup_compare then
                     -- A jump between Zack's segment and Cloud's world (locjump.lua): another record set.
                     diffs = {}
