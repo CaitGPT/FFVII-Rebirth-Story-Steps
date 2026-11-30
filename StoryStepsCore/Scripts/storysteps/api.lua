@@ -81,9 +81,17 @@ function api:shared_rows_total()
     return ok and type(v) == "number" and v > 0 and v or nil
 end
 
+-- The menu's full row count: the larger of what this API recorded and what main.lua published (a count recorded from
+-- a list the steps page had redrawn would be too small; 2026-11-30, the owner's test: 18, every step refused).
+function api:full_rows()
+    local a, b = self.rows_total, self:shared_rows_total()
+    if a and b then return math.max(a, b) end
+    return a or b
+end
+
 function api:context()
     return {catalogue = self.catalogue, game = self.game, marker = self:marker(), pak_installed = self:pak_installed(),
-        rows_total = self.rows_total or self:shared_rows_total()}
+        rows_total = self:full_rows()}
 end
 
 function api:check(row, opts)
@@ -119,6 +127,7 @@ function api:hide_location_rows()
     local total = g.cs_menu_rows()
     if not total then return nil, "no_chapter_list" end
     if total > locjump.VANILLA_ROWS then self.rows_total = total end
+    self.cells_drawn = false -- Chapter Select (re)opened: the list holds every row again
     local ok, err = g.cs_menu_show_rows(locjump.VANILLA_ROWS)
     if not ok then return nil, err end
     -- The menu keeps the highlight of the row last pressed: after a location jump that is a pak row past the 14
@@ -142,11 +151,16 @@ end
 function api:show_cells(n, select)
     local g = self.game
     if not (g.cs_menu_open and g.cs_menu_open()) then return nil, "chapter_select_closed" end
+    -- Only a list this API hasn't redrawn yet holds the full count: after a steps page it reports that page's cells
+    -- (Chapter 4's 18), which once became the total and refused every later step (2026-11-30, the owner's test).
     local total = g.cs_menu_rows()
-    if total and total > locjump.VANILLA_ROWS and not self.rows_total then self.rows_total = total end
+    if total and total > locjump.VANILLA_ROWS and not self.rows_total and not self.cells_drawn then
+        self.rows_total = total
+    end
     if not g.cs_menu_redraw then return nil, "no_redraw" end
     local ok, err = g.cs_menu_redraw(n, locjump.VANILLA_ROWS) -- more cells than that scroll (owner, 2026-11-26)
     if not ok then return nil, err end
+    self.cells_drawn = true
     if select and g.cs_menu_select then g.cs_menu_select(select) end
     return n
 end

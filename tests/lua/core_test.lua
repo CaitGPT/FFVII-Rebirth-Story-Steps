@@ -793,6 +793,23 @@ test("api: show_cells (the steps page) remembers the total and the check still p
     local _, why = core:check_location("Chapt_0002_120")
     eq(why, nil, "the full count was recorded before the page showed 5 cells")
 end)
+test("api: a steps page longer than 14 cells doesn't become the menu's total (owner's test, 2026-11-30)", function()
+    -- The core hid the rows before the list drew (shared 388); Chapter 4's page drew 18 cells; Back redrew 14. The
+    -- 18 was recorded as the total and every later step failed pak_without_location_rows.
+    local files = {["X\\catalogue.tsv"] = CATALOGUE_TEXT}
+    local g = lj_game("Chapt_0002_120")
+    g.state.catalogue = {by_tp = TP}
+    g.state.cs_rows = 14
+    local core = api.open{dir = "X\\", game = g, read_file = function(p) return files[p] end,
+        file_exists = function(p) return p == api.pak_paths("X\\")[1] end}
+    core.shared_get = function(name) return name == "StoryStepsCore.LocationRows" and 388 or nil end
+    eq(core:show_cells(18, 0), 18)
+    eq(core:show_cells(14, 3), 14)
+    eq(core.rows_total, nil, "the page's 18 is not the menu's total")
+    eq(core:full_rows(), 388)
+    local _, why = core:check_location("Chapt_0002_120")
+    eq(why, nil, "the step still passes after an 18-cell page")
+end)
 test("party guard: a member named away (elsewhere Name=away) passes at any distance past the guard's", function()
     local e = jump.parse_elsewhere("Aerith=away Barret=570 Tifa=away")
     eq(e.Aerith, "away"); eq(e.Barret, 570); eq(e.Tifa, "away")
