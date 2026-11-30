@@ -180,10 +180,22 @@ local function wait_ready(R, done, timeout_ms)
     local g, o = R.g, R.o
     if R.result.stage ~= "gather" then R.result.stage = "ready" end
     local jumped_at, last_id, same_since = g.now_ms(), nil, nil
+    local stuck_id, stuck_since
     wait_for(g, o, timeout_ms or o.ready_timeout_ms, function()
         local now = g.now_ms()
         if g.in_battle and g.in_battle() then R.result.fought = true end
         local id = g.pawn_id()
+        -- Under the cover, a pawn that stays put without field control (not paused) may be the cover's doing: after
+        -- cover_control_ms the cover comes down and the wait goes on as without it.
+        if id ~= nil and not g.paused() and not g.field_control() and R.cover and not R.cover.hidden then
+            if id ~= stuck_id then stuck_id, stuck_since = id, now end
+            if now - stuck_since >= (o.cover_control_ms or 6000) then
+                R.result.open[#R.result.open + 1] = "cover_dropped_no_field_control"
+                R.cover.hide("no_field_control")
+            end
+        else
+            stuck_id = nil
+        end
         if id == nil or g.paused() or not g.field_control() then last_id = nil; return false end
         if id ~= last_id then last_id, same_since = id, now end
         return now - same_since >= o.ready_stable_ms and now - jumped_at >= o.min_after_jump_ms

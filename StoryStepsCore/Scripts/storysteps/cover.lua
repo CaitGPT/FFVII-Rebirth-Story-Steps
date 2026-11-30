@@ -43,6 +43,8 @@ cover.DEFAULTS = {
     reveal_far_cm = 6000,
     reveal_party_ms = 4000,
     reveal_hold_ms = 500,
+    cover_from_jump = true,   -- the location jump covers from the moment its load begins (one continuous load)
+    cover_control_ms = 6000,  -- ... dropped when the player stays without field control under it this long
 }
 
 -- g: the adapter; o: options (cover.DEFAULTS merged by the caller); result: the jump's result table (cover fields).

@@ -179,12 +179,23 @@ function locjump.run(ctx, row, opts, on_done)
         if not started then return finish(false, "location_jump_not_seen", "progress " .. tostring(g.progress())) end
 
         -- 2. Arrival: a new pawn that stays the same object, then the usual ready-wait (field control, unpaused).
+        -- One continuous load (owner, 2026-11-30: the area showed in its old state between the game's load and
+        -- ours): the moment the game's own loading screen ends, the cover goes up and stays through the ready-wait,
+        -- the step's apply and the settle. From then the loading screen on show is ours, not the game's still
+        -- loading. Where the cover leaves the player without field control (seen at 8_600), the ready-wait drops it
+        -- (jump.wait_ready).
         result.stage = "arrive"
         local last_id, same_since
+        local function ours() return R.cover_early and not R.cover.hidden end
         jump.wait_for(g, o, o.arrive_timeout_ms, function()
             local id, now = g.pawn_id(), g.now_ms()
-            if id == nil or g.paused() or (g.loading_screen_visible and g.loading_screen_visible()) then
+            local loading = not ours() and g.loading_screen_visible and g.loading_screen_visible()
+            if id == nil or g.paused() or loading then
                 last_id = nil; return false
+            end
+            if o.cover_from_jump and not R.cover_early then
+                R.cover_early = true
+                R.cover.show(step.location, function() end)
             end
             if id ~= last_id then last_id, same_since = id, now end
             return now - same_since >= o.arrive_stable_ms

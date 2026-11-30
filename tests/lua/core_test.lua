@@ -447,11 +447,11 @@ test("cover: a stall never leaves it up (cover_max_ms)", function()
     local orig = g.loading_screen
     g.loading_screen = function(show, loc) if not show then hidden_at = g.t end; return orig(show, loc) end
     local r = run(g, ctx(g), "Chapt_0002_030", {cover_max_ms = 20000})
-    eq(r.reason, "not_ready"); eq(r.cover_hidden_by, "timeout")
-    assert(hidden_at and hidden_at <= 20000 + 1000, "hidden by the timeout: " .. tostring(hidden_at))
+    eq(r.reason, "not_ready"); eq(r.cover_hidden_by, "no_field_control", "the ready-wait drops a cover the player has no control under (6 s), before cover_max_ms")
+    assert(hidden_at and hidden_at <= 20000 + 1000, "hidden well before the timeout: " .. tostring(hidden_at))
     local found = false
-    for _, v in ipairs(r.open) do found = found or v == "cover_timeout" end
-    eq(found, true, "open lists cover_timeout")
+    for _, v in ipairs(r.open) do found = found or v == "cover_dropped_no_field_control" end
+    eq(found, true, "open lists cover_dropped_no_field_control")
 end)
 test("cover: it comes down only once the area has streamed in (IsStable held)", function()
     local g = fake.new({target_sort = 2030})
@@ -490,6 +490,20 @@ test("location jump: presses the step's row, waits for the new world, applies th
     eq(g.calls[1], "press 37"); eq(g.calls[2], "change_chapter Chapt_0002_120"); eq(#g.calls, 2, "no teleport")
     eq(r.placed_by, "location_jump"); eq(r.jump_seen_by, "pawn"); eq(r.step_state, "applied")
     eq(r.step_flag, true); eq(r.start_m, 0); eq(r.cover, "loading_screen"); eq(#r.open, 0)
+    eq(g.state.ls_visible, false, "nothing left on screen")
+end)
+test("location jump: one continuous load: the cover goes up as soon as the game's own load ends", function()
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+    local shown_at
+    local orig = g.loading_screen
+    g.loading_screen = function(show, loc)
+        if show and not shown_at then shown_at = g.state.ls_visible == false and (g.calls[2] == nil) end
+        return orig(show, loc)
+    end
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")")
+    eq(shown_at, true, "the cover was up before the step's apply (ChangeChapter)")
     eq(g.state.ls_visible, false, "nothing left on screen")
 end)
 test("location jump: checks the progress the game reports, not the sort (the Chapter 12 date partners)", function()
