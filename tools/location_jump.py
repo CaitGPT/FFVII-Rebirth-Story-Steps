@@ -103,10 +103,26 @@ def plan(export: Path) -> list[dict]:
     if (export.parent / "Resident" / "StoryResident.csv").exists() and export.name == "Resident":
         names = story_names.plan(export.parent, [p["step"] for p in out],
                                  overrides={p["step"]: p["story_override"] for p in out if p.get("story_override")})
+    pictures = picture_overrides()
     for p in out:
         n = names.get(p["step"], {})
         p.update({"story_row": n.get("story_row", ""), "title_id": n.get("title_id", ""),
-                  "desc_id": n.get("desc_id", ""), "image": n.get("image", "")})
+                  "desc_id": n.get("desc_id", ""), "image": pictures.get(p["step"]) or n.get("image", "")})
+    return out
+
+
+def picture_overrides(path: Path | None = None) -> dict[str, str]:
+    """data/step_pictures.tsv: step -> the billboard its row shows instead of the Story picture. Chapter Select Plus
+    ships these (ChapterSelectPlus_P: each step's Story picture in Chapter Select's faded circle, owner 2026-11-30); the
+    rows are only ever seen on its steps page."""
+    path = path or Path(__file__).resolve().parents[1] / "data" / "step_pictures.tsv"
+    if not path.exists():
+        return {}
+    out = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#"):
+            step, picture = line.split("	")[:2]
+            out[step] = picture
     return out
 
 
