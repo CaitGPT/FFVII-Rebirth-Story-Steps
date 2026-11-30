@@ -248,25 +248,54 @@ function M.new(log)
     -- UE4SS's "member function on a nullptr instance" error, which pcall can't catch (it ended the caller's loop),
     -- so the list is found by its full name under the menu instead.
     local function full_name(o) return safe(function() return o:GetFullName() end) or "" end
+    -- The open menu and its list are found once by a full search, then by their path names: FindAllOf walks every
+    -- object in the game (100-190 ms on the game thread, Epic 1.005), and Chapter Select Plus asks twice a second,
+    -- which made Chapter Select sticky (owner, 2026-11-30; measured 2026-11-30 Evidence-20261130b). StaticFindObject
+    -- is a hash lookup that only finds live objects, so no freed object is ever touched (crash #220). A new menu
+    -- object clears the paths; a path that no longer resolves means the menu has closed.
+    local menu_path, list_path, menu_searched = nil, nil, false
+    pcall(NotifyOnNewObject, "/Script/EndGame.EndChapterSelectMenu", function()
+        menu_path, list_path, menu_searched = nil, nil, false
+    end)
+    local function path_of(o) return full_name(o):match("^%S+ (.+)$") end
+    local function visible(m) return safe(function() return m:IsVisible() end) == true end
     local function cs_menu()
+        if menu_path then
+            local m = safe(StaticFindObject, menu_path)
+            if m and valid(m) and visible(m) then return m end
+            if m and valid(m) then return nil end -- still there, not shown
+            menu_path, list_path = nil, nil -- gone: closed; the next new menu searches again
+            return nil
+        end
+        if menu_searched then return nil end
+        menu_searched = true
         for _, m in ipairs(safe(FindAllOf, "EndChapterSelectMenu") or {}) do
             if valid(m) then
                 local name = full_name(m)
-                if name ~= "" and not name:find("Default__", 1, true)
-                    and safe(function() return m:IsVisible() end) == true then
+                if name ~= "" and not name:find("Default__", 1, true) and visible(m) then
+                    menu_path = path_of(m)
                     return m
                 end
             end
         end
+        menu_searched = false -- none open yet: search again next time
         return nil
     end
     local function cs_list(m)
-        local path = full_name(m):match("^%S+ (.+)$")
+        local path = path_of(m)
         if not path then return nil end
+        if list_path and list_path:find(path, 1, true) == 1 then
+            local l = safe(StaticFindObject, list_path)
+            if l and valid(l) then return l end
+            list_path = nil
+        end
         for _, l in ipairs(safe(FindAllOf, "EndVirtualScrollBox") or {}) do
             if valid(l) then
                 local name = full_name(l)
-                if name:find(path, 1, true) and name:sub(-#".ChapterList") == ".ChapterList" then return l end
+                if name:find(path, 1, true) and name:sub(-#".ChapterList") == ".ChapterList" then
+                    list_path = path_of(l)
+                    return l
+                end
             end
         end
         return nil
@@ -284,6 +313,7 @@ function M.new(log)
     pcall(RegisterHook, "/Script/EndGame.EndChapterSelectMenu:OnChapterListSelectedIndexChanged", function(_, cell)
         local ok, n = pcall(function() return cell:get() end)
         if ok and type(n) == "number" then last_highlight = n end
+        if not menu_path then menu_searched = false end -- a menu is open: the next lookup may search once
     end)
     function g.cs_menu_selected()
         local m = cs_menu()

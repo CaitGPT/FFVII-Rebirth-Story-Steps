@@ -36,6 +36,13 @@ cover.DEFAULTS = {
     stream_quiet_ms = 5000,   -- ... and the streaming-level counts must be unchanged this long
     stream_gap = 2,           -- ... with visible levels within this many of the should-be-loaded ones
     stream_timeout_ms = 30000, -- give up waiting and take the cover down anyway (noted in open)
+    -- Then the party: the owner saw members drop in beside Cloud as the cover lifted (2026-11-30). Each visible
+    -- member must be within reveal_near_cm of the player or past reveal_far_cm (left elsewhere by the story), for at
+    -- most reveal_party_ms; then reveal_hold_ms more before the cover lifts.
+    reveal_near_cm = 1000,
+    reveal_far_cm = 6000,
+    reveal_party_ms = 4000,
+    reveal_hold_ms = 500,
 }
 
 -- g: the adapter; o: options (cover.DEFAULTS merged by the caller); result: the jump's result table (cover fields).
@@ -131,6 +138,34 @@ function cover.new(g, o, result)
         done(nil)
     end
 
+    -- The party in place (see reveal_near_cm), then the hold, then the cover comes down and done().
+    function c.hold(done)
+        local start = g.now_ms()
+        local function in_place()
+            local me = g.pawn and g.pawn()
+            local party = g.party and g.party()
+            if not me or not party then return true end
+            for _, m in ipairs(party) do
+                local d = math.sqrt((m.x - me.x) ^ 2 + (m.y - me.y) ^ 2)
+                if d > (o.reveal_near_cm or 1000) and d < (o.reveal_far_cm or 6000) then return false end
+            end
+            return true
+        end
+        local function tick()
+            if c.hidden then return done() end
+            local now = g.now_ms()
+            if in_place() or now - start >= (o.reveal_party_ms or 4000) then
+                result.reveal_party_ms = now - start
+                return g.after(o.reveal_hold_ms or 500, function()
+                    if not c.hidden then c.hide("placed") end
+                    done()
+                end)
+            end
+            g.after(250, tick)
+        end
+        tick()
+    end
+
     -- After placement: wait until the game reports stable for stream_ms and the streaming levels have settled (the
     -- area around the start point has streamed in), then take the cover down and call done(). Without a cover,
     -- done() at once.
@@ -149,12 +184,14 @@ function cover.new(g, o, result)
             local now = g.now_ms()
             if g.stable() then since = since or now else since = nil end
             local streamed = settled(now)
-            if since and now - since >= o.stream_ms and streamed then c.hide("placed"); return done() end
+            if since and now - since >= o.stream_ms and streamed then return c.hold(done) end
             if now >= deadline then
                 result.open = result.open or {}
                 result.open[#result.open + 1] = "streaming_unconfirmed"
-                c.hide("placed_stream_timeout")
-                return done()
+                return c.hold(function()
+                    result.cover_hidden_by = "placed_stream_timeout"
+                    done()
+                end)
             end
             g.after(250, tick)
         end
