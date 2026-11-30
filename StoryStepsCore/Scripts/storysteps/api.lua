@@ -17,7 +17,7 @@ local locjump = require("storysteps.locjump")
 
 local api = {}
 api.__index = api
-api.VERSION = "0.3.0"
+api.VERSION = "0.3.1"
 api.PAK = "StoryStepsCore_P"
 
 -- The core's folder: two levels above this file (StoryStepsCore\Scripts\storysteps\api.lua).
