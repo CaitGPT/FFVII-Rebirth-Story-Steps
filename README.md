@@ -5,7 +5,7 @@ the rules that keep the player's set-up through the game's own chapter jump, the
 keeps the two mods from mixing. Both mods ship it as one UE4SS mod folder, `StoryStepsCore`, with its pak,
 `StoryStepsCore_P`.
 
-Version 0.3.2 ships in [Chapter Select Plus](https://github.com/CaitGPT/FFVII-Rebirth-Chapter-Select-Plus) 1.0.0, which
+Version 0.3.3 ships in [Chapter Select Plus](https://github.com/CaitGPT/FFVII-Rebirth-Chapter-Select-Plus) 1.0.0, which
 uses its location jump for 138 story steps. Boss Rematch is still in testing. Players install the core from those mods'
 release zips, not from here.
 

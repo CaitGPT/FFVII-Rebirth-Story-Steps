@@ -44,7 +44,8 @@ cover.DEFAULTS = {
     reveal_party_ms = 4000,
     reveal_hold_ms = 500,
     cover_from_jump = true,   -- the location jump covers from the moment its load begins (one continuous load)
-    black_zorder = 9000,      -- the black fade filter under a location jump's load (UEndMenuAPI.AddFadeFilter)
+    black_zorder = 1000,      -- the black fade filter under a location jump's load (UEndMenuAPI.AddFadeFilter): above the
+                              -- field and its HUD, under the loading screen (its spinner stays; 9000 hid it, 2026-12-01)
     cover_control_ms = 6000,  -- ... dropped when the player stays without field control under it this long
 }
 
