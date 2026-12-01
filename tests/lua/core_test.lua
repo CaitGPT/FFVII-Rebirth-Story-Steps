@@ -506,6 +506,36 @@ test("location jump: one continuous load: the cover goes up as soon as the game'
     eq(shown_at, true, "the cover was up before the step's apply (ChangeChapter)")
     eq(g.state.ls_visible, false, "nothing left on screen")
 end)
+test("location jump: the cover follows the game's load within a poll, before the new pawn or an unpaused game", function()
+    -- Demo recording 2026-11-30 (10_030): the area showed for 1.0 s between the game's load and the cover, which waited
+    -- for the pawn and an unpaused game too. Here the game ends its load with no pawn and paused for 1.5 s.
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+    local game_down_at, cover_at
+    g.state.on_press = function(s, index)
+        g.after(2000, function()
+            s.cs_open = false; s.ls_visible = true; s.pawn = nil
+            g.after(5000, function()
+                s.ls_visible = false; s.paused = true; game_down_at = g.t
+                s.progress = (s.lj_sorts or {})[index] or s.progress
+                g.after(1500, function()
+                    local pt = s.lj_point
+                    s.pawn = {x = pt.x, y = pt.y, z = pt.z, id = "LJ"}; s.paused = false
+                end)
+            end)
+        end)
+    end
+    local orig = g.loading_screen
+    g.loading_screen = function(show, loc)
+        if show and game_down_at and not cover_at then cover_at = g.t end
+        return orig(show, loc)
+    end
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    assert(cover_at and cover_at - game_down_at <= 100,
+        string.format("cover %s ms after the game's load ended", tostring(cover_at and cover_at - game_down_at)))
+    eq(g.state.ls_visible, false, "nothing left on screen")
+end)
 test("location jump: checks the progress the game reports, not the sort (the Chapter 12 date partners)", function()
     -- The six versions of Chapter 12's colosseum step sort 12130-12135 but all report progress 12130 (2026-11-26:
     -- 130 and 133 were refused as wrong_row_jumped).

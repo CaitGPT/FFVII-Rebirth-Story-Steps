@@ -29,6 +29,7 @@ locjump.DEFAULTS = {
                                -- (generous: the menu's fade-out comes before the old world is torn down)
     arrive_stable_ms = 3000,   -- the new pawn must stay the same object this long before field calls are made
     arrive_timeout_ms = 180000,-- from the jump starting to the new pawn standing in the new world
+    arrive_poll_ms = 100,      -- how often the arrival is polled, so the cover follows the game's load closely
     lj_ready_timeout_ms = 120000, -- for field control after arrival (a chapter-start scene may play first)
     apply_step = true,         -- apply the step's own state afterwards (ChangeChapter(step, Debug=true))
     -- Apply once more when the step's check flag reads unset after the first apply. Off: it didn't help where it was
@@ -184,15 +185,27 @@ function locjump.run(ctx, row, opts, on_done)
         -- the step's apply and the settle. From then the loading screen on show is ours, not the game's still
         -- loading. Where the cover leaves the player without field control (seen at 8_600), the ready-wait drops it
         -- (jump.wait_ready).
+        -- The demo recording (2026-11-30, 10_030) still showed the area for one second between the two loads: the
+        -- cover waited for the new pawn and an unpaused game as well, polled every 250 ms. It now goes up on the first
+        -- poll (every arrive_poll_ms) that finds the game's own loading screen gone, before anything else is read.
         result.stage = "arrive"
         local last_id, same_since
+        local seen_loading = result.jump_seen_by == "loading"
         local function ours() return R.cover_early and not R.cover.hidden end
-        jump.wait_for(g, o, o.arrive_timeout_ms, function()
-            local id, now = g.pawn_id(), g.now_ms()
+        local function cover_now()
+            R.cover_early = true
+            R.cover.show(step.location, function() end)
+        end
+        local fast = setmetatable({poll_ms = o.arrive_poll_ms or o.poll_ms}, {__index = o})
+        jump.wait_for(g, fast, o.arrive_timeout_ms, function()
             local loading = not ours() and g.loading_screen_visible and g.loading_screen_visible()
+            if loading then seen_loading = true end
+            if o.cover_from_jump and not R.cover_early and seen_loading and not loading then cover_now() end
+            local id, now = g.pawn_id(), g.now_ms()
             if id == nil or g.paused() or loading then
                 last_id = nil; return false
             end
+            -- The game's loading screen was never seen (a load too short to catch): cover once the pawn is back.
             if o.cover_from_jump and not R.cover_early then
                 R.cover_early = true
                 R.cover.show(step.location, function() end)
