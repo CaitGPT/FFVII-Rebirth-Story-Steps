@@ -226,61 +226,21 @@ function M.new(log)
     -- The game's widget is Loca_Loading_C, owned by the game instance (/Engine/Transient...BP_EndGameInstance_C):
     -- IsInViewport() is false even while it is shown (seen 2026-11-25), so only IsVisible() counts.
     -- ShowLoadingScreen makes a new widget each time, so the cover and the game's own loading screen can both be up:
-    -- loading_screens_visible() counts them. A search for them all (FindAllOf, ~140 ms on Epic 1.005) on every 250 ms
-    -- poll took half the game thread through a jump (perf survey, 2026-12-01), so each loading screen is named as the
-    -- game makes it (NotifyOnNewObject: its path, no object kept) and a poll looks up by path only the ones that can be
-    -- on show: new or shown ones every poll; one seen shown and then hidden (ShowLoadingScreen makes a new widget each
-    -- time) every SCREEN_DONE_S, until it is collected, in case the game shows it again. One search fills the list on
-    -- the first poll. Without NotifyOnNewObject, every poll searches, as before.
-    local SCREEN_CLASS = "/Script/EndGame.EndLoadingScreen"
-    local SCREEN_NEW_S, SCREEN_DONE_S, SCREEN_DONE_MAX = 10, 2, 4
-    local screens, screens_seeded, screens_done_at = {}, false, nil
-    local function screen_seen(name, state)
-        if name == "" or name:find("Default__", 1, true) then return end
-        local path = path_of_name(name)
-        if path and not screens[path] then screens[path] = {state = state or "new", at = os.clock()} end
-    end
-    local screens_named = pcall(NotifyOnNewObject, SCREEN_CLASS, function(w) screen_seen(full_name(w)) end)
-    local function screens_searched()
+    -- loading_screens_visible() counts them (one object search, ~140 ms on Epic 1.005). The search stays: the widget
+    -- lives under /Engine/Transient, where StaticFindObject can't find it by path (Chapter Select Plus's check,
+    -- 2026-12-01: a path-kept list read every loading screen as collected, and the jump cover came down at once, 5 of 5
+    -- jumps), and keeping the widget itself across callbacks risks the collected-object crash (#220). Its cost is
+    -- bounded by the poll interval instead.
+    function g.loading_screens_visible()
         local n = 0
         for _, w in ipairs(safe(FindAllOf, "EndLoadingScreen") or {}) do
             if valid(w) then
                 local name = full_name(w)
-                if name ~= "" and not name:find("Default__", 1, true) then
-                    local shown = safe(function() return w:IsVisible() end) == true
-                    if shown then n = n + 1 end
-                    screen_seen(name, shown and "shown" or "done") -- one already hidden is an earlier load's
+                if name ~= "" and not name:find("Default__", 1, true)
+                    and safe(function() return w:IsVisible() end) == true then
+                    n = n + 1
                 end
             end
-        end
-        return n
-    end
-    function g.loading_screens_visible()
-        if not screens_named then return screens_searched() end
-        if not screens_seeded then
-            screens_seeded = true
-            screens_searched()
-        end
-        local now = os.clock()
-        local check_done = screens_done_at == nil or now - screens_done_at >= SCREEN_DONE_S
-        if check_done then screens_done_at = now end
-        local n, done = 0, {}
-        for path, s in pairs(screens) do
-            if s.state ~= "done" or check_done then
-                local w = safe(StaticFindObject, path)
-                if not valid(w) then
-                    screens[path] = nil -- collected
-                elseif safe(function() return w:IsVisible() end) == true then
-                    n, s.state, s.at = n + 1, "shown", now
-                elseif s.state == "shown" or (s.state == "new" and now - s.at >= SCREEN_NEW_S) then
-                    s.state, s.at = "done", now
-                end
-            end
-            if screens[path] and s.state == "done" then done[#done + 1] = path end
-        end
-        if #done > SCREEN_DONE_MAX then -- the oldest hidden ones are forgotten (each look-up costs ~25 ms)
-            table.sort(done, function(a, b) return screens[a].at < screens[b].at end)
-            for i = 1, #done - SCREEN_DONE_MAX do screens[done[i]] = nil end
         end
         return n
     end

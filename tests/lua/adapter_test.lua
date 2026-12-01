@@ -107,49 +107,31 @@ test("a controller and pawn replaced by a load are read afresh (nothing kept)", 
     eq(w.calls.first.GameEngine, 1, "GameEngine searches")
 end)
 
-test("loading screens: one search, then look-ups by path of the ones that can be on show", function()
+test("loading screens: read from the live widgets, even ones StaticFindObject can't find by path", function()
+    -- Live 2026-12-01 (Chapter Select Plus): the game's Loca_Loading_C under /Engine/Transient is not found by path, so a
+    -- path-kept list read every loading screen as collected and the jump cover came down at once (5 of 5 jumps).
     local w = world()
     local old = w.new_screen("Loca_Loading_C_0", true) -- an earlier load's, hidden
     eq(w.g.loading_screens_visible(), 0, "none on show")
-    eq(w.calls.all.EndLoadingScreen, 1, "the first poll's search")
     local s = w.new_screen("Loca_Loading_C_1")
-    eq(w.g.loading_screens_visible(), 0, "made, not yet shown")
+    w.by_path["/Engine/Transient.BP_EndGameInstance_C_0.Loca_Loading_C_1"] = nil -- not findable by path
     s.visible = true
-    for _ = 1, 10 do eq(w.g.loading_screens_visible(), 1, "the game's loading screen") end
+    for _ = 1, 3 do eq(w.g.loading_screens_visible(), 1, "the game's loading screen, though not findable by path") end
     local ours = w.new_screen("Loca_Loading_C_2")
     ours.visible = true
     eq(w.g.loading_screens_visible(), 2, "ours too")
     s.visible = false
     eq(w.g.loading_screens_visible(), 1, "the game took its own down")
-    local before = w.calls.path["/Engine/Transient.BP_EndGameInstance_C_0.Loca_Loading_C_1"]
-    for _ = 1, 10 do w.g.loading_screens_visible() end
-    eq(w.calls.path["/Engine/Transient.BP_EndGameInstance_C_0.Loca_Loading_C_1"], before,
-        "a screen shown and hidden is not looked up every poll")
-    eq(w.calls.all.EndLoadingScreen, 1, "no search after the first poll")
-    assert((w.calls.path["/Engine/Transient.BP_EndGameInstance_C_0.Loca_Loading_C_0"] or 0) <= 2, "the old one")
     eq(old.visible, false, "untouched")
 end)
 
-test("loading screens: without NotifyOnNewObject every poll searches, as before", function()
-    local w = world({no_notify = true})
-    local s = w.new_screen("Loca_Loading_C_0")
-    s.visible = true
-    eq(w.g.loading_screens_visible(), 1, "on show")
-    eq(w.g.loading_screens_visible(), 1, "on show")
-    eq(w.calls.all.EndLoadingScreen, 2, "a search per poll")
-end)
-
-test("loading screens: a collected one is forgotten", function()
+test("loading screens: a collected one no longer counts", function()
     local w = world()
     local s = w.new_screen("Loca_Loading_C_0")
     s.visible = true
     eq(w.g.loading_screens_visible(), 1, "on show")
     s.dead = true
-    w.by_path["/Engine/Transient.BP_EndGameInstance_C_0.Loca_Loading_C_0"] = nil
     eq(w.g.loading_screens_visible(), 0, "gone")
-    local n = total(w.calls.path)
-    w.g.loading_screens_visible()
-    eq(total(w.calls.path), n, "no look-up of a forgotten screen")
 end)
 
 for k, v in pairs(saved) do _G[k] = v end
