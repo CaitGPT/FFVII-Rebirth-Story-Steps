@@ -4,7 +4,8 @@
     python tests/run_tests.py
 
 1. Compiles every Lua file in StoryStepsCore and tests/game (the game-turn probes) with Lua 5.4 (UE4SS's version).
-2. Runs tests/lua/core_test.lua against the shipped catalogue, with a fake game.
+2. Runs tests/lua/core_test.lua against the shipped catalogue, with a fake game, and tests/lua/adapter_test.lua (the
+   UE4SS adapter's object searches, with stand-ins for UE4SS's globals).
 3. Runs the Python tool tests (tests/test_tools.py, tests/test_groundwork.py).
 """
 import pathlib
@@ -29,14 +30,16 @@ def lua_tests() -> int:
             failures += 1
     lua.execute(f'package.path = "{SCRIPTS.as_posix()}/?.lua;{(TESTS / "lua").as_posix()}/?.lua;" .. package.path')
     lua.globals().CATALOGUE_TEXT = (ROOT / "StoryStepsCore" / "catalogue.tsv").read_text(encoding="utf-8")
-    try:
-        report = lua.execute((TESTS / "lua" / "core_test.lua").read_text(encoding="utf-8"))
-    except Exception as exc:  # a Lua error outside a test
-        print(f"core_test.lua: FAILED {exc}")
-        return failures + 1
-    for line in str(report).splitlines():
-        print("lua  " + line)
-        failures += line.startswith("FAIL")
+    for name in ("core_test.lua", "adapter_test.lua"):
+        try:
+            report = lua.execute((TESTS / "lua" / name).read_text(encoding="utf-8"))
+        except Exception as exc:  # a Lua error outside a test
+            print(f"{name}: FAILED {exc}")
+            failures += 1
+            continue
+        for line in str(report).splitlines():
+            print("lua  " + line)
+            failures += line.startswith("FAIL")
     return failures
 
 

@@ -25,25 +25,59 @@ local function safe(f, ...)
     return nil
 end
 
-local function cdo(path)
-    local o = safe(StaticFindObject, path)
-    if o ~= nil and safe(function() return o:IsValid() end) == true then return o end
-    return nil
-end
-
 -- UE4SS hands back a wrapper even for a null object, and calling a member on it raises an error that pcall can't
 -- catch (seen 2026-11-24 during a party switch: the jump's callbacks died). Check IsValid before every member call.
 local function valid(o)
     return o ~= nil and safe(function() return o:IsValid() end) == true
 end
 
+-- Every object search walks the game's whole object table on the game thread (Epic 1.005): FindFirstOf / FindAllOf
+-- 100-400 ms, StaticFindObject by path ~25 ms (Simulator Stages' HOW-IT-WORKS; Chapter Select Plus's log, 2026-12-01:
+-- 26-49 ms per path look-up). A jump's poll once made several of each every 250 ms. So the objects that live for the
+-- whole game are found once and kept: the API class defaults (CDOs, never collected) and the GameEngine. Nothing else
+-- is kept across callbacks (crash #220: IsValid on a collected object); the controller and pawn are read through them.
+local cdos = {}
+local function cdo(path)
+    local o = cdos[path]
+    if valid(o) then return o end
+    o = safe(StaticFindObject, path)
+    if not valid(o) then return nil end
+    cdos[path] = o
+    return o
+end
+
+local engine, engine_sought = nil, nil
+local ENGINE_RETRY_S = 5 -- before the engine exists (early start-up), search again at most this often
+local function player_controller()
+    if not valid(engine) then
+        local now = os.time()
+        if engine_sought and now - engine_sought < ENGINE_RETRY_S then return nil end
+        engine_sought = now
+        engine = safe(FindFirstOf, "GameEngine")
+        if not valid(engine) then engine = nil; return nil end
+    end
+    local viewport = safe(function() return engine.GameViewport end)
+    local statics = cdo(STATICS)
+    if not (valid(viewport) and statics) then return nil end
+    -- UGameplayStatics.GetPlayerController(WorldContextObject, 0), the viewport as the context (as Battle Meters reads
+    -- GetPlayerPawn in the game): player 0's controller in the current world.
+    local pc = safe(function() return statics:GetPlayerController(viewport, 0) end)
+    if not valid(pc) then return nil end
+    return pc
+end
+
 local function pawn_actor()
-    local pc = safe(FindFirstOf, "PlayerController")
-    if not valid(pc) then return nil, nil end
+    local pc = player_controller()
+    if not pc then return nil, nil end
     local p = safe(function() return pc.Pawn end)
     if not valid(p) then return nil, pc end
     return p, pc
 end
+
+-- An object's full name ("Class /Path.To:Object"), and its path (the part StaticFindObject takes).
+local function full_name(o) return safe(function() return o:GetFullName() end) or "" end
+local function path_of_name(name) return name:match("^%S+ (.+)$") end
+local function path_of(o) return path_of_name(full_name(o)) end
 
 -- log: function(message). Returns the adapter table.
 function M.new(log)
@@ -192,17 +226,61 @@ function M.new(log)
     -- The game's widget is Loca_Loading_C, owned by the game instance (/Engine/Transient...BP_EndGameInstance_C):
     -- IsInViewport() is false even while it is shown (seen 2026-11-25), so only IsVisible() counts.
     -- ShowLoadingScreen makes a new widget each time, so the cover and the game's own loading screen can both be up:
-    -- loading_screens_visible() counts them (one object search, ~140 ms on Epic 1.005).
-    function g.loading_screens_visible()
+    -- loading_screens_visible() counts them. A search for them all (FindAllOf, ~140 ms on Epic 1.005) on every 250 ms
+    -- poll took half the game thread through a jump (perf survey, 2026-12-01), so each loading screen is named as the
+    -- game makes it (NotifyOnNewObject: its path, no object kept) and a poll looks up by path only the ones that can be
+    -- on show: new or shown ones every poll; one seen shown and then hidden (ShowLoadingScreen makes a new widget each
+    -- time) every SCREEN_DONE_S, until it is collected, in case the game shows it again. One search fills the list on
+    -- the first poll. Without NotifyOnNewObject, every poll searches, as before.
+    local SCREEN_CLASS = "/Script/EndGame.EndLoadingScreen"
+    local SCREEN_NEW_S, SCREEN_DONE_S, SCREEN_DONE_MAX = 10, 2, 4
+    local screens, screens_seeded, screens_done_at = {}, false, nil
+    local function screen_seen(name, state)
+        if name == "" or name:find("Default__", 1, true) then return end
+        local path = path_of_name(name)
+        if path and not screens[path] then screens[path] = {state = state or "new", at = os.clock()} end
+    end
+    local screens_named = pcall(NotifyOnNewObject, SCREEN_CLASS, function(w) screen_seen(full_name(w)) end)
+    local function screens_searched()
         local n = 0
         for _, w in ipairs(safe(FindAllOf, "EndLoadingScreen") or {}) do
             if valid(w) then
-                local name = safe(function() return w:GetFullName() end) or ""
-                if name ~= "" and not name:find("Default__", 1, true)
-                    and safe(function() return w:IsVisible() end) == true then
-                    n = n + 1
+                local name = full_name(w)
+                if name ~= "" and not name:find("Default__", 1, true) then
+                    local shown = safe(function() return w:IsVisible() end) == true
+                    if shown then n = n + 1 end
+                    screen_seen(name, shown and "shown" or "done") -- one already hidden is an earlier load's
                 end
             end
+        end
+        return n
+    end
+    function g.loading_screens_visible()
+        if not screens_named then return screens_searched() end
+        if not screens_seeded then
+            screens_seeded = true
+            screens_searched()
+        end
+        local now = os.clock()
+        local check_done = screens_done_at == nil or now - screens_done_at >= SCREEN_DONE_S
+        if check_done then screens_done_at = now end
+        local n, done = 0, {}
+        for path, s in pairs(screens) do
+            if s.state ~= "done" or check_done then
+                local w = safe(StaticFindObject, path)
+                if not valid(w) then
+                    screens[path] = nil -- collected
+                elseif safe(function() return w:IsVisible() end) == true then
+                    n, s.state, s.at = n + 1, "shown", now
+                elseif s.state == "shown" or (s.state == "new" and now - s.at >= SCREEN_NEW_S) then
+                    s.state, s.at = "done", now
+                end
+            end
+            if screens[path] and s.state == "done" then done[#done + 1] = path end
+        end
+        if #done > SCREEN_DONE_MAX then -- the oldest hidden ones are forgotten (each look-up costs ~25 ms)
+            table.sort(done, function(a, b) return screens[a].at < screens[b].at end)
+            for i = 1, #done - SCREEN_DONE_MAX do screens[done[i]] = nil end
         end
         return n
     end
@@ -247,7 +325,7 @@ function M.new(log)
     end
     -- A black camera fade, held until faded back (PlayerCameraManager.StartCameraFade; audio left alone).
     function g.camera_fade(on, seconds)
-        local pc = safe(FindFirstOf, "PlayerController")
+        local pc = player_controller()
         local cm = valid(pc) and safe(function() return pc.PlayerCameraManager end) or nil
         if not valid(cm) then return false, "no_camera_manager" end
         local black = {R = 0, G = 0, B = 0, A = 1}
@@ -265,17 +343,17 @@ function M.new(log)
     -- IsInViewport() is false while it is shown; IsVisible() is true. GetWidgetFromName("ChapterList") raised
     -- UE4SS's "member function on a nullptr instance" error, which pcall can't catch (it ended the caller's loop),
     -- so the list is found by its full name under the menu instead.
-    local function full_name(o) return safe(function() return o:GetFullName() end) or "" end
     -- The open menu and its list are found once by a full search, then by their path names: FindAllOf walks every
     -- object in the game (100-190 ms on the game thread, Epic 1.005), and Chapter Select Plus asks twice a second,
     -- which made Chapter Select sticky (owner, 2026-11-30; measured 2026-11-30 Evidence-20261130b). StaticFindObject
-    -- is a hash lookup that only finds live objects, so no freed object is ever touched (crash #220). A new menu
-    -- object clears the paths; a path that no longer resolves means the menu has closed.
+    -- only finds live objects, so no freed object is ever touched (crash #220), but it is no hash lookup in UE4SS 3.0.1:
+    -- it walks the object table too, 26-49 ms for the menu's path (CSP's log, 2026-12-01). So callers ask sparingly
+    -- (the location jump's prompts every 2 s; Chapter Select Plus after a Back or a press). A new menu object clears
+    -- the paths; a path that no longer resolves means the menu has closed.
     local menu_path, list_path, menu_searched = nil, nil, false
     pcall(NotifyOnNewObject, "/Script/EndGame.EndChapterSelectMenu", function()
         menu_path, list_path, menu_searched = nil, nil, false
     end)
-    local function path_of(o) return full_name(o):match("^%S+ (.+)$") end
     local function visible(m) return safe(function() return m:IsVisible() end) == true end
     local function cs_menu()
         if menu_path then

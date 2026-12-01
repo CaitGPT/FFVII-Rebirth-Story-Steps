@@ -27,6 +27,7 @@ locjump.DEFAULTS = {
     start_timeout_ms = 300000, -- the player answers the vanilla prompts, then the load (Kalm took 74 s in a fast travel)
     cancel_ms = 30000,         -- menu closed, no loading screen, same pawn, same progress this long: cancelled
                                -- (generous: the menu's fade-out comes before the old world is torn down)
+    menu_poll_ms = 2000,       -- ... the menu's open state read at most this often (a look-up by path, 26-49 ms)
     arrive_stable_ms = 3000,   -- the new pawn must stay the same object this long before field calls are made
     arrive_timeout_ms = 180000,-- from the jump starting to the new pawn standing in the new world
     lj_ready_timeout_ms = 120000, -- for field control after arrival (a chapter-start scene may play first)
@@ -158,6 +159,10 @@ function locjump.run(ctx, row, opts, on_done)
     -- rebuilt during the jump, and some field calls read it without a null check (docs/CORE.md, start-up crash).
     result.stage = "prompts"
     local idle_since
+    -- Whether the menu is open is a look-up by path (26-49 ms on the game thread, game_ue4ss.lua), so it is read at
+    -- most every menu_poll_ms. It only starts the cancel_ms count, which can end that much later; the jump itself is
+    -- seen by the reads above, every poll.
+    local menu_open, menu_read_at = true, nil
     jump.wait_for(g, o, o.start_timeout_ms, function()
         local id = g.pawn_id()
         if id == nil or id ~= pawn0 then result.jump_seen_by = "pawn"; return true end
@@ -165,7 +170,9 @@ function locjump.run(ctx, row, opts, on_done)
         local p = g.progress()
         if p ~= result.progress_before and p == step.progress then result.jump_seen_by = "progress"; return true end
         -- Cancelled: the menu has closed and nothing is happening.
-        if not g.cs_menu_open() then
+        local t = g.now_ms()
+        if menu_read_at == nil or t - menu_read_at >= o.menu_poll_ms then menu_open, menu_read_at = g.cs_menu_open(), t end
+        if not menu_open then
             local now = g.now_ms()
             idle_since = idle_since or now
             if now - idle_since >= o.cancel_ms then result.cancelled = true; return true end

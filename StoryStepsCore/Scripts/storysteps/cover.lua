@@ -43,6 +43,11 @@ cover.DEFAULTS = {
     reveal_far_cm = 6000,
     reveal_party_ms = 4000,
     reveal_hold_ms = 500,
+    -- How often the reveal reads the party (an object search, 100-400 ms on the game thread) and the streaming levels
+    -- (~300 levels, three calls each): both were read every 250 ms. The game clock here (now_ms) counts whole seconds,
+    -- so the waits above already end on a second; a change is now seen up to 0.75 s later, under the cover.
+    party_poll_ms = 1000,
+    stream_poll_ms = 1000,
     cover_from_jump = true,   -- the location jump covers from the moment its load begins (one continuous load)
     black_zorder = 1000,      -- the black fade filter under a location jump's load (UEndMenuAPI.AddFadeFilter): above the
                               -- field and its HUD, under the loading screen (its spinner stays; 9000 hid it, 2026-12-01)
@@ -189,7 +194,7 @@ function cover.new(g, o, result)
                     done()
                 end)
             end
-            g.after(250, tick)
+            g.after(o.party_poll_ms or 1000, tick)
         end
         tick()
     end
@@ -201,8 +206,12 @@ function cover.new(g, o, result)
         if c.hidden then return done() end
         local deadline = g.now_ms() + o.stream_timeout_ms
         local since, last_sig, quiet_since
+        local stream, stream_read_at
         local function settled(now)
-            local s = g.streaming and g.streaming() or nil
+            if stream_read_at == nil or now - stream_read_at >= (o.stream_poll_ms or 1000) then
+                stream, stream_read_at = g.streaming and g.streaming() or nil, now
+            end
+            local s = stream
             if not s then return true end -- the adapter can't tell: IsStable alone, as before
             if s.sig ~= last_sig then last_sig, quiet_since = s.sig, now end
             return now - quiet_since >= o.stream_quiet_ms and math.abs((s.should or 0) - (s.visible or 0)) <= o.stream_gap
