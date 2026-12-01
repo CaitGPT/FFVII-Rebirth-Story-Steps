@@ -30,6 +30,7 @@ locjump.DEFAULTS = {
     arrive_stable_ms = 3000,   -- the new pawn must stay the same object this long before field calls are made
     arrive_timeout_ms = 180000,-- from the jump starting to the new pawn standing in the new world
     arrive_poll_ms = 100,      -- how often the arrival is polled, so the cover follows the game's load closely
+    cover_scene_ms = 2000,     -- after the load: no pawn or a paused game this long means a scene; the cover comes down
     lj_ready_timeout_ms = 120000, -- for field control after arrival (a chapter-start scene may play first)
     apply_step = true,         -- apply the step's own state afterwards (ChangeChapter(step, Debug=true))
     -- Apply once more when the step's check flag reads unset after the first apply. Off: it didn't help where it was
@@ -196,15 +197,25 @@ function locjump.run(ctx, row, opts, on_done)
             R.cover_early = true
             R.cover.show(step.location, function() end)
         end
+        -- A step that arrives in a scene (11_560) has no pawn or a paused game for the whole scene: the cover, up at
+        -- the load's end, comes down again after cover_scene_ms without a normal arrival, so the scene isn't hidden.
         local fast = setmetatable({poll_ms = o.arrive_poll_ms or o.poll_ms}, {__index = o})
+        local covered_at
         jump.wait_for(g, fast, o.arrive_timeout_ms, function()
             local loading = not ours() and g.loading_screen_visible and g.loading_screen_visible()
             if loading then seen_loading = true end
-            if o.cover_from_jump and not R.cover_early and seen_loading and not loading then cover_now() end
+            if o.cover_from_jump and not R.cover_early and seen_loading and not loading then
+                cover_now(); covered_at = g.now_ms()
+            end
             local id, now = g.pawn_id(), g.now_ms()
             if id == nil or g.paused() or loading then
+                if covered_at and ours() and now - covered_at >= o.cover_scene_ms then
+                    covered_at = nil
+                    R.cover.hide("no_arrival_scene")
+                end
                 last_id = nil; return false
             end
+            covered_at = nil -- a normal arrival: the cover stays
             -- The game's loading screen was never seen (a load too short to catch): cover once the pawn is back.
             if o.cover_from_jump and not R.cover_early then
                 R.cover_early = true

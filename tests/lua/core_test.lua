@@ -526,14 +526,49 @@ test("location jump: the cover follows the game's load within a poll, before the
         end)
     end
     local orig = g.loading_screen
+    local dropped_early
     g.loading_screen = function(show, loc)
         if show and game_down_at and not cover_at then cover_at = g.t end
+        if not show and game_down_at and g.t < game_down_at + 1500 then dropped_early = true end
         return orig(show, loc)
     end
     local r = lj_run(g, ctx(g), "Chapt_0002_120")
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
     assert(cover_at and cover_at - game_down_at <= 100,
         string.format("cover %s ms after the game's load ended", tostring(cover_at and cover_at - game_down_at)))
+    eq(dropped_early, nil, "the cover stayed up while the pawn came (1.5 s is under cover_scene_ms)")
+    eq(g.state.ls_visible, false, "nothing left on screen")
+end)
+test("location jump: a step that arrives in a scene gets the cover for cover_scene_ms, then sees its scene", function()
+    -- 11_560 (2026-11-30): after the load, no pawn for the whole scene. The cover goes up at the load's end, comes
+    -- down after 2 s, and the run carries on once the scene hands back the pawn.
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+    local game_down_at, cover_at, dropped_at
+    g.state.on_press = function(s, index)
+        g.after(2000, function()
+            s.cs_open = false; s.ls_visible = true; s.pawn = nil
+            g.after(5000, function()
+                s.ls_visible = false; game_down_at = g.t
+                s.progress = (s.lj_sorts or {})[index] or s.progress
+                g.after(30000, function()
+                    local pt = s.lj_point
+                    s.pawn = {x = pt.x, y = pt.y, z = pt.z, id = "LJ"}
+                end)
+            end)
+        end)
+    end
+    local orig = g.loading_screen
+    g.loading_screen = function(show, loc)
+        if show and game_down_at and not cover_at then cover_at = g.t end
+        if not show and cover_at and not dropped_at then dropped_at = g.t end
+        return orig(show, loc)
+    end
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    assert(cover_at and cover_at - game_down_at <= 100, "cover at the load's end")
+    assert(dropped_at and dropped_at - cover_at >= 2000 and dropped_at - cover_at <= 2200,
+        string.format("down %s ms after it went up", tostring(dropped_at and dropped_at - cover_at)))
     eq(g.state.ls_visible, false, "nothing left on screen")
 end)
 test("location jump: checks the progress the game reports, not the sort (the Chapter 12 date partners)", function()
