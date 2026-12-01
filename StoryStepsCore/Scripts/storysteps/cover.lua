@@ -44,6 +44,7 @@ cover.DEFAULTS = {
     reveal_party_ms = 4000,
     reveal_hold_ms = 500,
     cover_from_jump = true,   -- the location jump covers from the moment its load begins (one continuous load)
+    black_zorder = 9000,      -- the black fade filter under a location jump's load (UEndMenuAPI.AddFadeFilter)
     cover_control_ms = 6000,  -- ... dropped when the player stays without field control under it this long
 }
 
@@ -59,8 +60,32 @@ function cover.new(g, o, result)
         elseif mode == "camera" and g.camera_fade then g.camera_fade(false, o.fade_in_ms / 1000) end
     end
 
+    -- A black fade filter of the game's own (not the loading screen's widget, which the game takes down at its
+    -- load's end): held under a location jump's load so nothing shows between its loading screen and the cover.
+    -- Idempotent; c.hide takes it down too, and a watchdog after cover_max_ms.
+    function c.black_on()
+        if c.black_up then return true end
+        if not g.black_filter then return false end
+        local ok = g.black_filter(true, o.black_zorder)
+        if not ok then return false end
+        c.black_up = true
+        result.black = (result.black or 0) + 1
+        log("black up")
+        if g.watchdog then
+            g.watchdog(o.cover_max_ms, function() return not c.black_up end, function() c.black_off("timeout") end)
+        end
+        return true
+    end
+    function c.black_off(why)
+        if not c.black_up then return end
+        c.black_up = false
+        g.black_filter(false)
+        log("black down (" .. tostring(why) .. ")")
+    end
+
     -- Take the cover down (idempotent). why: "placed", "finished", "timeout", ...
     function c.hide(why)
+        c.black_off(why)
         if c.hidden then return end
         c.hidden = true
         down(c.mode)

@@ -191,18 +191,22 @@ function M.new(log)
     end
     -- The game's widget is Loca_Loading_C, owned by the game instance (/Engine/Transient...BP_EndGameInstance_C):
     -- IsInViewport() is false even while it is shown (seen 2026-11-25), so only IsVisible() counts.
-    function g.loading_screen_visible()
+    -- ShowLoadingScreen makes a new widget each time, so the cover and the game's own loading screen can both be up:
+    -- loading_screens_visible() counts them (one object search, ~140 ms on Epic 1.005).
+    function g.loading_screens_visible()
+        local n = 0
         for _, w in ipairs(safe(FindAllOf, "EndLoadingScreen") or {}) do
             if valid(w) then
                 local name = safe(function() return w:GetFullName() end) or ""
                 if name ~= "" and not name:find("Default__", 1, true)
                     and safe(function() return w:IsVisible() end) == true then
-                    return true
+                    n = n + 1
                 end
             end
         end
-        return false
+        return n
     end
+    function g.loading_screen_visible() return g.loading_screens_visible() > 0 end
     -- The world's streaming levels (cover.lua: "streamed in"): counts of all, visible, pending and should-be-loaded,
     -- and a signature that changes while streaming runs. About 300 levels in the open world (2026-11-25).
     function g.streaming()
@@ -226,6 +230,20 @@ function M.new(log)
         if not ok then return nil end
         s.sig = string.format("%d/%d/%d/%d", s.total, s.visible, s.pending, s.should)
         return s
+    end
+    -- A black fade filter of the game's own (UEndMenuAPI.AddFadeFilter, the overlay its menus fade with; Simulator
+    -- Stages' black screen at ZOrder 9000 covers the field and its HUD), on at once and removed at once.
+    local BLACK = "StoryStepsBlack"
+    function g.black_filter(on, zorder)
+        local api = cdo(MENU_UI_API)
+        if not api then return false end
+        if on then
+            local _, pc = pawn_actor()
+            if not valid(pc) then return false end
+            local black = {R = 0, G = 0, B = 0, A = 1}
+            return pcall(function() api:AddFadeFilter(pc, FName(BLACK), zorder or 9000, black, black, 0.0, false, false) end)
+        end
+        return pcall(function() api:RemoveFadeFilter(FName(BLACK), 0) end)
     end
     -- A black camera fade, held until faded back (PlayerCameraManager.StartCameraFade; audio left alone).
     function g.camera_fade(on, seconds)

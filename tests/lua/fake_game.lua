@@ -90,7 +90,17 @@ function fake.new(over)
             if s.ls_pauses then s.paused = show end
             return true
         end
-        function g.loading_screen_visible() return s.ls_visible == true end
+        -- s.game_ls: the game's own loading screen (a jump's load), apart from the cover's.
+        function g.loading_screens_visible() return (s.ls_visible and 1 or 0) + (s.game_ls and 1 or 0) end
+        function g.loading_screen_visible() return s.ls_visible == true or s.game_ls == true end
+        -- s.black_filter: the black fade filter (true while up); s.no_black: none in this game.
+        if not s.no_black then
+            function g.black_filter(on)
+                g.cover_log[#g.cover_log + 1] = string.format("%d black_filter %s", g.t, tostring(on))
+                s.black_filter = on and true or false
+                return true
+            end
+        end
         function g.camera_fade(on, seconds)
             g.cover_log[#g.cover_log + 1] = string.format("%d camera_fade %s", g.t, tostring(on))
             s.black = on
@@ -113,13 +123,13 @@ function fake.new(over)
         if s.press_error then return false, s.press_error end
         if s.on_press then s.on_press(s, index); return true end
         g.after(s.prompt_ms or 2000, function()
-            s.cs_open = false; s.ls_visible = true; s.pawn = nil
+            s.cs_open = false; s.game_ls = true; s.pawn = nil
             g.after(s.load_ms or 5000, function()
                 local pt = s.lj_point or {x = 0, y = 0, z = 0}
                 s.pawn = {x = pt.x, y = pt.y, z = pt.z + 50, id = "LJ"}
                 g.after(300, function() s.pawn.z = pt.z end)
                 s.progress = (s.lj_sorts or {})[index] or s.progress
-                s.ls_visible = false
+                s.game_ls = false
                 if s.party then for i, m in ipairs(s.party) do m.x, m.y = pt.x + 150 * i, pt.y end end
             end)
         end)

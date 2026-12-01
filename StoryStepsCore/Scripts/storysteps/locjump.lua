@@ -29,8 +29,6 @@ locjump.DEFAULTS = {
                                -- (generous: the menu's fade-out comes before the old world is torn down)
     arrive_stable_ms = 3000,   -- the new pawn must stay the same object this long before field calls are made
     arrive_timeout_ms = 180000,-- from the jump starting to the new pawn standing in the new world
-    arrive_poll_ms = 100,      -- how often the arrival is polled, so the cover follows the game's load closely
-    cover_scene_ms = 2000,     -- after the load: no pawn or a paused game this long means a scene; the cover comes down
     lj_ready_timeout_ms = 120000, -- for field control after arrival (a chapter-start scene may play first)
     apply_step = true,         -- apply the step's own state afterwards (ChangeChapter(step, Debug=true))
     -- Apply once more when the step's check flag reads unset after the first apply. Off: it didn't help where it was
@@ -182,45 +180,44 @@ function locjump.run(ctx, row, opts, on_done)
 
         -- 2. Arrival: a new pawn that stays the same object, then the usual ready-wait (field control, unpaused).
         -- One continuous load (owner, 2026-11-30: the area showed in its old state between the game's load and
-        -- ours): the moment the game's own loading screen ends, the cover goes up and stays through the ready-wait,
+        -- ours): the cover goes up before the game's own loading screen goes (below) and stays through the ready-wait,
         -- the step's apply and the settle. From then the loading screen on show is ours, not the game's still
         -- loading. Where the cover leaves the player without field control (seen at 8_600), the ready-wait drops it
         -- (jump.wait_ready).
-        -- The demo recording (2026-11-30, 10_030) still showed the area for one second between the two loads: the
-        -- cover waited for the new pawn and an unpaused game as well, polled every 250 ms. It now goes up on the first
-        -- poll (every arrive_poll_ms) that finds the game's own loading screen gone, before anything else is read.
+        -- The demo recordings (2026-11-30 and 2026-12-01, 10_030) still showed the area for 1.0 s between the two
+        -- loads: the cover went up ~1 s after the game's own loading screen had gone (every game read here starts with
+        -- an object search, 100-140 ms, so a poll takes ~0.6 s; the loading screen's visibility lags the picture too).
+        -- With the cover off, the area showed from the game's load end until ours (2026-12-01, Evidence-20261201a).
+        -- A second loading screen raised under the game's own is taken down by the game's HideLoadingScreen at the
+        -- load's end (11 s of the area, same day). So under the load, once the player is back (pawn, unpaused), a
+        -- black fade filter of the game's own (UEndMenuAPI.AddFadeFilter: not the loading screen's widget) goes up; at
+        -- the load's end the cover goes up and the black comes down once the cover shows. A step that arrives in a
+        -- scene (11_560: the pawn goes again under the load, or the load ends into a scene) gets the black down at
+        -- once and no cover (as 0.3.2).
         result.stage = "arrive"
         local last_id, same_since
-        local seen_loading = result.jump_seen_by == "loading"
         local function ours() return R.cover_early and not R.cover.hidden end
+        local function screens() -- loading screens on show, ours included
+            if g.loading_screens_visible then return g.loading_screens_visible() end
+            return (g.loading_screen_visible and g.loading_screen_visible()) and 1 or 0
+        end
         local function cover_now()
             R.cover_early = true
-            R.cover.show(step.location, function() end)
+            R.cover.show(step.location, function() R.cover.black_off("covered") end)
         end
-        -- A step that arrives in a scene (11_560) has no pawn or a paused game for the whole scene: the cover, up at
-        -- the load's end, comes down again after cover_scene_ms without a normal arrival, so the scene isn't hidden.
-        local fast = setmetatable({poll_ms = o.arrive_poll_ms or o.poll_ms}, {__index = o})
-        local covered_at
-        jump.wait_for(g, fast, o.arrive_timeout_ms, function()
-            local loading = not ours() and g.loading_screen_visible and g.loading_screen_visible()
-            if loading then seen_loading = true end
-            if o.cover_from_jump and not R.cover_early and seen_loading and not loading then
-                cover_now(); covered_at = g.now_ms()
+        jump.wait_for(g, o, o.arrive_timeout_ms, function()
+            local loading = screens() > (ours() and 1 or 0)
+            local id, paused = g.pawn_id(), g.paused()
+            local now = g.now_ms()
+            if o.cover_from_jump and not R.cover_early and loading then
+                if id ~= nil and not paused then R.cover.black_on() else R.cover.black_off("scene_under_load") end
             end
-            local id, now = g.pawn_id(), g.now_ms()
-            if id == nil or g.paused() or loading then
-                if covered_at and ours() and now - covered_at >= o.cover_scene_ms then
-                    covered_at = nil
-                    R.cover.hide("no_arrival_scene")
-                end
+            if id == nil or paused or loading then
+                if not loading then R.cover.black_off("arrived_in_scene") end
                 last_id = nil; return false
             end
-            covered_at = nil -- a normal arrival: the cover stays
-            -- The game's loading screen was never seen (a load too short to catch): cover once the pawn is back.
-            if o.cover_from_jump and not R.cover_early then
-                R.cover_early = true
-                R.cover.show(step.location, function() end)
-            end
+            -- A normal arrival: cover now (the black, if up, comes down once the cover shows).
+            if o.cover_from_jump and not R.cover_early then cover_now() end
             if id ~= last_id then last_id, same_since = id, now end
             return now - same_since >= o.arrive_stable_ms
         end, function(arrived)
