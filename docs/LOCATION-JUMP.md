@@ -84,6 +84,14 @@ the check. Call it each time the menu opens.
 - **Teleport jump (`core:jump`):** up before the first `ChangeChapter` (gather step included), down once the
   player is placed and `IsStable` has held for 1.5 s (8 s at most, then `streaming_unconfirmed`).
 - **Location jump:** the game shows its own loading screen for the jump; the cover covers the step-state apply.
+  One continuous load (0.3.3): once the player is back under the game's load (pawn, unpaused), a black fade filter
+  of the game's own (`UEndMenuAPI.AddFadeFilter`, ZOrder `black_zorder` = 1000: over the field and its HUD, under
+  the loading screen's spinner) goes up; at the load's end the cover goes up and the black comes down once it
+  shows. The pawn gone again under the load (a scene starting, 11_560) or a load that ends into a scene takes the
+  black down at once, with no cover. Why not simpler (2026-12-01, CSP Evidence-20261201a): every game read starts
+  with an object search (100-140 ms), so the cover went up ~1 s after the game's loading screen had gone (the area
+  showed for 1.0 s); a second loading screen raised under the game's own is taken down by the game's
+  `HideLoadingScreen` at the load's end (11 s of the area).
 - `cover = "auto"` (default): the game's loading screen (`UEndMenuAPI.ShowLoadingScreen` / `HideLoadingScreen`).
   0.5 s after asking, it must be visible and must not have paused the game or taken field control (the
   ready-wait needs both); otherwise it comes down at once and a black camera fade

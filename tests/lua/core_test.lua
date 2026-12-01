@@ -498,13 +498,100 @@ test("location jump: one continuous load: the cover goes up as soon as the game'
     local shown_at
     local orig = g.loading_screen
     g.loading_screen = function(show, loc)
-        if show and not shown_at then shown_at = g.state.ls_visible == false and (g.calls[2] == nil) end
+        if show and shown_at == nil then shown_at = g.state.ls_visible ~= true and (g.calls[2] == nil) end
         return orig(show, loc)
     end
     local r = lj_run(g, ctx(g), "Chapt_0002_120")
     eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")")
     eq(shown_at, true, "the cover was up before the step's apply (ChangeChapter)")
     eq(g.state.ls_visible, false, "nothing left on screen")
+end)
+-- The game's own load for these tests: up after 2 s with no pawn; the player back (pawn, unpaused) after back_ms under
+-- it, gone again after vanish_ms (a scene starting under the load); its loading screen gone after end_ms; then
+-- scene_ms with no pawn (a scene) if given.
+local function lj_load(g, t)
+    local s = g.state
+    s.on_press = function(_, index)
+        g.after(2000, function()
+            s.cs_open = false; s.game_ls = true; s.pawn = nil
+            local pt = s.lj_point
+            if t.back_ms then
+                g.after(t.back_ms, function() s.pawn = {x = pt.x, y = pt.y, z = pt.z, id = "LJ"}; s.paused = false end)
+            end
+            if t.vanish_ms then g.after(t.vanish_ms, function() s.pawn = nil end) end
+            g.after(t.end_ms, function()
+                s.game_ls = false; t.game_down_at = g.t
+                t.black_at_load_end = s.black_filter == true
+                s.progress = (s.lj_sorts or {})[index] or s.progress
+                if t.scene_ms then
+                    s.pawn = nil
+                    g.after(t.scene_ms, function() s.pawn = {x = pt.x, y = pt.y, z = pt.z, id = "LJ2"} end)
+                elseif not t.back_ms then
+                    s.pawn = {x = pt.x, y = pt.y, z = pt.z, id = "LJ"}
+                end
+            end)
+        end)
+    end
+    local orig_ls, orig_cc, orig_black = g.loading_screen, g.change_chapter, g.black_filter
+    g.loading_screen = function(show, loc)
+        if show and not t.cover_at then t.cover_at = g.t end
+        return orig_ls(show, loc)
+    end
+    g.black_filter = function(on, z)
+        if on and not t.black_on_at then t.black_on_at = g.t end
+        if not on and t.black_on_at and not t.black_off_at then t.black_off_at = g.t end
+        return orig_black(on, z)
+    end
+    g.change_chapter = function(row) t.applied_at = t.applied_at or g.t; return orig_cc(row) end
+end
+test("location jump: a black filter holds under the game's load once the player is back, until the cover shows", function()
+    -- 10_030 (2026-12-01): the area showed for 1.0 s between the game's loading screen and the cover.
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+    local t = {back_ms = 4000, end_ms = 7000}
+    lj_load(g, t)
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    assert(t.black_on_at and t.black_on_at < t.game_down_at, "black under the load")
+    eq(t.black_at_load_end, true, "the black was up when the game's loading screen went")
+    assert(t.cover_at and t.cover_at >= t.game_down_at, "the cover at the load's end")
+    assert(t.black_off_at and t.black_off_at > t.cover_at, "the black comes down once the cover shows")
+    assert(t.applied_at and t.applied_at > t.black_off_at, "the step applied under the cover")
+    eq(g.state.black_filter, false); eq(g.state.ls_visible, false, "nothing left on screen")
+end)
+test("location jump: a step that arrives in a scene gets no black and no cover over its scene", function()
+    -- 11_560 (2026-12-01, rc4): the cover raised at the load's end cut into the scene's first seconds (flicker).
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+    local t = {end_ms = 5000, scene_ms = 30000}
+    lj_load(g, t)
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    eq(t.black_on_at, nil, "no black")
+    assert(t.cover_at and t.cover_at >= t.game_down_at + 30000, "no cover until the scene handed back the pawn")
+    eq(g.state.ls_visible, false, "nothing left on screen")
+end)
+test("location jump: the player back under the load and gone again (a scene starting) takes the black down there", function()
+    -- 11_560 (2026-12-01): a pawn under the load from 06:12:15, gone at 06:12:41, the load's end at 06:12:43.
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+    local t = {back_ms = 2000, vanish_ms = 6000, end_ms = 8000, scene_ms = 30000}
+    lj_load(g, t)
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. " " .. tostring(r.detail) .. ")")
+    assert(t.black_on_at and t.black_off_at and t.black_off_at < t.game_down_at, "black up and down under the load")
+    eq(t.black_at_load_end, false)
+    assert(t.cover_at and t.cover_at >= t.game_down_at + 30000, "no cover over the scene")
+    eq(g.state.black_filter, false); eq(g.state.ls_visible, false)
+end)
+test("location jump: a failed run never leaves the black up", function()
+    local g, step = lj_game("Chapt_0002_120")
+    g.state.on_jump = function(s, row) if row == "Chapt_0002_120" then s.flags = {[step.lj_flag] = true} end end
+    local t = {back_ms = 1000, end_ms = 900000}
+    lj_load(g, t)
+    local r = lj_run(g, ctx(g), "Chapt_0002_120")
+    eq(r.ok, false)
+    eq(t.black_on_at ~= nil, true); eq(g.state.black_filter, false, "black down after " .. tostring(r.reason))
 end)
 test("location jump: checks the progress the game reports, not the sort (the Chapter 12 date partners)", function()
     -- The six versions of Chapter 12's colosseum step sort 12130-12135 but all report progress 12130 (2026-11-26:
