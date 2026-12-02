@@ -202,6 +202,19 @@
    "stfStory2350_GOLDS_ch12_step040_020": true,
    "stfStory2350_GOLDS_ch12_step040_990": true,
    "stfStory2350_GOLDS_ch12_step045_010": true
+  },
+  "Chapt_0013_110": {
+   "stfStory3110_TEMPL_MazeRoomA": true,
+   "stfStory3110_TEMPL_MazeRoomB": false,
+   "stfStory3110_TEMPL_MazeRoomC": false
+  },
+  "Chapt_0013_120": {
+   "stfStory3110_TEMPL_MazeRoomA": true,
+   "stfStory3110_TEMPL_MazeRoomB": false,
+   "stfStory3110_TEMPL_MazeRoomC": false
   }
+ },
+ "notes": {
+  "Chapt_0013_110 Chapt_0013_120": "Temple of the Ancients, Level 1 labyrinth (2026-12-02, Evidence-20261202c): each maze room's actors are shown only while its story flag is set (stfStory3110_TEMPL_MazeRoomA/B/C; act3110_Story3110_TEMPL_MazeRoomX_On/Off). The location jump leaves them all off, so the party stood in the open sky in room A (the entrance room) with its 165 Physics / 1549 Light actors hidden. Setting MazeRoomB live showed room B at once (88/88, as a normal save at 13180) and the save kept it; both steps start in room A, so A on, B and C off. The builder reads only rows."
  }
 }
