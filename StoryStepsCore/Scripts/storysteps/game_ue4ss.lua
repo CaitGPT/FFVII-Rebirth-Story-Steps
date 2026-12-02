@@ -4,6 +4,9 @@
 -- Also used in the game since 0.1.2: IsStable, IsDuringBattle, IsEnableFieldControler, IsEnableFieldFullScreenMainMenu,
 -- GetCurrentLocation_End2.
 local M = {}
+local scheduler = require("storysteps.scheduler")
+-- One game-thread scheduler per Lua state (storysteps/scheduler.lua): every adapter made in this state shares it.
+local sched = nil
 
 local FIELD_API = "/Script/EndGame.Default__EndFieldAPI"
 local MENU_API = "/Script/EndGame.Default__EndMenuBPAPI"
@@ -511,23 +514,22 @@ function M.new(log)
         return ok, ok and nil or tostring(err)
     end
 
+    -- Timers and game-thread work go through the one scheduler: no ExecuteWithDelay and no ExecuteInGameThread per
+    -- call (the registry-ref race that crashed the game at 2026-12-02 05:13; scheduler.lua).
+    if not sched then
+        sched = scheduler.new({loop_async = LoopAsync, egt = ExecuteInGameThread, clock = os.clock, log = log})
+        if LoopAsync then sched.start() end -- (offline tests have no UE4SS loop)
+    end
+    g.scheduler = sched
     function g.after(ms, fn)
-        ExecuteWithDelay(ms, function() ExecuteInGameThread(fn) end)
+        sched.after(ms, fn)
     end
     -- Wall clock in ms (os.time has 1 s resolution; good enough for the timeouts here, which are 10 s and more).
     function g.now_ms() return os.time() * 1000 end
-    -- A watchdog on UE4SS's async loop, which keeps ticking while the game is paused: calls fire() once after ms
-    -- unless done() returns true first.
+    -- A watchdog on the scheduler's master loop (UE4SS's async loop, which keeps ticking while the game is paused):
+    -- calls fire() on the game thread once after ms unless done() is true by then.
     function g.watchdog(ms, done, fire)
-        local deadline = os.time() + math.ceil(ms / 1000)
-        LoopAsync(1000, function()
-            if done() then return true end
-            if os.time() >= deadline then
-                ExecuteInGameThread(fire)
-                return true
-            end
-            return false
-        end)
+        sched.watchdog(ms, done, fire)
     end
     g.log = log
     return g

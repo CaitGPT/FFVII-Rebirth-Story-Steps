@@ -121,18 +121,18 @@ if pak then
         if count ~= full then return end
         pending_at = os.time()
         local first_desired = desired
-        ExecuteWithDelay(SETTLE_MS, function()
-            ExecuteInGameThread(function()
-                local okh, done, why = pcall(game.cs_menu_hide_settled, VANILLA, full)
-                pending_at = nil
-                if okh and done then
-                    armed = false
-                    log("chapter select: location rows hidden (" .. full .. " -> 14, DesiredCount " ..
-                        tostring(first_desired) .. ")")
-                elseif not okh then
-                    log("chapter select: settled hide failed: " .. tostring(done))
-                end
-            end)
+        -- Through the core's one game-thread scheduler (storysteps/scheduler.lua), not ExecuteWithDelay +
+        -- ExecuteInGameThread (the registry-ref race, 2026-12-02).
+        game.after(SETTLE_MS, function()
+            local okh, done, why = pcall(game.cs_menu_hide_settled, VANILLA, full)
+            pending_at = nil
+            if okh and done then
+                armed = false
+                log("chapter select: location rows hidden (" .. full .. " -> 14, DesiredCount " ..
+                    tostring(first_desired) .. ")")
+            elseif not okh then
+                log("chapter select: settled hide failed: " .. tostring(done))
+            end
         end)
     end)
     if not hooked then log("chapter select: no settled hide (hook failed: " .. tostring(err) .. ")") end

@@ -30,7 +30,7 @@ def lua_tests() -> int:
             failures += 1
     lua.execute(f'package.path = "{SCRIPTS.as_posix()}/?.lua;{(TESTS / "lua").as_posix()}/?.lua;" .. package.path')
     lua.globals().CATALOGUE_TEXT = (ROOT / "StoryStepsCore" / "catalogue.tsv").read_text(encoding="utf-8")
-    for name in ("core_test.lua", "adapter_test.lua"):
+    for name in ("core_test.lua", "adapter_test.lua", "scheduler_test.lua"):
         try:
             report = lua.execute((TESTS / "lua" / name).read_text(encoding="utf-8"))
         except Exception as exc:  # a Lua error outside a test
