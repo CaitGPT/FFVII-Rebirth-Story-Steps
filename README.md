@@ -6,7 +6,9 @@ keeps the two mods from mixing. Both mods ship it as one UE4SS mod folder, `Stor
 `StoryStepsCore_P`.
 
 Version 0.3.3 ships in [Chapter Select Plus](https://github.com/CaitGPT/FFVII-Rebirth-Chapter-Select-Plus) 1.0.0, which
-uses its location jump for 138 story steps. Boss Rematch is still in testing. Players install the core from those mods'
+uses its location jump for 138 story steps. 0.3.4 (in testing, for Chapter Select Plus 1.0.1) runs all of the core's
+timed work through one game-thread scheduler (`storysteps/scheduler.lua`: UE4SS's ExecuteInGameThread is unsafe to
+call from other threads in quick succession), reads loading screens less often, and names what the party guard saw. Boss Rematch is still in testing. Players install the core from those mods'
 release zips, not from here.
 
 This repository holds no game files. The pak is built from your own export of the game's tables.

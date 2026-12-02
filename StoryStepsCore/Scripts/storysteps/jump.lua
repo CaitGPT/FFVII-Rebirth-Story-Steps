@@ -92,10 +92,13 @@ jump.parse_elsewhere = parse_elsewhere
 -- Party members further than max_cm from the player: list of "Name=123m", or nil when the game can't say. A member
 -- named in elsewhere ({Name = metres}) is allowed far when standing where the story put them: their distance within
 -- tol_m or tol_pct of the expected one. Allowed members are added to allowed (a list of "Name=123m") when given.
+-- Returns the list of far members ({} when together), or nil and why the party couldn't be read ("no_pawn": the
+-- player's pawn unreadable; "no_party": the member list unreadable).
 local function party_far(g, max_cm, elsewhere, tol_m, tol_pct, allowed)
     if not g.party then return {} end
     local p, members = g.pawn(), g.party()
-    if not p or not members then return nil end
+    if not p then return nil, "no_pawn" end
+    if not members then return nil, "no_party" end
     local far = {}
     for _, m in ipairs(members) do
         local d = dist2d(p, m)
@@ -329,19 +332,38 @@ function jump.settle(R)
                 -- Select once that area unloads, so this is a failure, never a note.
                 result.stage = "party"
                 local elsewhere = parse_elsewhere(o.elsewhere or (step and step.elsewhere))
+                -- Every reading is counted, so a failure says what the guard saw (13_270, 2026-12-02: "(unknown)", the
+                -- party unreadable at the last reading, 2 of 3 runs over a normal arrival).
+                local reads = {polls = 0, unread = 0, why = nil, last_far = nil}
                 wait_for(g, o, o.party_wait_ms, function()
-                    local f = party_far(g, o.party_far_cm, elsewhere, o.elsewhere_tol_m, o.elsewhere_tol_pct)
+                    local f, why = party_far(g, o.party_far_cm, elsewhere, o.elsewhere_tol_m, o.elsewhere_tol_pct)
+                    reads.polls = reads.polls + 1
+                    if f == nil then
+                        reads.unread, reads.why = reads.unread + 1, why
+                    else
+                        reads.last_far = f
+                    end
                     return f ~= nil and #f == 0
                 end, function(together)
                     if R.finished then return end
                     local allowed = {}
-                    local f = party_far(g, o.party_far_cm, elsewhere, o.elsewhere_tol_m, o.elsewhere_tol_pct, allowed)
+                    local f, why = party_far(g, o.party_far_cm, elsewhere, o.elsewhere_tol_m, o.elsewhere_tol_pct,
+                        allowed)
                     if #allowed > 0 then
                         result.party_elsewhere = allowed
                         result.open[#result.open + 1] = "party_placed_elsewhere_by_story"
                     end
+                    result.party_reads = string.format("%d polls, %d unreadable%s", reads.polls, reads.unread,
+                        reads.why and (" (" .. reads.why .. ")") or "")
                     if not together then
-                        result.party_far = f or {"unknown"}
+                        -- The members last seen far, by name; or why the party couldn't be read at all.
+                        local far = f or reads.last_far
+                        if far == nil or #far == 0 then
+                            far = {"party unreadable: " .. tostring(why or reads.why) .. ", " .. result.party_reads}
+                        elseif f == nil then
+                            far[#far + 1] = "(last reading: " .. tostring(why) .. ")"
+                        end
+                        result.party_far = far
                         return finish(false, "party_left_behind", table.concat(result.party_far, " "))
                     end
                     finish(true)
