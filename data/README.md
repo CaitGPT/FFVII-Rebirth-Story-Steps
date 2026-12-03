@@ -23,7 +23,7 @@ from the core. All offsets are for Epic 1.005 saves (23,381,104 bytes).
   - `stfMg_CTH_*`.
 
   When these were left as the player's, the game paid area rewards again at load (two Chocobo Feathers).
-- **Rewritten by the game at load** (runtime values, owned by neither side): flag bits 16238, 16240 and 16245 (no
+- **Rewritten by the game at load** (runtime values, owned by neither side): flag bits 16238, 16240, 16245 and 16255 (no
   `StoryFlag.csv` row), the counter at 0xE1F74, 0xE3FC7–0xE3FC9, 0x48FE0 and 0x4960C. A "set-up unchanged" check must
   ignore them.
 
