@@ -45,12 +45,38 @@ def load_rules(path: Path | None = None) -> dict:
     return rules
 
 
+def _drop_why(rules: dict, action: str) -> str | None:
+    return next((w for rx, w in rules["_drop"] if rx.match(action)), None)
+
+
+def _expand(action: str, rules: dict, seen: frozenset = frozenset()) -> tuple[list[str], list[tuple[str, str]]]:
+    """One DebugActionIdList entry with the drop rules applied inside action groups too. A group that holds a dropped
+    action (at any depth) is replaced by its members minus that action; any other entry is kept as it is. 2026-12-03
+    (STATE-DIFF-AUDIT.md F1): actCmn_CardDeckInit_0 sits inside acgCmn_SetFlag_Debug_Ch03..Ch14, so the top-level rule
+    missed it in 115 of 137 steps (it runs on saves without stfCmn_FF7RemakeCleared: the starter deck). Groups carry no
+    condition of their own (ActionGroup has only its member list), so naming the members is the same as naming the
+    group."""
+    why = _drop_why(rules, action)
+    if why:
+        return [], [(action, why)]
+    members = rules.get("_groups", {}).get(action)
+    if not members or action in seen:
+        return [action], []
+    kept, dropped = [], []
+    for m in members:
+        k, d = _expand(m, rules, seen | {action})
+        kept += k
+        dropped += [(f"{action}/{a}", w) for a, w in d]
+    return ([action], []) if not dropped else (kept, dropped)
+
+
 def clean_row(row: dict, rules: dict) -> tuple[dict, list[tuple[str, str]]]:
     """The `set` block for one step row, and the dropped (action, why) pairs. Empty set = nothing to change."""
     kept, dropped = [], []
     for action in row["DebugActionIdList_Array"]:
-        why = next((w for rx, w in rules["_drop"] if rx.match(action)), None)
-        (dropped.append((action, why)) if why else kept.append(action))
+        k, d = _expand(action, rules)
+        kept += k
+        dropped += d
     change: dict = {}
     for field, value in rules["set"].items():
         if row.get(field, "") not in (value, ""):
@@ -71,6 +97,8 @@ def clean_row(row: dict, rules: dict) -> tuple[dict, list[tuple[str, str]]]:
 def build(export: Path, rules: dict, with_location_jump: bool = True,
           with_whistle: bool = False) -> tuple[dict, list[list[str]]]:
     rows, report = [], []
+    if (export / "ActionGroup.csv").exists():  # drop rules reach inside groups (_expand)
+        rules = dict(rules, _groups={g["Name"]: g["ActionGroupLIst_Array"] for g in read_table(export / "ActionGroup.csv")})
     for row in read_table(export / "Chapter.csv"):
         if row["Type"] != "1":
             continue

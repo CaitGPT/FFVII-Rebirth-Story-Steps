@@ -80,6 +80,21 @@ class Fixture(unittest.TestCase):
         self.assertNotIn("Chapt_0002", rows)  # chapter rows are never touched
         self.assertIn(["Chapt_0002_030", "actCmn_CardDeckInit_0", "resets the Queen's Blood deck"], report)
 
+    def test_cleaning_reaches_inside_action_groups(self):
+        # STATE-DIFF-AUDIT.md F1 (2026-12-03): the deck reset nested in acgCmn_SetFlag_Debug_ChNN.
+        rules = dict(build_pak_spec.load_rules(), _groups={
+            "acgCmn_SetFlag_Debug_Ch05": ["actCmn_SetFlag_Debug_Ch01_01", "acgInner", "actCmn_Chadley_PV2000_RSW_1"],
+            "acgInner": ["actCmn_CardDeckInit_0", "actInner_Keep"],
+            "acgClean": ["actA", "actB"]})
+        row = {"Name": "Chapt_0005_020", "DebugPartyListID": "None", "DebugStoryFlag_Array": [],
+               "DebugActionIdList_Array": ["acgCmn_SetFlag_Debug_Ch05", "acgClean", "actCmn_CardDeckInit_0"]}
+        change, dropped = build_pak_spec.clean_row(row, rules)
+        self.assertEqual(change["DebugActionIdList_Array"],
+                         ["actCmn_SetFlag_Debug_Ch01_01", "actInner_Keep", "actCmn_Chadley_PV2000_RSW_1", "acgClean"],
+                         "the group holding a dropped action is inlined without it; a clean group stays a group")
+        self.assertEqual([a for a, _ in dropped],
+                         ["acgCmn_SetFlag_Debug_Ch05/acgInner/actCmn_CardDeckInit_0", "actCmn_CardDeckInit_0"])
+
     def test_location_jump_rows(self):
         spec, _ = build_pak_spec.build(self.dir, build_pak_spec.load_rules())
         tables = {t["asset"].rsplit("/", 1)[-1]: t["rows"] for t in spec["tables"]}

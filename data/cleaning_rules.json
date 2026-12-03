@@ -81,7 +81,7 @@
   }
  ],
  "notes": [
-  "Rewards nested inside action groups are not reachable by these rules unless the whole group is dropped. Groups that also set story state (acg3110_DEBUG_story_ch13_600/605/610, which give the Fake Black Materia again) can't be dropped; those steps are Temple of the Ancients interiors, proposed to leave CSP 1.0 (docs/STEP-GROUPS.md). tools/step_groups.py lists every step's nested rewards."
+  "Since 2026-12-03 the drop_actions patterns also reach inside action groups (build_pak_spec._expand: a group holding a dropped action is inlined without it; STATE-DIFF-AUDIT.md F1, the nested deck reset). Rewards named outside these patterns stay unless the whole group is dropped. Groups that also set story state (acg3110_DEBUG_story_ch13_600/605/610, which give the Fake Black Materia again) can't be dropped; those steps are Temple of the Ancients interiors, proposed to leave CSP 1.0 (docs/STEP-GROUPS.md). tools/step_groups.py lists every step's nested rewards."
  ],
  "row_fixes": {
   "Chapt_0004_080": {
