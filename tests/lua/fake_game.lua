@@ -101,6 +101,11 @@ function fake.new(over)
                 return true
             end
         end
+        function g.sound_reset(fade)
+            g.cover_log[#g.cover_log + 1] = string.format("%d sound_reset %s", g.t, tostring(fade))
+            s.sound_resets = (s.sound_resets or 0) + 1
+            return true
+        end
         function g.camera_fade(on, seconds)
             g.cover_log[#g.cover_log + 1] = string.format("%d camera_fade %s", g.t, tostring(on))
             s.black = on

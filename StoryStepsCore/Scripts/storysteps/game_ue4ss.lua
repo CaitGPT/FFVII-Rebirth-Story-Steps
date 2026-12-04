@@ -286,6 +286,17 @@ function M.new(log)
         end
         return pcall(function() api:RemoveFadeFilter(FName(BLACK), 0) end)
     end
+    -- The sound categories' temporary state back to normal (SQEXSEADStatics.ResetAllCategoryTemporarySettings: every
+    -- category's Game-layer volume to 1.0, pitch 1.0, one resume). A location jump left the voice category silent until
+    -- the game restarted (CSP voice2/voice3, 2026-12-04: -120 dB over Bugenhagen's lines after the 10_060 jump while music
+    -- played; -11 dB right after this call). The cover calls it once as it comes down.
+    local SEAD_STATICS = "/Script/SQEXSEAD.Default__SQEXSEADStatics"
+    function g.sound_reset(fade)
+        local st = cdo(SEAD_STATICS)
+        if not st then return false, "no_sead_statics" end
+        local ok, err = pcall(function() st:ResetAllCategoryTemporarySettings(fade or 0.5) end)
+        return ok, ok and nil or tostring(err)
+    end
     -- A black camera fade, held until faded back (PlayerCameraManager.StartCameraFade; audio left alone).
     function g.camera_fade(on, seconds)
         local pc = player_controller()

@@ -411,6 +411,17 @@ test("cover: the game's loading screen is up from before the jump until placed, 
     eq(seen.ls, true, "loading screen up at the teleport"); eq(g.state.ls_visible, false, "down at the end")
     assert(g.cover_log[1]:find("loading_screen true 0001-WORLD", 1, true), g.cover_log[1])
 end)
+test("cover: the sound categories are reset once, as the cover comes down (voices left silent, 2026-12-04)", function()
+    local g = fake.new({target_sort = 2030})
+    local r = run(g, ctx(g), "Chapt_0002_030")
+    eq(r.ok, true, "ok (" .. tostring(r.reason) .. ")"); eq(r.sound_reset, true); eq(g.state.sound_resets, 1)
+    local at_down, at_reset
+    for i, l in ipairs(g.cover_log) do
+        if l:find("loading_screen false", 1, true) then at_down = at_down or i end
+        if l:find("sound_reset 0.5", 1, true) then at_reset = i end
+    end
+    assert(at_down and at_reset and at_reset > at_down, table.concat(g.cover_log, " | "))
+end)
 test("cover: a loading screen that pauses the game falls back to a camera fade", function()
     local g = fake.new({target_sort = 2030, ls_pauses = true})
     local seen = seen_at_teleport(g)

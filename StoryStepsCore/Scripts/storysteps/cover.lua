@@ -23,6 +23,7 @@
 --   loading_screen(show, location) -> ok, err     loading_screen_visible() -> bool
 --   camera_fade(on, seconds) -> ok, err
 --   streaming() -> {total, visible, pending, should, sig} | nil (the world's streaming levels)
+--   sound_reset(fade) -> ok, err (the sound categories' temporary state, once as the cover comes down)
 local cover = {}
 
 cover.DEFAULTS = {
@@ -52,6 +53,8 @@ cover.DEFAULTS = {
     black_zorder = 1000,      -- the black fade filter under a location jump's load (UEndMenuAPI.AddFadeFilter): above the
                               -- field and its HUD, under the loading screen (its spinner stays; 9000 hid it, 2026-12-01)
     cover_control_ms = 6000,  -- ... dropped when the player stays without field control under it this long
+    sound_reset_fade = 0.5,   -- as the cover comes down, the sound categories' temporary state is reset (voices were
+                              -- left silent after a jump, 2026-12-04); seconds of fade; false: not reset
 }
 
 -- g: the adapter; o: options (cover.DEFAULTS merged by the caller); result: the jump's result table (cover fields).
@@ -97,6 +100,11 @@ function cover.new(g, o, result)
         down(c.mode)
         result.cover_hidden_by = why
         log("down (" .. tostring(why) .. ")")
+        if g.sound_reset and o.sound_reset_fade then
+            local ok, err = g.sound_reset(o.sound_reset_fade)
+            result.sound_reset = ok and true or false
+            log("sound categories reset" .. (ok and "" or (": failed " .. tostring(err))))
+        end
     end
 
     local function arm()
