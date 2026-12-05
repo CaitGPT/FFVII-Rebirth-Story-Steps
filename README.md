@@ -5,11 +5,13 @@ the rules that keep the player's set-up through the game's own chapter jump, the
 keeps the two mods from mixing. Both mods ship it as one UE4SS mod folder, `StoryStepsCore`, with its pak,
 `StoryStepsCore_P`.
 
-Version 0.3.3 ships in [Chapter Select Plus](https://github.com/CaitGPT/FFVII-Rebirth-Chapter-Select-Plus) 1.0.0, which
-uses its location jump for 138 story steps. 0.3.4 (in testing, for Chapter Select Plus 1.0.1) runs all of the core's
-timed work through one game-thread scheduler (`storysteps/scheduler.lua`: UE4SS's ExecuteInGameThread is unsafe to
-call from other threads in quick succession), reads loading screens less often, and names what the party guard saw. Boss Rematch is still in testing. Players install the core from those mods'
-release zips, not from here.
+Version 0.3.4 ships in [Chapter Select Plus](https://github.com/CaitGPT/FFVII-Rebirth-Chapter-Select-Plus) 1.0.1, which
+uses its location jump for 137 story steps. It runs all of the core's timed work through one game-thread scheduler
+(`storysteps/scheduler.lua`: UE4SS's ExecuteInGameThread is unsafe to call from other threads in quick succession),
+reads loading screens less often, names what the party guard saw, shows the Temple of the Ancients labyrinth's first
+room after a jump to 13_110 or 13_120, and resets the game's sound categories once as the cover comes down (after some
+jumps, voices stayed silent until a reload). Boss Rematch uses the core when it is installed beside it. Players install
+the core from Chapter Select Plus's release zip, not from here.
 
 This repository holds no game files. The pak is built from your own export of the game's tables.
 
